@@ -203,8 +203,12 @@ label.f input,label.f select{height:44px;border:1px solid var(--edge);border-rad
 <meta name="apple-mobile-web-app-title" content="Tottup">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
+<style>.sbtint{position:fixed;top:0;left:0;right:0;height:12px;z-index:9;pointer-events:none;background-color:#14213d;-webkit-background-clip:text;background-clip:text}@media print{.sbtint{display:none}}</style>
 </head>
 <body>
+<!-- iPhone reads the status bar colour from this strip. It paints nothing itself. -->
+<div class="sbtint" aria-hidden="true"></div>
+
 <main id="app"></main>
 <input type="file" id="file" accept="application/json,.json" hidden>
 
