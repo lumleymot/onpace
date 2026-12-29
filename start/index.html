@@ -211,6 +211,7 @@ details ol { margin: 0 0 4px; padding-left: 20px; display: grid; gap: 6px; font-
 .su { display: grid; gap: 18px; padding-top: 6px; }
 .su fieldset { border: 0; border-top: 1px solid var(--line); margin: 0; padding: 14px 0 0; display: grid; gap: 12px; min-width: 0; }
 .su legend { font-family: var(--f-display); font-weight: 800; font-size: 22px; padding: 0; }
+.su-if { display: grid; gap: 12px; } .su [hidden] { display: none !important; }
 .su label { display: grid; gap: 5px; font-size: 13.5px; font-weight: 600; }
 .su input, .su select { width: 100%; min-height: 48px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--ink); font: inherit; font-size: 16px; font-weight: 400; padding: 0 12px; }
 </style>
@@ -229,7 +230,7 @@ details ol { margin: 0 0 4px; padding-left: 20px; display: grid; gap: 6px; font-
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script>
 /* ---------- set-up, plan builder and Garmin file writer ---------- */
-const RACES = { half: { name: 'Half marathon', mi: 13.109, peak: 14 }, tenk: { name: '10k', mi: 6.214, peak: 9 } };
+const RACES = { half: { name: 'Half marathon', mi: 13.109, peak: 14 }, tenk: { name: '10k', mi: 6.214, peak: 9 }, fivek: { name: '5k', mi: 3.107, peak: 7 } };
 const DISTS = { fivek: ['5k', 3.107], tenk: ['10k', 6.214], tenm: ['10 miles', 10], half: ['Half marathon', 13.109] };
 const r5 = (x) => Math.round(x / 5) * 5;
 const pstr = (s) => Math.floor(s / 60) + ':' + String(Math.round(s % 60)).padStart(2, '0');
@@ -265,7 +266,7 @@ function weeksFor(su) { return Math.round((mondayOf(parseD(su.raceDate)) - parse
 
 function buildPlan(su) {
   const P = pacesFor(su), race = RACES[su.race], start = parseD(su.start), raceD = parseD(su.raceDate), created = parseD(su.created || su.start);
-  const N = weeksFor(su), taper = N >= 10 ? 2 : 1, B = N - taper, half = su.race === 'half';
+  const N = weeksFor(su), taper = N >= 10 ? 2 : 1, B = N - taper, half = su.race === 'half', five = su.race === 'fivek';
   const cutAt = (i) => i < B - 1 && (i + 1) % 4 === 0;
   let K = 0; for (let i = 0; i < B; i++) if (!cutAt(i)) K++;
   const L0 = Math.max(3, Math.min(race.peak - 2, Math.round(su.longest || 4)));
@@ -298,7 +299,7 @@ function buildPlan(su) {
     let tue, thu, lng, opt = optEasy, note = '';
     const thuMi = Math.round((3.5 + 1.5 * Math.min(1, prog)) * 2) / 2;
     if (raceWeek) { tue = strides(4, 4); thu = easy(3); note = 'Race week. Arrive fresh.'; }
-    else if (tap) { tue = ['quality', 'Race pace 3 \u00d7 1 mile', 'Race pace practice. It should feel controlled.', [sD('Warm-up', 1.5, null, WU), sR(3, sD('Race pace', 1, P.race, INT), sT('Jog', 90, null, REC)), sD('Cool-down', 1, null, CD)]];
+    else if (tap) { tue = ['quality', five ? 'Race pace 3 \u00d7 800 m' : 'Race pace 3 \u00d7 1 mile', 'Race pace practice. It should feel controlled.', [sD('Warm-up', 1.5, null, WU), sR(3, sD('Race pace', five ? 0.5 : 1, P.race, INT), sT('Jog', 90, null, REC)), sD('Cool-down', 1, null, CD)]];
       thu = easy(4); lng = longRun(Math.round(peak * 0.65)); note = 'Taper. Less running, same sharpness.'; }
     else if (cut) { tue = strides(Math.min(5, 4 + Math.round(prog)), 4); thu = easy(Math.max(3.5, thuMi - 1)); const L = Math.max(4, Math.round(prevLong * 0.72)); lng = longRun(L);
       tests++; const key = half && tests % 2 === 0 ? 'tenk' : 'fivek'; const t = test(key, tests);
@@ -311,8 +312,8 @@ function buildPlan(su) {
         thu = c % 2 === 1 ? hills(6) : easy(thuMi); lng = longRun(L, L >= 9 ? 2 : 0); }
       else { const c = sI++ % 4; tue = c === 0 ? thrT(25, P.thr2) : c === 1 ? thrR(3, 1.5, 120, P.thr2, '', 1.25, 1.25) : c === 2 ? thrR(5, 1, 60, P.thr2, 'The key session. Short 60 second jogs, even splits.', 1, 1.25) : thrT(20, P.thr2);
         thu = c === 0 ? ints(5, 0.5, '800 m', P.five) : c === 2 ? ints(5, 0.62, '1 km', P.five2) : easy(thuMi);
-        const fin = Math.min(half ? 5 : 3, (half ? 3 : 2) + (sI - 1)); lng = longRun(L, Math.min(fin, L - 3), 'race'); }
-      if (phase !== phasePrev) note = phase === 'Base' ? (i === 0 ? 'Settle in. Everything easy. The aim is to get every run done.' : '') : phase === 'Build' ? 'Build phase starts. One threshold session a week from here.' : 'Specific phase. Long runs now finish at race pace.';
+        const fin = Math.min(half ? 5 : 3, (half ? 3 : 2) + (sI - 1)); lng = longRun(L, Math.min(fin, L - 3), five ? 'steady' : 'race'); }
+      if (phase !== phasePrev) note = phase === 'Base' ? (i === 0 ? 'Settle in. Everything easy. The aim is to get every run done.' : '') : phase === 'Build' ? 'Build phase starts. One threshold session a week from here.' : five ? 'Specific phase. Long runs now finish at a steady pace.' : 'Specific phase. Long runs now finish at race pace.';
     }
     phasePrev = phase;
     const sess = [];
@@ -322,7 +323,7 @@ function buildPlan(su) {
     if (raceWeek) {
       [['Tue', tue], ['Thu', thu]].forEach(([d, s]) => { const dt = addDays(ws, OFF[d]); if (dt < addDays(raceD, -1)) add(d, dt, s); });
       const eve = addDays(raceD, -1); if (eve >= ws) add(DOWN[eve.getDay()], eve, ['easy', 'Shakeout', 'Optional. Ten easy minutes and a few strides. Or rest.', [sD('Easy', 1.5, P.easy)]], true);
-      add(DOWN[raceD.getDay()], raceD, ['race', su.raceName || race.name, 'Race day. Start a touch slower than race pace for the first mile or two, then settle.', [sD('Warm-up', 0.5, null, WU), sD('Race', Math.round(race.mi * 10) / 10, P.race, INT)]]);
+      add(DOWN[raceD.getDay()], raceD, ['race', su.raceName || race.name, 'Race day. Start a touch slower than race pace for the first ' + (five ? 'half mile' : 'mile or two') + ', then settle.', [sD('Warm-up', 0.5, null, WU), sD('Race', Math.round(race.mi * 10) / 10, P.race, INT)]]);
     } else {
       add('Tue', addDays(ws, 1), tue); add('Thu', addDays(ws, 3), thu);
       add(optDay, addDays(ws, OFF[optDay]), opt, opt[0] !== 'test', opt[0] === 'parkrun'); add(longDay, addDays(ws, OFF[longDay]), lng);
@@ -368,10 +369,12 @@ let SETUP = null; try { SETUP = JSON.parse(localStorage.getItem(SETUP_KEY) || 'n
 if (SETUP && !(SETUP.raceDate && SETUP.start && SETUP.nowSec && SETUP.goalSec && RACES[SETUP.race])) SETUP = null;
 const DEMO = { race: 'half', raceName: '', raceDate: isoD(addDays(mondayOf(new Date()), 111)), start: isoD(mondayOf(new Date())), created: isoD(new Date()), nowSec: 6600, nowMi: 13.109, goalSec: 6300, longest: 5, weekly: 8, longDay: 'Sun', unit: 'mi', watch: 'garmin', runs: 'three' };
 const SU = SETUP || DEMO;
-const PLAN = buildPlan(SU);
+const NORACE = SU.mode === 'time' || SU.mode === 'fit';
+const gt = (t) => (!NORACE ? t : t.replace(/race pace/g, 'goal pace').replace(/Race pace/g, 'Goal pace').replace(/Race-pace/g, 'Goal-pace').replace(/race day/g, 'goal day').replace(/Race day/g, 'Goal day').replace(/Race week/g, 'Final week').replace(/Race plan/g, 'Goal run plan').replace(/bad races/g, 'bad runs').replace(/"name":"Race"/g, '"name":"Goal run"').replace(/ mi race @/g, ' mi goal run @').replace(/>Race</g, '>Goal<'));
+const PLAN = JSON.parse(gt(JSON.stringify(buildPlan(SU))));
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const KIND = { easy: 'Easy', quality: 'Quality', long: 'Long run', parkrun: 'Easy', test: 'Test', race: 'Race day' };
+const KIND = { easy: 'Easy', quality: 'Quality', long: 'Long run', parkrun: 'Easy', test: 'Test', race: NORACE ? 'Goal day' : 'Race day' };
 const DAY_MS = 86400000;
 
 const pd = (s) => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
@@ -520,7 +523,7 @@ function estimate() {
   const since = new Date(today.getTime() - 42 * DAY_MS);
   const recent = sessionsAll.filter((s) => !isOpt(s) && s.kind !== 'race' && pd(s.date) < today && pd(s.date) >= since);
   const missed = recent.filter((s) => !isDone(s.id)).length;
-  const pen = Math.min(180, missed * 15);
+  const pen = Math.round(Math.min(180, missed * 15) * HALF / 13.109);
   return { sec: sec + pen, from, missed, recent: recent.length, pen };
 }
 function cue(id, done) {
@@ -677,7 +680,7 @@ const RACE_LIST = [
   ["2027-11-28","Newport 10k","Newport","t","RunThrough","D"]
 ];
 const MIN_WEEKS = 6, MAX_WEEKS = 26, LATE_START = 20;
-const racesFor = (dist) => { const m0 = mondayOf(new Date()); return RACE_LIST.filter((r) => r[3].includes(dist === 'tenk' ? 't' : 'h') && Math.round((mondayOf(parseD(r[0])) - m0) / 6048e5) + 1 >= MIN_WEEKS); };
+const racesFor = (dist) => { if (dist === 'fivek') return []; const m0 = mondayOf(new Date()); return RACE_LIST.filter((r) => r[3].includes(dist === 'tenk' ? 't' : 'h') && Math.round((mondayOf(parseD(r[0])) - m0) / 6048e5) + 1 >= MIN_WEEKS); };
 const rid = (r) => r[0] + '|' + r[1];
 function pickOptions(dist, cur) {
   const list = racesFor(dist); let out = '<option value="">My race is not listed</option>', month = '';
@@ -687,26 +690,32 @@ function pickOptions(dist, cur) {
   return out + (month ? '</optgroup>' : '');
 }
 const pickNote = (id, dist) => { const r = RACE_LIST.find((x) => rid(x) === id);
-  return r ? 'Date from the organiser, ' + r[4] + ', read in ' + (r[5] === 'O' ? 'October' : 'December') + ' 2026. Check it with them before you book anything.' : racesFor(dist).length + ' races to choose from, in date order. If yours is missing, put the day in below.'; };
+  return r ? 'Date from the organiser, ' + r[4] + ', read in ' + (r[5] === 'O' ? 'October' : 'December') + ' 2026. Check it with them before you book anything.' : dist === 'fivek' ? 'There is no 5k race list yet. Put the day in below, such as a parkrun.' : racesFor(dist).length + ' races to choose from, in date order. If yours is missing, put the day in below.'; };
 function setupView() {
-  const v = SETUP || {}, sel = (id, opts, cur) => `<select id="${id}">${opts.map((o) => `<option value="${o[0]}" ${o[0] === cur ? 'selected' : ''}>${o[1]}</option>`).join('')}</select>`;
+  const v = SETUP || {}, mode = v.mode || 'race', sel = (id, opts, cur) => `<select id="${id}">${opts.map((o) => `<option value="${o[0]}" ${o[0] === cur ? 'selected' : ''}>${o[1]}</option>`).join('')}</select>`;
   const km = (v.unit || 'mi') === 'km', d1 = (mi) => (mi == null ? '' : Math.round(mi * (km ? KM : 1) * 10) / 10);
   return `<section class="su">
     <div><p class="eyebrow" style="color:var(--muted)">Onpace</p><h2 style="font-size:34px">Set up your plan</h2>
-      <p class="sub">Six questions. Onpace builds a plan to your race from your answers, with paces, tests and a dial that shows what you are on track for.</p></div>
-    <fieldset><legend>1. Your race</legend>
-      <label>Distance ${sel('su-race', [['half', 'Half marathon'], ['tenk', '10k']], v.race || 'half')}</label>
-      <label>Find your race <select id="su-pick">${pickOptions(v.race || 'half', (v.raceDate || '') + '|' + (v.raceName || ''))}</select></label>
+      <p class="sub">Six questions. Onpace builds a plan to your race or goal from your answers, with paces, tests and a dial that shows what you are on track for.</p></div>
+    <fieldset><legend>1. What you are training for</legend>
+      <label>Your goal ${sel('su-mode', [['race', 'A race'], ['time', 'A time, with no race'], ['fit', 'Getting fitter, with no race or time']], mode)}</label>
+      <label>Distance ${sel('su-race', [['fivek', '5k'], ['tenk', '10k'], ['half', 'Half marathon']], v.race || 'half')}</label>
+      <div class="su-if" data-if="race" ${mode === 'race' ? '' : 'hidden'}>
+      <label id="su-pickl" ${v.race === 'fivek' ? 'hidden' : ''}>Find your race <select id="su-pick">${pickOptions(v.race || 'half', (v.raceDate || '') + '|' + (v.raceName || ''))}</select></label>
       <p class="sub" id="su-pnote">${esc(pickNote((v.raceDate || '') + '|' + (v.raceName || ''), v.race || 'half'))}</p>
-      <label>Race day <input type="date" id="su-date" value="${v.raceDate || ''}"></label>
-      <label>Race name, if you like <input type="text" id="su-name" maxlength="30" value="${esc(v.raceName || '')}" placeholder="Spring half"></label></fieldset>
+      <label>Race day <input type="date" id="su-date" value="${mode === 'race' ? v.raceDate || '' : ''}"></label>
+      <label>Race name, if you like <input type="text" id="su-name" maxlength="30" value="${mode === 'race' ? esc(v.raceName || '') : ''}" placeholder="Spring half"></label></div>
+      <div class="su-if" data-if="norace" ${mode === 'race' ? 'hidden' : ''}>
+      <label>Length of plan ${sel('su-len', [['8', '8 weeks'], ['12', '12 weeks'], ['16', '16 weeks']], String(v.len || 12))}</label>
+      <p class="sub">The plan ends with a goal run over your distance, on your long run day. Run it anywhere flat.</p></div></fieldset>
     <fieldset><legend>2. Where you are now</legend>
       <label>A recent time, or your best guess for today ${sel('su-ndist', Object.keys(DISTS).map((k) => [k, DISTS[k][0]]), v.nowKey || 'fivek')}</label>
       <label>Time for that distance, as hours, minutes, seconds <input type="text" inputmode="numeric" data-tm id="su-ntime" value="${v.nowSec ? hms(v.nowSec) : ''}" placeholder="0:00:00"></label>
       <label>Distance you run in a normal week, in miles or km as you choose below <input type="number" inputmode="decimal" min="0" step="0.5" id="su-weekly" value="${d1(v.weekly)}" placeholder="8"></label>
       <label>Longest run in the last month, same units <input type="number" inputmode="decimal" min="0" step="0.5" id="su-longest" value="${d1(v.longest)}" placeholder="5"></label></fieldset>
     <fieldset><legend>3. Your target</legend>
-      <label>Target time for the race, as hours, minutes, seconds <input type="text" inputmode="numeric" data-tm id="su-goal" value="${v.goalSec ? hms(v.goalSec) : ''}" placeholder="0:00:00, or blank for a suggestion"></label></fieldset>
+      <p class="sub" id="su-fit" ${mode === 'fit' ? '' : 'hidden'}>Nothing to fill in. Onpace aims for 5% quicker than where you are now over your distance, so you can see your fitness change.</p>
+      <label id="su-goall" ${mode === 'fit' ? 'hidden' : ''}>Target time for your distance, as hours, minutes, seconds <input type="text" inputmode="numeric" data-tm id="su-goal" value="${v.goalSec ? hms(v.goalSec) : ''}" placeholder="0:00:00, or blank for a suggestion"></label></fieldset>
     <fieldset><legend>4. Runs a week</legend><label>How many ${sel('su-runs', Object.keys(RUNS).map((k) => [k, RUNS[k]]), v.runs || 'three')}</label></fieldset>
     <fieldset><legend>5. Your days</legend><label>Long run day ${sel('su-long', [['Sun', 'Sunday'], ['Sat', 'Saturday']], v.longDay || 'Sun')}</label>
       <p class="sub">The other key runs fall on Tuesday and Thursday. You can run them a day either side.</p></fieldset>
@@ -721,17 +730,19 @@ function setupView() {
 function buildFromForm() {
   const g = (id) => document.getElementById(id).value, err = (m) => { const e = $('#su-err'); e.textContent = m; e.hidden = false; e.scrollIntoView({ block: 'center' }); };
   const unit = g('su-unit') === 'km' ? 'km' : 'mi', toMi = (x) => { const n = parseFloat(x); return isNaN(n) ? null : n / (unit === 'km' ? KM : 1); };
-  const race = RACES[g('su-race')] ? g('su-race') : 'half', raceDate = g('su-date');
+  const race = RACES[g('su-race')] ? g('su-race') : 'half', mode = ['time', 'fit'].includes(g('su-mode')) ? g('su-mode') : 'race', len = [8, 12, 16].includes(+g('su-len')) ? +g('su-len') : 12;
+  let raceDate = g('su-date');
+  if (mode !== 'race') raceDate = isoD(addDays(mondayOf(new Date()), 7 * (len - 1) + (g('su-long') === 'Sat' ? 5 : 6)));
   if (!/^\d{4}-\d\d-\d\d$/.test(raceDate)) return err('Choose your race day.');
   const now = new Date(); now.setHours(0, 0, 0, 0);
-  const su = { race, raceName: g('su-name').trim().slice(0, 30), raceDate, start: isoD(mondayOf(now)), created: isoD(now), nowKey: g('su-ndist'), nowMi: DISTS[g('su-ndist')][1], nowSec: toSec(g('su-ntime')),
+  const su = { mode, len, race, raceName: mode === 'race' ? g('su-name').trim().slice(0, 30) : RACES[race].name + ' goal run', raceDate, start: isoD(mondayOf(now)), created: isoD(now), nowKey: g('su-ndist'), nowMi: DISTS[g('su-ndist')][1], nowSec: toSec(g('su-ntime')),
     weekly: toMi(g('su-weekly')) || 0, longest: toMi(g('su-longest')) || 0, runs: RUNS[g('su-runs')] ? g('su-runs') : 'three', longDay: g('su-long') === 'Sat' ? 'Sat' : 'Sun', unit, watch: g('su-watch') === 'none' ? 'none' : 'garmin' };
   const weeks = weeksFor(su);
   if (weeks < MIN_WEEKS) return err('That race is under six weeks away. Onpace needs at least six weeks to build a plan.');
   if (weeks > MAX_WEEKS) su.start = isoD(addDays(mondayOf(parseD(raceDate)), -7 * (LATE_START - 1)));
   if (!su.nowSec || su.nowSec < 600) return err('Enter a time for where you are now, like 25:30 or 1:52:00.');
   const base = riegel(su.nowSec, su.nowMi, RACES[race].mi);
-  const goalTxt = g('su-goal').trim();
+  const goalTxt = mode === 'fit' ? '' : g('su-goal').trim();
   su.goalSec = goalTxt ? toSec(goalTxt) : Math.round(base * 0.95 / 30) * 30;
   if (!su.goalSec) return err('Enter the target as a time, like 52:00 or 1:45:00, or leave it blank.');
   if (su.goalSec < base * 0.88) return err('That target is more than 12% quicker than where you are now, which works out at ' + raceClock(Math.round(base)) + '. Pick one closer to that.');
@@ -881,7 +892,7 @@ function pacesView() {
     ['10k effort', f(P.tenk), f(P.tenk), 'Fartlek reps in base.'],
     ['Threshold', f(P.thr), f(P.thr2), 'Comfortably hard. Short sentences only.'],
     ['5k intervals', f(P.five), f(P.five2), '800 m and 1 km reps.'],
-    ['Race pace', f(P.race), f(P.race), 'Long-run finishes and race day.'],
+    ['Race pace', f(P.race), f(P.race), SU.race === 'fivek' ? 'Race day and the last sharp session.' : 'Long-run finishes and race day.'],
     ['Strides', f(P.stride), f(P.stride), '20 seconds, relaxed and tall.'],
   ];
   return `<section style="display:grid;gap:14px">
@@ -904,7 +915,7 @@ function pacesView() {
     <div class="panel">
       <h2>Race plan</h2>
       <ul class="list">
-        <li><span>First mile or two</span><span class="mono">a little slower than race pace</span></li>
+        <li><span>${SU.race === 'fivek' ? 'First half mile' : 'First mile or two'}</span><span class="mono">a little slower than race pace</span></li>
         <li><span>The middle</span><span class="mono">${f(P.race)}</span></li>
         <li><span>The last stretch</span><span class="mono">whatever is left</span></li>
       </ul>
@@ -913,7 +924,7 @@ function pacesView() {
   </section>`;
 }
 
-function updateHeader() { const su = state.tab === 'setup'; $('#top').innerHTML = su ? '' : hero(); document.querySelector('.tabs').hidden = su; }
+function updateHeader() { const su = state.tab === 'setup'; $('#top').innerHTML = su ? '' : gt(hero()); document.querySelector('.tabs').hidden = su; }
 function updateHeaderOld() {
   const days = Math.round((raceD - today) / DAY_MS);
   $('#days').textContent = days >= 0 ? days : 0;
@@ -926,7 +937,7 @@ function updateHeaderOld() {
 }
 
 function render(scrollTop) {
-  $('#main').innerHTML = state.tab === 'setup' ? setupView() : state.tab === 'week' ? weekView() : state.tab === 'plan' ? planView() : pacesView();
+  $('#main').innerHTML = state.tab === 'setup' ? setupView() : gt(state.tab === 'week' ? weekView() : state.tab === 'plan' ? planView() : pacesView());
   document.querySelectorAll('.tabs button').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === state.tab)));
   updateHeader();
   if (scrollTop) window.scrollTo(0, 0);
@@ -961,7 +972,8 @@ document.addEventListener('input', (e) => {
 });
 document.addEventListener('change', (e) => {
   const q = (id) => document.getElementById(id);
-  if (e.target.id === 'su-race') { const was = RACE_LIST.find((r) => rid(r) === q('su-pick').value), keep = was && was[3].includes(e.target.value === 'tenk' ? 't' : 'h') ? rid(was) : '';
+  if (e.target.id === 'su-mode') { const m = e.target.value; document.querySelectorAll('.su-if').forEach((x) => { x.hidden = (x.dataset.if === 'race') !== (m === 'race'); }); q('su-goall').hidden = m === 'fit'; q('su-fit').hidden = m !== 'fit'; return; }
+  if (e.target.id === 'su-race') { q('su-pickl').hidden = e.target.value === 'fivek'; const was = RACE_LIST.find((r) => rid(r) === q('su-pick').value), keep = was && was[3].includes({ tenk: 't', half: 'h', fivek: '5' }[e.target.value]) ? rid(was) : '';
     if (was && !keep) { q('su-date').value = ''; q('su-name').value = ''; }
     q('su-pick').innerHTML = pickOptions(e.target.value, keep); q('su-pnote').textContent = pickNote(keep, e.target.value); return; }
   if (e.target.id === 'su-pick') { const r = RACE_LIST.find((x) => rid(x) === e.target.value); q('su-date').value = r ? r[0] : ''; q('su-name').value = r ? r[1] : ''; q('su-pnote').textContent = pickNote(e.target.value, q('su-race').value); return; }
