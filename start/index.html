@@ -238,6 +238,16 @@ details ol { margin: 0 0 4px; padding-left: 20px; display: grid; gap: 6px; font-
 .su-if { display: grid; gap: 12px; } .su [hidden] { display: none !important; }
 .su label { display: grid; gap: 5px; font-size: 13.5px; font-weight: 600; }
 .su input, .su select { width: 100%; min-height: 48px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--ink); font: inherit; font-size: 16px; font-weight: 400; padding: 0 12px; }
+/* tidy */
+.hb-top i { display: block; font-style: normal; color: #e8edf8; margin-top: 3px; }
+.only-mini { display: none !important; }
+.mini .dial, .mini .hb-why, .mini .lvl { display: none; }
+.mini .hb-stats { grid-template-columns: repeat(4, auto); justify-content: space-between; } .mini .only-mini { display: grid !important; } .mini .hb-stats b { font-size: 20px; } .mini .hb-stats b.y { color: #e8edf8; } .mini .only-mini b.y { color: #f5c21b; } .hb-stats em { font-style: normal; } .mini .hb-stats em { display: none; }
+.lvl-h .mono, .weekmeta .mono, .list .mono { font-family: var(--f-body); font-variant-numeric: tabular-nums; }
+.phases { gap: 2px; } .phases span { font-size: 10px; letter-spacing: 0; }
+.stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.card .actions { gap: 4px; } .actions + .actions { margin-top: -6px; }
+.su legend { padding-right: 12px; } .su h2 { margin-bottom: 6px; } .su fieldset { gap: 14px; } .su label small { font-weight: 400; color: var(--muted); margin-left: 4px; } .su label { display: block; } .su label > input, .su label > select { margin-top: 5px; }
 </style>
 
 <!-- iPhone reads the status bar colour from this strip. It paints nothing itself. -->
@@ -586,13 +596,13 @@ function hero() {
   const k = pt(f, 130), g = pt((lo - GOAL) / (lo - hi), 130);
   const gap = e.sec - GOAL;
   const gapB = gap > 30 ? mmss(gap) : gap < -30 ? mmss(-gap) : '0:00';
-  const gapL = gap > 30 ? 'to find by race day' : gap < -30 ? 'inside your goal' : 'on goal pace';
+  const gapL = gap > 30 ? 'to find<em> by race day</em>' : gap < -30 ? 'inside your goal' : 'on goal pace';
   const filled = sc.hi ? Math.floor((sc.total - sc.lo) / (sc.hi - sc.lo) * 10) : 10;
   let segs = '';
   for (let i = 0; i < 10; i++) segs += `<i class="${i < filled ? 'on' : ''}"></i>`;
   const why = e.from + (e.missed ? ' ' + e.missed + ' of ' + e.recent + ' key runs in the last six weeks missed or skipped, which adds ' + mmss(e.pen) + '.' : '');
   return `<div class="hb ${state.flash ? 'flash' : ''}">
-    <div class="hb-top"><span><b style="color:#f5c21b;letter-spacing:.14em">Onpace</b> · ${esc(SU.raceName || RACES[SU.race].name)} · ${days} ${days === 1 ? 'day' : 'days'} to go</span>
+    <div class="hb-top"><span><b style="color:#f5c21b;letter-spacing:.14em">Onpace</b> · ${days} ${days === 1 ? 'day' : 'days'} to go<i>${esc(SU.raceName || RACES[SU.race].name)}</i></span>
       <span class="unit"><button data-a="unit" data-u="mi" aria-pressed="${state.unit === 'mi'}">mi</button><button data-a="unit" data-u="km" aria-pressed="${state.unit === 'km'}">km</button></span></div>
     <div class="dial">
       <svg viewBox="0 0 340 196" role="img" aria-label="On track for ${hmm(e.sec)} against a goal of ${hmm(GOAL)}">${ticks}
@@ -606,6 +616,7 @@ function hero() {
     </div>
     <p class="hb-why">${esc(why)}</p>
     <div class="hb-stats">
+      <div class="only-mini"><b class="y">${hmm(e.sec)}</b><span>on track for</span></div>
       <div><b>${gapB}</b><span>${gapL}</span></div>
       <div><b>${t.doneReq} / ${t.req}</b><span>key sessions</span></div>
       <div><b class="y">${sc.total.toLocaleString('en-GB')}</b><span>points</span></div>
@@ -739,21 +750,21 @@ function setupView() {
       <label>Length of plan ${sel('su-len', [['8', '8 weeks'], ['12', '12 weeks'], ['16', '16 weeks']], String(v.len || 12))}</label>
       <p class="sub">The plan ends with a goal run over your distance, on your long run day. Run it anywhere flat.</p></div></fieldset>
     <fieldset><legend>2. Where you are now</legend>
-      <label>A recent time, or your best guess for today ${sel('su-ndist', Object.keys(DISTS).map((k) => [k, DISTS[k][0]]), v.nowKey || 'fivek')}</label>
-      <label>Time for that distance, as hours, minutes, seconds <input type="text" inputmode="numeric" data-tm id="su-ntime" value="${v.nowSec ? hms(v.nowSec) : ''}" placeholder="0:00:00"></label>
-      <label>Distance you run in a normal week, in miles or km as you choose below <input type="number" inputmode="decimal" min="0" step="0.5" id="su-weekly" value="${d1(v.weekly)}" placeholder="8"></label>
-      <label>Longest run in the last month, same units <input type="number" inputmode="decimal" min="0" step="0.5" id="su-longest" value="${d1(v.longest)}" placeholder="5"></label></fieldset>
+      <label>Miles or kilometres ${sel('su-unit', [['mi', 'Miles'], ['km', 'Kilometres']], v.unit || 'mi')}</label>
+      <label>A distance you know your time for ${sel('su-ndist', Object.keys(DISTS).map((k) => [k, DISTS[k][0]]), v.nowKey || 'fivek')}</label>
+      <label>Your time, or a best guess <small>h:mm:ss</small><input type="text" inputmode="numeric" data-tm id="su-ntime" value="${v.nowSec ? hms(v.nowSec) : ''}" placeholder="0:00:00"></label>
+      <label>Distance in a normal week, in <span class="su-u">${km ? 'km' : 'miles'}</span><input type="number" inputmode="decimal" min="0" step="0.5" id="su-weekly" value="${d1(v.weekly)}" placeholder="8"></label>
+      <label>Longest run in the last month, in <span class="su-u">${km ? 'km' : 'miles'}</span><input type="number" inputmode="decimal" min="0" step="0.5" id="su-longest" value="${d1(v.longest)}" placeholder="5"></label></fieldset>
     <fieldset><legend>3. Your target</legend>
       <p class="sub" id="su-fit" ${mode === 'fit' ? '' : 'hidden'}>Nothing to fill in. Onpace aims for 5% quicker than where you are now over your distance, so you can see your fitness change.</p>
-      <label id="su-goall" ${mode === 'fit' ? 'hidden' : ''}>Target time for your distance, as hours, minutes, seconds <input type="text" inputmode="numeric" data-tm id="su-goal" value="${v.goalSec ? hms(v.goalSec) : ''}" placeholder="0:00:00, or blank for a suggestion"></label></fieldset>
+      <label id="su-goall" ${mode === 'fit' ? 'hidden' : ''}>Target time <small>h:mm:ss</small><input type="text" inputmode="numeric" data-tm id="su-goal" value="${v.goalSec ? hms(v.goalSec) : ''}" placeholder="Blank for a suggestion"></label></fieldset>
     <fieldset><legend>4. Runs a week</legend><label>How many ${sel('su-runs', Object.keys(RUNS).map((k) => [k, RUNS[k]]), v.runs || 'three')}</label></fieldset>
     <fieldset><legend>5. Your days</legend><label>Long run day ${sel('su-long', [['Sun', 'Sunday'], ['Sat', 'Saturday']], v.longDay || 'Sun')}</label>
       <p class="sub">The other key runs fall on Tuesday and Thursday. You can run them a day either side.</p></fieldset>
-    <fieldset><legend>6. Units and watch</legend>
-      <label>Distances in ${sel('su-unit', [['mi', 'Miles'], ['km', 'Kilometres']], v.unit || 'mi')}</label>
-      <label>Watch ${sel('su-watch', [['garmin', 'Garmin, give me workout files'], ['none', 'No watch, or another make']], v.watch || 'garmin')}</label></fieldset>
+    <fieldset><legend>6. Your watch</legend>
+      <label>Which one ${sel('su-watch', [['garmin', 'Garmin, give me workout files'], ['none', 'No watch, or another make']], v.watch || 'garmin')}</label></fieldset>
     <p class="sub" id="su-err" role="alert" style="color:#a3261c;font-weight:600" hidden></p>
-    <div class="actions"><button class="btn primary" data-a="build" style="font-size:17px">Build my plan</button></div>
+    <div class="actions"><button class="btn primary" data-a="build" style="font-size:20px">Build my plan</button></div>
     <p class="sub">${SETUP ? 'Building again starts a new plan and clears your logged runs. ' : ''}Your answers stay on this device. Onpace is a planning aid, not coaching or medical advice. If you are new to running or have a health condition, check with a doctor first.</p>
   </section>`;
 }
@@ -880,17 +891,19 @@ function clash(s) {
   const near = sessionsAll.find((x) => x !== s && HARD[x.kind] && !isSkip(x.id) && !(isOpt(x) && !isDone(x.id)) && Math.abs(Math.round((pd(x.date) - pd(s.date)) / DAY_MS)) === 1);
   return near ? `<p class="note clash">This is next to your ${esc(near.title.toLowerCase())} on ${shortD(near.date)}. Two hard days together is a lot. Pick another day if you can.</p>` : '';
 }
-function missRow(s) {
+function missRow(s, inline) {
   if (s.kind === 'race' || isDone(s.id)) return '';
   if (isSkip(s.id)) return `<div class="actions"><span class="sk">Skipped · ${esc(WHY[state.log[s.id].skip] || '').toLowerCase()}</span><button class="btn" data-a="unskip" data-id="${s.id}">Undo skip</button></div>`;
   const p = state.panel && state.panel.id === s.id ? state.panel.t : '';
+  if (inline && p) return '';
+  if (!inline && !p) return '';
   if (p === 'skip') return `<div class="ask"><b>What got in the way?</b><div class="actions">${Object.keys(WHY).map((k) => `<button class="btn" data-a="why" data-id="${s.id}" data-w="${k}">${WHY[k]}</button>`).join('')}<button class="btn quiet" data-a="panel" data-id="${s.id}" data-t="">Cancel</button></div></div>`;
   if (p === 'move') {
     const w = PLAN.weeks[wkNum(s) - 1];
     return `<div class="ask"><b>Move it to</b><div class="days">${DAY3.map((d, i) => { const day = plusD(w.start, i), busy = w.sessions.find((x) => x !== s && x.date === day && !isOpt(x) && !isSkip(x.id)), off = !!busy || day >= PLAN.race;
       return `<button data-a="moveto" data-id="${s.id}" data-d="${day}" ${off || day === s.date ? 'disabled' : ''} class="${day === s.date ? 'here' : ''}" aria-label="${shortD(day)}${busy ? ', already has a run' : ''}">${d}<small>${pd(day).getDate()}</small></button>`; }).join('')}</div><p class="sub">Greyed out days already have a key run.</p><div class="actions"><button class="btn quiet" data-a="panel" data-id="${s.id}" data-t="">Cancel</button></div></div>`;
   }
-  return `<div class="actions"><button class="btn quiet" data-a="panel" data-id="${s.id}" data-t="move">Move</button>${isOpt(s) ? '' : `<button class="btn quiet" data-a="panel" data-id="${s.id}" data-t="skip">Skip</button>`}</div>`;
+  return `<button class="btn quiet" data-a="panel" data-id="${s.id}" data-t="move">Move</button>${isOpt(s) ? '' : `<button class="btn quiet" data-a="panel" data-id="${s.id}" data-t="skip">Skip</button>`}`;
 }
 function missClick(a, el) {
   const id = el.dataset.id;
@@ -920,11 +933,11 @@ function sessionCard(s) {
     </div>
     <h3>${esc(s.title)}</h3>
     <ul class="steps">${s.steps.map((x) => `<li>${paceWrap(conv(x))}</li>`).join('')}</ul>
-    ${s.note ? `<p class="note">${esc(s.note)}</p>` : ''}${clash(s)}
+    ${s.note ? `<p class="note">${esc(conv(s.note))}</p>` : ''}${clash(s)}
     ${isSkip(s.id) ? missRow(s) : `<div class="actions">
       <button class="btn ${done ? 'on' : 'primary'}" data-a="toggle" data-id="${s.id}" aria-pressed="${done}">${done ? 'Logged · undo' : 'Log this run'}</button>
       ${done ? `<label class="milesin">Actual <input type="number" inputmode="decimal" step="0.1" min="0" id="m-${s.id}" data-a="miles" data-id="${s.id}" value="${rec && rec.miles != null ? (state.unit === 'km' ? (rec.miles * KM).toFixed(1) : rec.miles) : ''}" placeholder="${dist(s.miles)}"> ${U()}</label>${s.kind === 'test' || s.kind === 'race' ? `<label class="milesin">Time <input type="text" inputmode="numeric" data-tm data-a="time" data-id="${s.id}" value="${rec && rec.time ? esc(rec.time) : ''}" placeholder="0:00:00"></label>` : ''}` : ''}
-      <button class="btn" data-a="dl" data-id="${s.id}" ${state.dl ? '' : 'hidden'}>Garmin file</button>
+      <button class="btn" data-a="dl" data-id="${s.id}" ${state.dl && !done ? '' : 'hidden'}>Garmin file</button>${missRow(s, true)}
     </div>${missRow(s)}`}
   </article>`;
 }
@@ -934,7 +947,7 @@ function weekView() {
   const s0 = pd(wk.start), s1 = new Date(s0.getTime() + 6 * DAY_MS);
   const cur = weekOfDate(today);
   const range = s0.getMonth() === s1.getMonth() ? s0.getDate() + '–' + dm(s1) : dm(s0) + ' – ' + dm(s1);
-  const extra = wkTotal(wk) > wkCore(wk) ? ` key, up to ${dist(wkTotal(wk))} ${U()} with the optional run` : '';
+  const extra = wkTotal(wk) > wkCore(wk) ? `, or ${dist(wkTotal(wk))} with the optional run` : '';
   return `<section class="sessions-wrap" style="display:grid;gap:14px">
     <div class="weeknav">
       <button class="iconbtn" data-a="prev" aria-label="Previous week" ${state.week <= 1 ? 'disabled' : ''}>&#8249;</button>
@@ -1079,18 +1092,7 @@ function pacesView() {
   </section>`;
 }
 
-function updateHeader() { const su = state.tab === 'setup'; $('#top').innerHTML = su ? '' : gt(hero()); document.querySelector('.tabs').hidden = su && !SETUP; }
-function updateHeaderOld() {
-  const days = Math.round((raceD - today) / DAY_MS);
-  $('#days').textContent = days >= 0 ? days : 0;
-  document.querySelector('.count .u').textContent = days === 1 ? 'day to go' : days < 0 ? 'race done' : 'days to go';
-  const t = totals(), cur = weekOfDate(today), wk = PLAN.weeks[cur - 1];
-  const before = today < startD;
-  $('#progL').textContent = before ? 'Starts Mon ' + dm(startD) : 'Week ' + cur + ' of 30 · ' + wk.phase;
-  $('#progR').textContent = t.doneReq + ' of ' + t.req + ' key sessions done';
-  $('#progBar').style.width = Math.round(t.doneReq / t.req * 100) + '%';
-}
-
+function updateHeader() { const su = state.tab === 'setup'; $('#top').innerHTML = su ? '' : gt(hero()); document.querySelector('.tabs').hidden = su && !SETUP; $('#top').classList.toggle('mini', state.tab !== 'week'); }
 function render(scrollTop) {
   applyAdj();
   $('#main').innerHTML = state.tab === 'setup' ? setupView() : gt(state.tab === 'week' ? weekView() : state.tab === 'plan' ? planView() : pacesView());
@@ -1189,6 +1191,7 @@ document.addEventListener('change', (e) => {
   if (e.target.id === 'su-race') { q('su-pickl').hidden = e.target.value === 'fivek'; const was = RACE_LIST.find((r) => rid(r) === q('su-pick').value), keep = was && was[3].includes({ tenk: 't', half: 'h', fivek: '5' }[e.target.value]) ? rid(was) : '';
     if (was && !keep) { q('su-date').value = ''; q('su-name').value = ''; }
     q('su-pick').innerHTML = pickOptions(e.target.value, keep); q('su-pnote').textContent = pickNote(keep, e.target.value); return; }
+  if (e.target.id === 'su-unit') { const k = e.target.value === 'km'; document.querySelectorAll('.su-u').forEach((x) => { x.textContent = k ? 'km' : 'miles'; }); ['su-weekly', 'su-longest'].forEach((i) => { const n = parseFloat(q(i).value); if (n) q(i).value = Math.round(n * (k ? KM : 1 / KM) * 10) / 10; }); return; }
   if (e.target.id === 'su-pick') { const r = RACE_LIST.find((x) => rid(x) === e.target.value); q('su-date').value = r ? r[0] : ''; q('su-name').value = r ? r[1] : ''; q('su-pnote').textContent = pickNote(e.target.value, q('su-race').value); return; }
   if (e.target.id === 'su-date' && q('su-pick').value && q('su-pick').value.split('|')[0] !== e.target.value) { q('su-pick').value = ''; q('su-pnote').textContent = pickNote('', q('su-race').value); return; }
   const el = e.target.closest('[data-a="miles"]');

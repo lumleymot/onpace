@@ -232,22 +232,21 @@ details ol { margin: 0 0 4px; padding-left: 20px; display: grid; gap: 6px; font-
   .hb.flash .dial-c b { animation: lhp-glow 1.2s ease-out; }
 }
 .toast { border-left: 4px solid var(--accent); text-align: left; }
+/* tidy */
+.hb-top i { display: block; font-style: normal; color: #e8edf8; margin-top: 3px; }
+.only-mini { display: none !important; }
+.mini .dial, .mini .hb-why, .mini .lvl { display: none; }
+.mini .hb-stats { grid-template-columns: repeat(4, auto); justify-content: space-between; } .mini .only-mini { display: grid !important; } .mini .hb-stats b { font-size: 20px; } .mini .hb-stats b.y { color: #e8edf8; } .mini .only-mini b.y { color: #f5c21b; } .hb-stats em { font-style: normal; } .mini .hb-stats em { display: none; }
+.lvl-h .mono, .weekmeta .mono, .list .mono { font-family: var(--f-body); font-variant-numeric: tabular-nums; }
+.phases { gap: 2px; } .phases span { font-size: 10px; letter-spacing: 0; }
+.stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.card .actions { gap: 4px; } .actions + .actions { margin-top: -6px; }
 </style>
 
 <!-- iPhone reads the status bar colour from this strip. It paints nothing itself. -->
 <div class="sbtint" aria-hidden="true"></div>
 <div class="app">
-  <header class="top" id="top">
-    <p class="eyebrow" id="evt">Leeds Half Marathon · Sun 9 May 2027</p>
-    <div class="hero">
-      <div class="count"><span class="n mono" id="days">-</span><span class="u">days to go</span></div>
-      <div class="goal"><span>A goal</span><b>1:36</b><span>7:19 per mile</span></div>
-    </div>
-    <div class="prog">
-      <div class="row"><span id="progL">Week 1 of 30</span><span id="progR"></span></div>
-      <div class="bar" aria-hidden="true"><i id="progBar" style="width:0%"></i></div>
-    </div>
-  </header>
+  <header class="top" id="top"></header>
   <main id="main"></main>
 </div>
 <div class="wkbar" id="wkbar" aria-label="Week shown"><div class="in"><button data-a="prev" aria-label="Previous week">&#8249;</button><span class="t"></span><button data-a="next" aria-label="Next week">&#8250;</button></div></div>
@@ -447,13 +446,13 @@ function hero() {
   const k = pt(f, 130), g = pt((lo - GOAL) / (lo - hi), 130);
   const gap = e.sec - GOAL;
   const gapB = gap > 30 ? mmss(gap) : gap < -30 ? mmss(-gap) : '0:00';
-  const gapL = gap > 30 ? 'to find by race day' : gap < -30 ? 'inside your goal' : 'on goal pace';
+  const gapL = gap > 30 ? 'to find<em> by race day</em>' : gap < -30 ? 'inside your goal' : 'on goal pace';
   const filled = sc.hi ? Math.floor((sc.total - sc.lo) / (sc.hi - sc.lo) * 10) : 10;
   let segs = '';
   for (let i = 0; i < 10; i++) segs += `<i class="${i < filled ? 'on' : ''}"></i>`;
   const why = e.from + (e.missed ? ' ' + e.missed + ' of ' + e.recent + ' key runs in the last six weeks missed or skipped, which adds ' + mmss(e.pen) + '.' : '');
   return `<div class="hb ${state.flash ? 'flash' : ''}">
-    <div class="hb-top"><span><b style="color:#f5c21b;letter-spacing:.14em">Onpace</b> · Leeds Half · ${days} ${days === 1 ? 'day' : 'days'} to go</span>
+    <div class="hb-top"><span><b style="color:#f5c21b;letter-spacing:.14em">Onpace</b> · ${days} ${days === 1 ? 'day' : 'days'} to go<i>Leeds Half</i></span>
       <span class="unit"><button data-a="unit" data-u="mi" aria-pressed="${state.unit === 'mi'}">mi</button><button data-a="unit" data-u="km" aria-pressed="${state.unit === 'km'}">km</button></span></div>
     <div class="dial">
       <svg viewBox="0 0 340 196" role="img" aria-label="On track for ${hmm(e.sec)} against a goal of 1:42">${ticks}
@@ -467,6 +466,7 @@ function hero() {
     </div>
     <p class="hb-why">${esc(why)}</p>
     <div class="hb-stats">
+      <div class="only-mini"><b class="y">${hmm(e.sec)}</b><span>on track for</span></div>
       <div><b>${gapB}</b><span>${gapL}</span></div>
       <div><b>${t.doneReq} / ${t.req}</b><span>key sessions</span></div>
       <div><b class="y">${sc.total.toLocaleString('en-GB')}</b><span>points</span></div>
@@ -602,17 +602,19 @@ function clash(s) {
   const near = sessionsAll.find((x) => x !== s && HARD[x.kind] && !isSkip(x.id) && !(isOpt(x) && !isDone(x.id)) && Math.abs(Math.round((pd(x.date) - pd(s.date)) / DAY_MS)) === 1);
   return near ? `<p class="note clash">This is next to your ${esc(near.title.toLowerCase())} on ${shortD(near.date)}. Two hard days together is a lot. Pick another day if you can.</p>` : '';
 }
-function missRow(s) {
+function missRow(s, inline) {
   if (s.kind === 'race' || isDone(s.id)) return '';
   if (isSkip(s.id)) return `<div class="actions"><span class="sk">Skipped · ${esc(WHY[state.log[s.id].skip] || '').toLowerCase()}</span><button class="btn" data-a="unskip" data-id="${s.id}">Undo skip</button></div>`;
   const p = state.panel && state.panel.id === s.id ? state.panel.t : '';
+  if (inline && p) return '';
+  if (!inline && !p) return '';
   if (p === 'skip') return `<div class="ask"><b>What got in the way?</b><div class="actions">${Object.keys(WHY).map((k) => `<button class="btn" data-a="why" data-id="${s.id}" data-w="${k}">${WHY[k]}</button>`).join('')}<button class="btn quiet" data-a="panel" data-id="${s.id}" data-t="">Cancel</button></div></div>`;
   if (p === 'move') {
     const w = PLAN.weeks[wkNum(s) - 1];
     return `<div class="ask"><b>Move it to</b><div class="days">${DAY3.map((d, i) => { const day = plusD(w.start, i), busy = w.sessions.find((x) => x !== s && x.date === day && !isOpt(x) && !isSkip(x.id)), off = !!busy || day >= PLAN.race;
       return `<button data-a="moveto" data-id="${s.id}" data-d="${day}" ${off || day === s.date ? 'disabled' : ''} class="${day === s.date ? 'here' : ''}" aria-label="${shortD(day)}${busy ? ', already has a run' : ''}">${d}<small>${pd(day).getDate()}</small></button>`; }).join('')}</div><p class="sub">Greyed out days already have a key run.</p><div class="actions"><button class="btn quiet" data-a="panel" data-id="${s.id}" data-t="">Cancel</button></div></div>`;
   }
-  return `<div class="actions"><button class="btn quiet" data-a="panel" data-id="${s.id}" data-t="move">Move</button>${isOpt(s) ? '' : `<button class="btn quiet" data-a="panel" data-id="${s.id}" data-t="skip">Skip</button>`}</div>`;
+  return `<button class="btn quiet" data-a="panel" data-id="${s.id}" data-t="move">Move</button>${isOpt(s) ? '' : `<button class="btn quiet" data-a="panel" data-id="${s.id}" data-t="skip">Skip</button>`}`;
 }
 function missClick(a, el) {
   const id = el.dataset.id;
@@ -642,11 +644,11 @@ function sessionCard(s) {
     </div>
     <h3>${esc(s.title)}</h3>
     <ul class="steps">${s.steps.map((x) => `<li>${paceWrap(conv(x))}</li>`).join('')}</ul>
-    ${s.note ? `<p class="note">${esc(s.note)}</p>` : ''}${clash(s)}
+    ${s.note ? `<p class="note">${esc(conv(s.note))}</p>` : ''}${clash(s)}
     ${isSkip(s.id) ? missRow(s) : `<div class="actions">
       <button class="btn ${done ? 'on' : 'primary'}" data-a="toggle" data-id="${s.id}" aria-pressed="${done}">${done ? 'Logged · undo' : 'Log this run'}</button>
       ${done ? `<label class="milesin">Actual <input type="number" inputmode="decimal" step="0.1" min="0" id="m-${s.id}" data-a="miles" data-id="${s.id}" value="${rec && rec.miles != null ? (state.unit === 'km' ? (rec.miles * KM).toFixed(1) : rec.miles) : ''}" placeholder="${dist(s.miles)}"> ${U()}</label>${s.kind === 'test' || s.kind === 'race' ? `<label class="milesin">Time <input type="text" inputmode="numeric" data-tm data-a="time" data-id="${s.id}" value="${rec && rec.time ? esc(rec.time) : ''}" placeholder="0:00:00"></label>` : ''}` : ''}
-      <button class="btn" data-a="dl" data-id="${s.id}" ${state.dl ? '' : 'hidden'}>Garmin file</button>
+      <button class="btn" data-a="dl" data-id="${s.id}" ${state.dl && !done ? '' : 'hidden'}>Garmin file</button>${missRow(s, true)}
     </div>${missRow(s)}`}
   </article>`;
 }
@@ -656,7 +658,7 @@ function weekView() {
   const s0 = pd(wk.start), s1 = new Date(s0.getTime() + 6 * DAY_MS);
   const cur = weekOfDate(today);
   const range = s0.getMonth() === s1.getMonth() ? s0.getDate() + '–' + dm(s1) : dm(s0) + ' – ' + dm(s1);
-  const extra = wkTotal(wk) > wkCore(wk) ? ` core, up to ${dist(wkTotal(wk))} ${U()} with parkrun` : '';
+  const extra = wkTotal(wk) > wkCore(wk) ? `, or ${dist(wkTotal(wk))} with parkrun` : '';
   return `<section class="sessions-wrap" style="display:grid;gap:14px">
     <div class="weeknav">
       <button class="iconbtn" data-a="prev" aria-label="Previous week" ${state.week <= 1 ? 'disabled' : ''}>&#8249;</button>
@@ -698,7 +700,7 @@ function planView() {
   const marks = sessionsAll.filter((s) => s.kind === 'test' || s.kind === 'race');
   return `<section style="display:grid;gap:14px">
     <div class="panel">
-      <div><h2>Weekly miles</h2><p class="sub">Tap a bar to see that week below. Weeks 1 to 19, 28 Dec to 9 May.</p></div>
+      <div><h2>Weekly distance</h2><p class="sub">Tap a bar to see that week below. Weeks 1 to 19, 28 Dec to 9 May.</p></div>
       <div class="chart" role="group" aria-label="Weekly mileage">${cols}</div>
       <div class="phases"><span style="--s:6">Base</span><span style="--s:6">Build</span><span style="--s:5">Specific</span><span style="--s:2">Taper</span></div>
       <div class="legend"><span><i style="background:var(--blue)"></i>Core runs</span><span><i style="background:var(--c-easy)"></i>Cutback</span><span><i style="background:var(--accent)"></i>This week</span><span><i style="background:var(--surface-2);border:1px solid var(--line)"></i>With optional parkruns</span></div>
@@ -726,8 +728,8 @@ function planView() {
       <h2>Progress</h2>
       <div class="stats">
         <div class="stat"><b>${t.doneReq}<span style="font-size:16px;font-weight:600"> / ${t.req}</span></b><span>Key sessions done</span></div>
-        <div class="stat"><b>${Math.round(t.miles)}</b><span>Miles logged</span></div>
-        <div class="stat"><b>${PLAN.weeks.reduce((a, w) => a + wkCore(w), 0).toFixed(0)}</b><span>Key miles planned</span></div>
+        <div class="stat"><b>${Math.round(t.miles * (state.unit === 'km' ? KM : 1))}</b><span>${state.unit === 'km' ? 'Km' : 'Miles'} logged</span></div>
+        <div class="stat"><b>${(PLAN.weeks.reduce((a, w) => a + wkCore(w), 0) * (state.unit === 'km' ? KM : 1)).toFixed(0)}</b><span>Key ${state.unit === 'km' ? 'km' : 'miles'} planned</span></div>
       </div>
     </div>
     <div class="panel">
@@ -738,9 +740,9 @@ function planView() {
     <div class="panel">
       <h2>Starting point</h2>
       <ul class="list">
-        <li><span>Runs since 12 Oct</span><span class="mono">14 runs, about 6 mi a week</span></li>
-        <li><span>Longest recent run</span><span class="mono">6.3 mi (22 Dec)</span></li>
-        <li><span>Usual pace on 4 to 6 mi</span><span class="mono">7:30–8:10</span></li>
+        <li><span>Runs since 12 Oct</span><span class="mono">${conv('14 runs, about 6 mi a week')}</span></li>
+        <li><span>Longest recent run</span><span class="mono">${conv('6.3 mi (22 Dec)')}</span></li>
+        <li><span>${conv('Usual pace on 4 mi to 6 mi')}</span><span class="mono">${conv('7:30–8:10/mi')}</span></li>
         <li><span>Starting estimate</span><span class="mono">1:48</span></li>
         <li><span>Leeds Half 2025</span><span class="mono">1:41</span></li>
         <li><span>Leeds Marathon 2024</span><span class="mono">3:30</span></li>
@@ -763,8 +765,9 @@ function planView() {
 }
 
 function pacesView() {
+  const pu = (x) => conv(x + '/mi').replace(/\/(mi|km)$/, ''), one = (x) => (state.unit === 'km' ? x.split(', ').map((y) => mmss(toSec(y) / KM)).join(', ') : x) + ' / ' + U(), km = state.unit === 'km';
   const rows = [
-    ['Easy', '8:30–9:15', '8:30–9:15', 'Most of your miles. Slower is fine.'],
+    ['Easy', '8:30–9:15', '8:30–9:15', 'Most of your running. Slower is fine.'],
     ['Steady', '8:05–8:20', '8:05–8:20', 'Last miles of some long runs.'],
     ['10k effort', '7:15–7:25', '7:15–7:25', 'Fartlek reps in base.'],
     ['Threshold', '7:30–7:40', '7:20–7:30', 'Comfortably hard. Short sentences only.'],
@@ -775,28 +778,28 @@ function pacesView() {
   return `<section style="display:grid;gap:14px">
     <div class="panel">
       <h2>Pace ranges</h2>
-      <p class="sub">Minutes per mile. Base and Build are weeks 1 to 12, Specific is weeks 13 to 19. The watch alerts use these ranges.</p>
+      <p class="sub">Minutes per ${state.unit === 'km' ? 'kilometre' : 'mile'}. Base and Build are weeks 1 to 12, Specific is weeks 13 to 19. The watch alerts use these ranges.</p>
       <div class="tablewrap"><table>
-        <thead><tr><th>Effort</th><th>To week 12</th><th>From week 13</th></tr></thead>
-        <tbody>${rows.map((r) => `<tr><td><b>${r[0]}</b><div class="sub">${r[3]}</div></td><td class="mono">${r[1]}</td><td class="mono">${r[2]}</td></tr>`).join('')}</tbody>
+        <thead><tr><th>Effort</th><th>Wk 1–12</th><th>Wk 13–19</th></tr></thead>
+        <tbody>${rows.map((r) => `<tr><td><b>${r[0]}</b><div class="sub">${r[3]}</div></td><td class="mono">${pu(r[1])}</td><td class="mono">${pu(r[2])}</td></tr>`).join('')}</tbody>
       </table></div>
     </div>
     <div class="panel">
       <h2>Goals</h2>
       <ul class="list">
-        <li><span><b>A</b> · Run 1:42</span><span class="mono">7:47 / mi</span></li>
-        <li><span><b>B</b> · Run 1:45</span><span class="mono">8:01 / mi</span></li>
-        <li><span><b>C</b> · Under 1:48</span><span class="mono">8:14 / mi</span></li>
-        <li><span>Later: 1:36, then 1:30</span><span class="mono">7:19, 6:52 / mi</span></li>
+        <li><span><b>A</b> · Run 1:42</span><span class="mono">${one('7:47')}</span></li>
+        <li><span><b>B</b> · Run 1:45</span><span class="mono">${one('8:01')}</span></li>
+        <li><span><b>C</b> · Under 1:48</span><span class="mono">${one('8:14')}</span></li>
+        <li><span>Later: 1:36, then 1:30</span><span class="mono">${one('7:19, 6:52')}</span></li>
       </ul>
       <p class="sub">Reset on 29 Dec from about six miles a week. 1:45 is the realistic centre and 1:42 is the aim. The tests on 23 Jan, 27 Feb and 4 Apr move the dial.</p>
     </div>
     <div class="panel">
       <h2>Race plan</h2>
       <ul class="list">
-        <li><span>Miles 1–3</span><span class="mono">7:50–8:00</span></li>
-        <li><span>Miles 4–10</span><span class="mono">7:44–7:52</span></li>
-        <li><span>Miles 11–13.1</span><span class="mono">Whatever is left</span></li>
+        <li><span>${km ? 'First 5 km' : 'Miles 1–3'}</span><span class="mono">${pu('7:50–8:00')}</span></li>
+        <li><span>${km ? '5 to 16 km' : 'Miles 4–10'}</span><span class="mono">${pu('7:44–7:52')}</span></li>
+        <li><span>${km ? 'Last 5 km' : 'Miles 11–13.1'}</span><span class="mono">Whatever is left</span></li>
       </ul>
       <p class="sub">Great North Run 2026 went through 4 miles at about 7:55 and then faded. The fix is fuelling and long runs, not harder early miles.</p>
     </div>
@@ -811,18 +814,7 @@ function pacesView() {
   </section>`;
 }
 
-function updateHeader() { $('#top').innerHTML = hero(); }
-function updateHeaderOld() {
-  const days = Math.round((raceD - today) / DAY_MS);
-  $('#days').textContent = days >= 0 ? days : 0;
-  document.querySelector('.count .u').textContent = days === 1 ? 'day to go' : days < 0 ? 'race done' : 'days to go';
-  const t = totals(), cur = weekOfDate(today), wk = PLAN.weeks[cur - 1];
-  const before = today < startD;
-  $('#progL').textContent = before ? 'Starts Mon ' + dm(startD) : 'Week ' + cur + ' of 30 · ' + wk.phase;
-  $('#progR').textContent = t.doneReq + ' of ' + t.req + ' key sessions done';
-  $('#progBar').style.width = Math.round(t.doneReq / t.req * 100) + '%';
-}
-
+function updateHeader() { $('#top').innerHTML = hero(); $('#top').classList.toggle('mini', state.tab !== 'week'); }
 function render(scrollTop) {
   applyAdj();
   $('#main').innerHTML = state.tab === 'week' ? weekView() : state.tab === 'plan' ? planView() : pacesView();

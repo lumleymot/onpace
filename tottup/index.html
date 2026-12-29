@@ -196,6 +196,7 @@ label.f input,label.f select{height:44px;border:1px solid var(--edge);border-rad
   @page{margin:14mm}
   .scroll{overflow:visible}
 }
+#disc .row{flex-wrap:wrap;gap:8px 12px}#disc .row strong{flex:1 0 auto!important}.card>.pill{align-self:flex-start}.btn.full{display:flex;align-items:center;justify-content:center}#coming .row{margin-bottom:-8px}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#14213d">
@@ -214,7 +215,7 @@ label.f input,label.f select{height:44px;border:1px solid var(--edge);border-rad
 
 <script id="engine">
 var PL = (function () {
-  var VERSION = '0.15.1';
+  var VERSION = '0.15.2';
   var MAX_LINES = 10, MAX_SCEN = 3, MAX_COSTS = 12;
   var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
@@ -1250,7 +1251,7 @@ if (typeof module !== 'undefined') module.exports = PL;
   }
   function useCard(label, v, working) {
     return '<div class="card" style="background:#e8efff">' + wrow(label, '<strong id="h-total">' + money(v) + '</strong>') + (working ? '<span class="small">' + working + '</span>' : '') +
-      '<button class="btn pri noprint" data-act="usehelp" style="min-height:52px;font-size:16px"' + (v > 0 || (helpKind !== 'sales' && !(helpKind === 'goods' && blank)) ? '' : ' disabled') + '>Use ' + money(v) + '</button></div>';
+      '<button class="btn pri noprint" data-act="usehelp" style="min-height:52px;font-size:16px"' + (v > 0 ? '' : ' disabled') + '>Use ' + money(v) + '</button></div>';
   }
   function moreView() {
     return lite(null) + '<h2 style="font-size:24px;font-weight:800">Save and print</h2>' + saveCard() + '<div class="card noprint"><strong>Print</strong><span class="small">Prints the screen you were last on, with its working.</span><button class="btn" data-act="print" style="align-self:flex-start">Print</button></div>';
