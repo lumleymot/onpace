@@ -261,7 +261,7 @@ label.f input,label.f select{height:44px;border:1px solid var(--edge);border-rad
 
 <script id="engine">
 var PL = (function () {
-  var VERSION = '0.19.0';
+  var VERSION = '0.19.1';
   var MAX_LINES = 10, MAX_SCEN = 3, MAX_COSTS = 12;
   var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
@@ -1724,7 +1724,7 @@ if (typeof module !== 'undefined') module.exports = PL;
     var nest = '<svg viewBox="0 0 320 110" class="pv" aria-hidden="true"><path d="M50 70c10 38 210 38 220 0" fill="#c98f4e"/><path d="M44 68c30 12 202 12 232 0M58 84c40 12 164 12 204 0M76 98c40 8 128 8 168 0" stroke="#8a5a00" stroke-width="4" fill="none" stroke-linecap="round"/>' + [['#0b6b66', 92, -9], ['#37a08f', 136, 0], [O, 180, 9]].map(function (q) { return '<g transform="rotate(' + q[2] + ' ' + (q[1] + 24) + ' 50)"><rect x="' + q[1] + '" y="10" width="48" height="62" rx="6" fill="#fff" stroke="' + q[0] + '" stroke-width="3"/><path d="M' + (q[1] + 10) + ' 24h28M' + (q[1] + 10) + ' 34h18" stroke="' + q[0] + '" stroke-width="4" stroke-linecap="round"/></g>'; }).join('') + '<path d="M50 70c40 14 180 14 220 0l-4 12c-40 10-172 10-212 0z" fill="#a8702f"/></svg>';
     var eye = '<svg viewBox="0 0 320 96" class="pv" aria-hidden="true">' + [[44, 30, 18], [66, 44, 26], [54, 24, 40]].map(function (q, k) { var x0 = 16 + k * 104; return q.map(function (v, n) { return '<rect x="' + (x0 + n * 26) + '" y="' + (84 - v) + '" width="20" height="' + v + '" rx="4" fill="' + [k === 1 ? O : '#0b6b66', '#37a08f', '#a9d8cf'][n] + '"/>'; }).join(''); }).join('') + '<path d="M8 85H312" stroke="#8fb3ae" stroke-width="2"/></svg>';
     var tick = function (x) { return '<li>' + ico('tick') + '<span>' + x + '</span></li>'; };
-    var tiers = [['Little Owl', 'Free', 'free', ['Your month, and what is left', 'Four sliders, moved together', 'Targets, discounts, buying and a simple cash check', 'Share a picture']], ['Tawny Owl', 'Paid', 'paid', ['Everything in Little Owl', 'Your nest and bird\u2019s eye view', 'Busy and quiet months', 'Targets by month and product', 'Full cash flow']], ['Eagle Owl', 'Paid, top tier', 'paid', ['Everything in Tawny Owl', 'Loan, lease or pay in full', 'VAT and tax', 'A pack for your bank', 'One to one help with your plan']]];
+    var tiers = [['Free', 'What you have now', 'free', ['Your month, and what is left', 'Four sliders, moved together', 'Targets, discounts, buying and a simple cash check', 'Share a picture']], ['Premium', 'Paid', 'paid', ['Everything in Free', 'Save plans and compare them side by side', 'Busy and quiet months', 'Targets by month and product', 'Full cash flow', 'Loan, lease or pay in full', 'VAT and tax', 'A pack for your bank']], ['Premium with one to one help', 'Paid', 'paid', ['Everything in Premium', 'Time with a person, on your numbers and your plan']]];
     return '<div class="card dark phero" id="prem"><span class="pill">' + ico('lock') + 'Paid, not open yet</span><h2>Premium will be a paid upgrade</h2><p>What you use now stays free. Anything with a padlock will be behind a paywall. Prices are not set.</p>' + (CONTACT ? '<button class="btn pri full" data-act="asktop">' + ico('mail') + 'Ask about Premium</button>' : '') + '</div>' +
       '<div class="tiers" id="tiers">' + tiers.map(function (x) { return '<div class="card tier ' + (x[2] === 'paid' ? 'pd' : '') + '"><div class="row"><h3>' + x[0] + '</h3><span class="pill">' + (x[2] === 'paid' ? ico('lock') : '') + x[1] + '</span></div><ul>' + x[3].map(tick).join('') + '</ul></div>'; }).join('') + '</div>' +
       '<div class="card" id="premnest">' + nest + '<h3>' + ico('lock') + 'Your nest</h3><p class="ps">Save each plan and come back to it. A price rise, a new machine, a rent rise.</p></div>' +
@@ -1741,16 +1741,16 @@ if (typeof module !== 'undefined') module.exports = PL;
   function prem(to, text) { return '<button class="pnt noprint" data-prem="' + to + '">' + ico('lock') + '<span><b>Premium, paid</b> ' + text + '</span></button>'; }
   // The enquiry writes an email in the owner's own email app. Nothing is sent from here, and no figures go with it.
   var ask = { about: 'Premium', use: '', pay: '' };
-  var ASKS = [['Premium', 'Premium'], ['One to one help', 'One to one help'], ['Something else', 'Something else']];
+  var ASKS = [['Premium', 'Premium'], ['Premium with one to one help', 'Premium with one to one help'], ['Something else', 'Something else']];
   function askLink() {
     var L = ['Hello,', '', 'I am asking about: ' + ask.about]; if (ask.use) L.push('What I would use it for: ' + ask.use); if (ask.pay) L.push('What I would expect to pay a month: ' + ask.pay); L.push('', 'Sent from PlanOwl ' + PL.VERSION);
     return 'mailto:' + CONTACT + '?subject=' + encodeURIComponent('PlanOwl: ' + ask.about) + '&body=' + encodeURIComponent(L.join('\r\n'));
   }
   function askCard() {
-    if (!CONTACT) return '<div class="card" id="ask"><h3>' + ico('mail') + 'Enquiries open soon</h3><p class="ps">You will be able to ask about Premium, or one to one help, from here.</p></div>';
+    if (!CONTACT) return '<div class="card" id="ask"><h3>' + ico('mail') + 'Enquiries open soon</h3><p class="ps">You will be able to ask about Premium from here, with or without one to one help.</p></div>';
     return '<div class="card" id="ask"><h3>' + ico('mail') + 'Ask about Premium</h3><label class="f">What about<select data-ask="about">' + ASKS.map(function (x) { return '<option' + (x[0] === ask.about ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('') + '</select></label>' +
-      (ask.about === 'One to one help' ? '<span class="small" id="asknote">Help with your numbers and your plan, for a fee. Not tax, lending or investment advice.</span>' : '') +
-      '<label class="f">What would you use it for?<input data-ask="use" maxlength="200" autocomplete="off" enterkeyhint="done" placeholder="Optional" value="' + esc(ask.use) + '"></label>' + (ask.about === 'Premium' ? '<label class="f">What would you expect to pay a month?<input data-ask="pay" maxlength="40" autocomplete="off" enterkeyhint="done" placeholder="Optional" value="' + esc(ask.pay) + '"></label>' : '') +
+      (ask.about === 'Premium with one to one help' ? '<span class="small" id="asknote">Help with your numbers and your plan, for a fee. Not tax, lending or investment advice.</span>' : '') +
+      '<label class="f">What would you use it for?<input data-ask="use" maxlength="200" autocomplete="off" enterkeyhint="done" placeholder="Optional" value="' + esc(ask.use) + '"></label>' + (ask.about !== 'Something else' ? '<label class="f">What would you expect to pay a month?<input data-ask="pay" maxlength="40" autocomplete="off" enterkeyhint="done" placeholder="Optional" value="' + esc(ask.pay) + '"></label>' : '') +
       '<a class="btn pri full" id="asksend" href="' + esc(askLink()) + '">' + ico('mail') + 'Write the email</a><span class="small">Opens your email app. You press send. Your figures are not included. Your address is used only to reply to you. No email app? Write to ' + esc(CONTACT) + '.</span></div>';
   }
   /* ---------- share a picture of the answer ---------- */
