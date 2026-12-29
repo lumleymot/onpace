@@ -585,6 +585,7 @@ function hero() {
 }
 
 /* ---------- set-up ---------- */
+const hms = (sec) => { sec = Math.round(sec); return Math.floor(sec / 3600) + ':' + String(Math.floor(sec % 3600 / 60)).padStart(2, '0') + ':' + String(sec % 60).padStart(2, '0'); };
 function setupView() {
   const v = SETUP || {}, sel = (id, opts, cur) => `<select id="${id}">${opts.map((o) => `<option value="${o[0]}" ${o[0] === cur ? 'selected' : ''}>${o[1]}</option>`).join('')}</select>`;
   const km = (v.unit || 'mi') === 'km', d1 = (mi) => (mi == null ? '' : Math.round(mi * (km ? KM : 1) * 10) / 10);
@@ -597,11 +598,11 @@ function setupView() {
       <label>Race name, if you like <input type="text" id="su-name" maxlength="30" value="${esc(v.raceName || '')}" placeholder="Spring half"></label></fieldset>
     <fieldset><legend>2. Where you are now</legend>
       <label>A recent time, or your best guess for today ${sel('su-ndist', Object.keys(DISTS).map((k) => [k, DISTS[k][0]]), v.nowKey || 'fivek')}</label>
-      <label>Time for that distance <input type="text" inputmode="numeric" data-tm id="su-ntime" value="${v.nowSec ? raceClock(v.nowSec) : ''}" placeholder="2530 for 25:30"></label>
+      <label>Time for that distance, as hours, minutes, seconds <input type="text" inputmode="numeric" data-tm id="su-ntime" value="${v.nowSec ? hms(v.nowSec) : ''}" placeholder="0:00:00"></label>
       <label>Distance you run in a normal week, in miles or km as you choose below <input type="number" inputmode="decimal" min="0" step="0.5" id="su-weekly" value="${d1(v.weekly)}" placeholder="8"></label>
       <label>Longest run in the last month, same units <input type="number" inputmode="decimal" min="0" step="0.5" id="su-longest" value="${d1(v.longest)}" placeholder="5"></label></fieldset>
     <fieldset><legend>3. Your target</legend>
-      <label>Target time for the race <input type="text" inputmode="numeric" data-tm id="su-goal" value="${v.goalSec ? raceClock(v.goalSec) : ''}" placeholder="Leave blank and Onpace suggests one"></label></fieldset>
+      <label>Target time for the race, as hours, minutes, seconds <input type="text" inputmode="numeric" data-tm id="su-goal" value="${v.goalSec ? hms(v.goalSec) : ''}" placeholder="0:00:00, or blank for a suggestion"></label></fieldset>
     <fieldset><legend>4. Runs a week</legend><label>How many ${sel('su-runs', Object.keys(RUNS).map((k) => [k, RUNS[k]]), v.runs || 'three')}</label></fieldset>
     <fieldset><legend>5. Your days</legend><label>Long run day ${sel('su-long', [['Sun', 'Sunday'], ['Sat', 'Saturday']], v.longDay || 'Sun')}</label>
       <p class="sub">The other key runs fall on Tuesday and Thursday. You can run them a day either side.</p></fieldset>
@@ -653,7 +654,7 @@ function sessionCard(s) {
     ${s.note ? `<p class="note">${esc(s.note)}</p>` : ''}
     <div class="actions">
       <button class="btn ${done ? 'on' : 'primary'}" data-a="toggle" data-id="${s.id}" aria-pressed="${done}">${done ? 'Logged · undo' : 'Log this run'}</button>
-      ${done ? `<label class="milesin">Actual <input type="number" inputmode="decimal" step="0.1" min="0" id="m-${s.id}" data-a="miles" data-id="${s.id}" value="${rec && rec.miles != null ? (state.unit === 'km' ? (rec.miles * KM).toFixed(1) : rec.miles) : ''}" placeholder="${dist(s.miles)}"> ${U()}</label>${s.kind === 'test' || s.kind === 'race' ? `<label class="milesin">Time <input type="text" inputmode="numeric" data-tm data-a="time" data-id="${s.id}" value="${rec && rec.time ? esc(rec.time) : ''}" placeholder="2245 for 22:45"></label>` : ''}` : ''}
+      ${done ? `<label class="milesin">Actual <input type="number" inputmode="decimal" step="0.1" min="0" id="m-${s.id}" data-a="miles" data-id="${s.id}" value="${rec && rec.miles != null ? (state.unit === 'km' ? (rec.miles * KM).toFixed(1) : rec.miles) : ''}" placeholder="${dist(s.miles)}"> ${U()}</label>${s.kind === 'test' || s.kind === 'race' ? `<label class="milesin">Time <input type="text" inputmode="numeric" data-tm data-a="time" data-id="${s.id}" value="${rec && rec.time ? esc(rec.time) : ''}" placeholder="0:00:00"></label>` : ''}` : ''}
       <button class="btn" data-a="dl" data-id="${s.id}" ${state.dl ? '' : 'hidden'}>Garmin file</button>
     </div>
   </article>`;
@@ -850,8 +851,8 @@ document.addEventListener('click', (e) => {
 /* time boxes: the number pad has no colon, so the colons are added as you type */
 document.addEventListener('input', (e) => {
   const el = e.target.closest('[data-tm]'); if (!el) return;
-  const d = el.value.replace(/\D/g, '').slice(0, 6);
-  el.value = d.length <= 2 ? d : d.length <= 4 ? d.slice(0, -2) + ':' + d.slice(-2) : d.slice(0, -4) + ':' + d.slice(-4, -2) + ':' + d.slice(-2);
+  const d = el.value.replace(/\D/g, '').replace(/^0+/, '').slice(0, 5).padStart(5, '0');
+  el.value = +d ? d[0] + ':' + d.slice(1, 3) + ':' + d.slice(3) : '';
 });
 document.addEventListener('change', (e) => {
   const el = e.target.closest('[data-a="miles"]');
