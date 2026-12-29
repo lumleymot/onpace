@@ -499,7 +499,7 @@ async function saveZip(filename, list) {
     list.forEach((s) => zip.file(s.file, fitBytes(s)));
     const blob = await zip.generateAsync({ type: 'blob' });
     await state.dl.save({ filename, data: blob });
-    toast('Saved ' + filename + '. Unzip it, then import the .fit files.');
+    toast('Saved ' + filename + '. Unzip it on a computer, then copy the files to your watch.');
   } catch (e) {
     if (e && e.code === 'declined') return;
     toast('Could not save the file. Try again.');
@@ -1042,11 +1042,13 @@ function planView() {
       <div class="actions"><button class="btn accent" data-a="alldl" ${state.dl ? '' : 'hidden'}>Save all ${PLAN.weeks.length} weeks (zip)</button></div>
       <details><summary>How to load them onto the watch</summary>
         <ol>
-          <li>Unzip the download on a computer.</li>
-          <li>In Garmin Connect on the web, open Training, then Workouts, then Import, and choose the .fit files.</li>
-          <li>Send the workouts to your watch, or let them sync. Or copy the files into the watch's Garmin/Workouts folder over USB.</li>
-          <li>Start a workout from the Run app under Workouts. Pace alerts beep when you drift out of the range.</li>
+          <li>Get the files onto a computer. Email them to yourself, and unzip them if they came as a zip.</li>
+          <li>Plug the watch in with its charging cable.</li>
+          <li>Open the watch on the computer, then the GARMIN folder, then NewFiles. A Mac may need a free app such as OpenMTP to see the watch.</li>
+          <li>Copy the .fit files into NewFiles, then eject the watch and unplug it.</li>
+          <li>On the watch, open Run, then Training, then Workouts. Names vary a little by model.</li>
         </ol>
+        <p class="sub">Garmin Connect cannot import planned workouts, so do not upload them there.</p>
       </details>
     </div>`}
   </section>`;
@@ -1175,7 +1177,7 @@ document.addEventListener('click', (e) => {
   else if (a === 'thisweek') { state.week = weekOfDate(today); render(true); }
   else if (a === 'goto') { state.week = +el.dataset.n; render(false); }
   else if (a === 'openweek') { state.tab = 'week'; render(true); }
-  else if (a === 'dl') { const s = byId[id]; if (!state.dl) return; state.dl.save({ filename: s.file, data: new Blob([fitBytes(s)], { type: 'application/octet-stream' }) }).then(() => toast('Saved ' + s.file + '. Import it in Garmin Connect, or copy it to the watch.')).catch(() => toast('Could not save the file. Try again.')); }
+  else if (a === 'dl') { const s = byId[id]; if (!state.dl) return; state.dl.save({ filename: s.file, data: new Blob([fitBytes(s)], { type: 'application/octet-stream' }) }).then(() => toast('Saved ' + s.file + '. Copy it to your watch with the cable.')).catch(() => toast('Could not save the file. Try again.')); }
   else if (a === 'weekdl') { const wk = PLAN.weeks[state.week - 1]; saveZip('onpace-week-' + String(wk.n).padStart(2, '0') + '.zip', wk.sessions.filter((x) => !isSkip(x.id))); }
   else if (a === 'alldl') saveZip('onpace-all-workouts.zip', sessionsAll);
 });
