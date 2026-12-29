@@ -307,6 +307,8 @@ details ol { margin: 0 0 4px; padding-left: 20px; display: grid; gap: 6px; font-
 .when, .pace, .pts, .dl, td.mono, .milesin input { font-variant-numeric: tabular-nums; } .when, .pts, .pace { font-size: 13px; } .pace { font-weight: 600; } .pill { font-size: 12px; letter-spacing: 0; text-transform: none; } .today { font-size: 12px; letter-spacing: 0; text-transform: none; } .dial-c span { font-size: 13px; letter-spacing: 0; text-transform: none; } .dl { font-size: 12px; }
 #main > section > .panel:first-child { border-top: 0; padding-top: 0; } .phases span { text-transform: none; font-size: 12px; letter-spacing: 0; } th { font-size: 12px; letter-spacing: 0; text-transform: none; } th.num, td.num { text-align: right; padding-right: 0; } td.num b { font-size: 15px; }
 .tabs button { text-transform: none; letter-spacing: 0; font-size: 13px; font-weight: 600; min-height: 58px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; } .tabs button[aria-selected="true"] { font-weight: 700; } .tabs button[aria-selected="true"] .ico { color: var(--accent); }
+/* 2.5: how it felt, pause */
+.feel { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; font-size: 14px; color: var(--ink-2, var(--muted)); } .feel span { flex: 1 0 100%; } .feel button { min-height: 44px; border: 0; border-bottom: 3px solid var(--line); background: none; color: var(--ink); font: inherit; font-weight: 500; padding: 0 2px; cursor: pointer; } .feel button[aria-pressed="true"] { border-bottom-color: var(--accent); font-weight: 700; } .srow.pz { border-top: 1px solid var(--line); }
 </style>
 
 <!-- iPhone reads the status bar colour from this strip. It paints nothing itself. -->
@@ -365,8 +367,11 @@ function buildPlan(su) {
   const N = weeksFor(su), taper = N >= 10 ? 2 : 1, B = N - taper, half = su.race === 'half', five = su.race === 'fivek';
   const cutAt = (i) => i < B - 1 && (i + 1) % 4 === 0;
   let K = 0; for (let i = 0; i < B; i++) if (!cutAt(i)) K++;
-  const L0 = Math.max(3, Math.min(race.peak - 2, Math.round(su.longest || 4)));
-  const sc = Math.max(0.6, Math.min(1, L0 / 6)), h5 = (x) => Math.max(2, Math.round(x * sc * 2) / 2);
+  /* Where the runner is now decides how hard the plan can be. gentle: under 12 miles a week, or nothing over 5 miles lately. Two hard midweek runs need 15 miles a week. */
+  const lg = su.longest > 0 ? su.longest : su.weekly > 0 ? su.weekly * 0.4 : 3, W0 = su.weekly > 0 ? su.weekly : lg * 2, gentle = W0 < 12 || lg < 5, two = W0 >= 15;
+  const four = (n) => su.runs === 'four' || (su.runs === 'step' && n >= 7) || (su.runs === 'ramp' && (n >= 8 || (n >= 4 && n % 2 === 0)));
+  const L0 = Math.max(2, Math.min(race.peak - 2, Math.round(lg)));
+  const sc = Math.max(0.5, Math.min(1, L0 / 6)), h5 = (x) => Math.max(2, Math.round(x * sc * 2) / 2);
   const peak = Math.min(race.peak, Math.round(L0 + 1.25 * Math.max(1, K - 1)));
   const eq = (mi) => riegel(su.goalSec, race.mi, mi);
   const easy = (mi) => ['easy', 'Easy', 'Conversational. Slower is fine. The range is a ceiling more than a target.', [sD('Easy', h5(mi), P.easy)]];
@@ -384,34 +389,56 @@ function buildPlan(su) {
   const optEasy = ['parkrun', 'Easy run or parkrun', 'Easy, no racing.', [sD('Easy', Math.max(2, Math.round(4.1 * sc * 10) / 10), P.easy)]];
   const test = (key, k) => { const mi = DISTS[key][1], t = eq(mi), p = t / mi; return ['test', DISTS[key][0] + ' time trial',
     'Test ' + k + '. Start controlled. About ' + raceClock(r5(t)) + ' would put you on course for your target. Enter your time here afterwards and the dial moves.',
-    [sD('Warm-up', 1, null, WU), sD(DISTS[key][0] + ' effort', Math.round(mi * 10) / 10, PR(p - 5, p + 10), INT), sD('Cool-down', 0.5, null, CD)]]; };
+    [sD('Warm-up', gentle ? 0.75 : 1, null, WU), sD(DISTS[key][0] + ' effort', Math.round(mi * 10) / 10, PR(p - 5, p + 10), INT), sD('Cool-down', 0.5, null, CD)]]; };
+  /* Shorter hard runs for newer runners, by time, so nobody is out for longer than they are used to. */
+  const soft3 = (title, note, ...mid) => ['quality', title, note, [sD('Warm-up', 0.75, null, WU), ...mid, sD('Cool-down', 0.5, null, CD)]];
+  const GB = [() => soft3('Pushes 5 \u00d7 1 min', 'Five 1-minute pushes, 90 seconds easy between. You should finish feeling you could do more.', sR(5, sT('Push', 60, P.tenk, INT), sT('Easy', 90, null, REC))), () => soft3('Pushes 6 \u00d7 1 min', 'Six 1-minute pushes, 90 seconds easy between. Controlled, not flat out.', sR(6, sT('Push', 60, P.tenk, INT), sT('Easy', 90, null, REC)))];
+  const GT = (n, mins, p) => soft3(n > 1 ? 'Threshold ' + n + ' \u00d7 ' + mins + ' min' : 'Threshold ' + mins + ' min', 'Comfortably hard: you could say a few words, not a sentence.', n > 1 ? sR(n, sT('Threshold', mins * 60, p, INT), sT('Easy', 120, null, REC)) : sT('Threshold', mins * 60, p, INT));
+  /* Trims easy running, half a mile at a time, until the week fits. */
+  const nowP = riegel(su.nowSec, su.nowMi, 13.109) / 13.109, sm = (y) => (y.k === 'r' ? y.n * y.steps.reduce((q, z) => q + sm(z), 0) : y.k === 'd' ? y.mi : y.sec / (y.pace ? nowP : /hill/i.test(y.name) ? 420 : 570));
+  const miOf = (x) => x[3].reduce((q, y) => q + sm(y), 0);
+  const trim = (list, cap, extra) => { const tot = () => list.reduce((q, x) => q + miOf(x[0]), extra || 0); for (let g = 0; g < 80 && tot() > cap + 0.05; g++) {
+    const can = list.map(([x, lo]) => { const e = x[3].find((y) => y.k === 'd' && y.name === 'Easy'); return e && miOf(x) - 0.5 >= lo - 0.01 && e.mi > 1 ? [miOf(x) / lo, e] : null; }).filter(Boolean).sort((q, y) => y[0] - q[0])[0]; if (!can) break; can[1].mi = Math.round((can[1].mi - 0.5) * 10) / 10; } return tot(); };
   const F = [[8, 60, 60, 'Eight 1-minute pushes at about 10k effort, 1 minute easy between. Controlled, not flat out.'], [6, 120, 90, 'Six 2-minute efforts at 10k effort with 90 seconds easy.'], [5, 180, 120, 'Five 3-minute efforts at 10k effort, 2 minutes easy between.']];
   const longDay = su.longDay === 'Sat' ? 'Sat' : 'Sun', OFF = { Tue: 1, Thu: 3, Sat: 5, Sun: 6 }, optDay = longDay === 'Sun' ? 'Sat' : 'Sun';
-  const weeks = []; let k = 0, prevLong = L0, fI = 0, bI = 0, sI = 0, tests = 0, phasePrev = '';
+  const weeks = []; let k = 0, prevLong = L0, fI = 0, bI = 0, sI = 0, tests = 0, phasePrev = '', top = 0, longTop = L0;
   for (let i = 0; i < N; i++) {
     const n = i + 1, ws = addDays(start, 7 * i), cut = cutAt(i), raceWeek = i === N - 1, tap = i >= B;
     const phase = tap ? 'Taper' : i / B < 1 / 3 ? 'Base' : i / B < 2 / 3 ? 'Build' : 'Specific';
     const prog = B > 1 ? i / (B - 1) : 1;
-    let tue, thu, lng, opt = optEasy, note = '';
+    let tue, thu, lng, opt = optEasy, note = '', lngOpt = false, tueOpt = false, thuOpt = false, fourth = true;
     const thuMi = Math.round((3.5 + 1.5 * Math.min(1, prog)) * 2) / 2;
     if (raceWeek) { tue = strides(4, 4); thu = easy(3); note = 'Race week. Arrive fresh.'; }
-    else if (tap) { tue = ['quality', five ? 'Race pace 3 \u00d7 800 m' : 'Race pace 3 \u00d7 1 mile', 'Race pace practice. It should feel controlled.', [sD('Warm-up', 1.5, null, WU), sR(3, sD('Race pace', five ? 0.5 : 1, P.race, INT), sT('Jog', 90, null, REC)), sD('Cool-down', 1, null, CD)]];
-      thu = easy(4); lng = longRun(Math.round(peak * 0.65)); note = 'Taper. Less running, same sharpness.'; }
-    else if (cut) { tue = strides(Math.min(5, 4 + Math.round(prog)), 4); thu = easy(Math.max(3.5, thuMi - 1)); const L = Math.max(4, Math.round(prevLong * 0.72)); lng = longRun(L);
-      tests++; const key = half && tests % 2 === 0 ? 'tenk' : 'fivek'; const t = test(key, tests);
-      if (longDay === 'Sun') { opt = t; if (key === 'tenk') lng = ['long', 'Easy recovery run', 'Easy and flat after the test.', [sD('Easy', Math.max(4, L - 1), P.easy)]]; } else { lng = t; }
-      note = 'Cutback week, with a test at the weekend.'; }
+    else if (tap) { tue = gentle ? soft3('Race pace 2 \u00d7 800 m', 'Race pace practice. It should feel controlled.', sR(2, sD('Race pace', 0.5, P.race, INT), sT('Easy', 120, null, REC))) : ['quality', five ? 'Race pace 3 \u00d7 800 m' : 'Race pace 3 \u00d7 1 mile', 'Race pace practice. It should feel controlled.', [sD('Warm-up', 1.5, null, WU), sR(3, sD('Race pace', five ? 0.5 : 1, P.race, INT), sT('Jog', 90, null, REC)), sD('Cool-down', 1, null, CD)]];
+      thu = easy(4); lng = longRun(Math.max(2, Math.round(longTop * 0.65))); note = 'Taper. Less running, same sharpness.'; }
+    else if (cut) { tue = strides(Math.min(5, 4 + Math.round(prog)), 4); thu = easy(Math.max(3.5, thuMi - 1)); 
+      tests++; const key = half && tests % 2 === 0 && prevLong >= 8 ? 'tenk' : 'fivek', t = test(key, tests);
+      fourth = false;
+      if (gentle && top < 8.5) { tests--; lng = longRun(Math.max(2, Math.round(prevLong * 0.7 * 2) / 2)); }
+      else if (longDay === 'Sun') { opt = t; lng = ['parkrun', 'Easy run', 'Optional. Yesterday was the test, so this is only to loosen off.', [sD('Easy', Math.min(4, Math.max(2, Math.round(prevLong) / 2)), P.easy)]]; lngOpt = true; } else lng = t;
+      note = gentle && top < 8.5 ? 'Cutback week. Less running, so the last few weeks can sink in.' : 'Cutback week. Less running, and a test in place of the long run.'; }
     else {
-      const L = K > 1 ? Math.round(L0 + (peak - L0) * k / (K - 1)) : peak; k++; prevLong = L;
-      if (phase === 'Base') { tue = i < 2 ? strides(4 + 0.5 * i, 4) : fart(...F[fI++ % 3]); thu = easy(thuMi); lng = longRun(L, L >= 9 ? 1 : 0); }
+      const L = K > 1 ? Math.min(Math.round(L0 + (peak - L0) * k / (K - 1)), prevLong + (k ? (gentle ? 1 : 1.5) : 0)) : L0; k++;
+      if (gentle) { tue = phase === 'Base' ? (i < 3 ? strides(4, 4) : GB[fI++ % 2]()) : phase === 'Build' ? [() => GT(2, 5, P.thr), () => GB[1](), () => GT(3, 5, P.thr)][bI++ % 3]() : [() => GT(2, 8, P.thr), () => GT(3, 5, P.thr2), () => GT(1, 15, P.thr)][sI++ % 3]();
+        thu = easy(3.5); lng = longRun(L, phase === 'Specific' && L >= 5 ? 1 : 0, five ? 'steady' : 'race'); }
+      else if (phase === 'Base') { tue = i < 2 ? strides(4 + 0.5 * i, 4) : fart(...F[fI++ % 3]); thu = easy(thuMi); lng = longRun(L, L >= 9 ? 1 : 0); }
       else if (phase === 'Build') { const c = bI++ % 4; tue = c === 0 ? thrR(3, 1, 90, P.thr) : c === 1 ? thrT(20, P.thr) : c === 2 ? thrR(4, 1, 90, P.thr) : thrR(2, 2, 120, P.thr);
-        thu = c % 2 === 1 ? hills(6) : easy(thuMi); lng = longRun(L, L >= 9 ? 2 : 0); }
+        thu = two && c % 2 === 1 ? hills(6) : easy(thuMi); lng = longRun(L, L >= 9 ? 2 : 0); }
       else { const c = sI++ % 4; tue = c === 0 ? thrT(25, P.thr2) : c === 1 ? thrR(3, 1.5, 120, P.thr2, '', 1.25, 1.25) : c === 2 ? thrR(5, 1, 60, P.thr2, 'The key session. Short 60 second jogs, even splits.', 1, 1.25) : thrT(20, P.thr2);
-        thu = c === 0 ? ints(5, 0.5, '800 m', P.five) : c === 2 ? ints(5, 0.62, '1 km', P.five2) : easy(thuMi);
+        thu = two && c === 0 ? ints(5, 0.5, '800 m', P.five) : two && c === 2 ? ints(5, 0.62, '1 km', P.five2) : easy(thuMi);
         const fin = Math.min(half ? 5 : 3, (half ? 3 : 2) + (sI - 1)); lng = longRun(L, Math.min(fin, L - 3), five ? 'steady' : 'race'); }
       if (phase !== phasePrev) note = phase === 'Base' ? (i === 0 ? 'Settle in. Everything easy. The aim is to get every run done.' : '') : phase === 'Build' ? 'Build phase starts. One threshold session a week from here.' : five ? 'Specific phase. Long runs now finish at a steady pace.' : 'Specific phase. Long runs now finish at race pace.';
     }
     phasePrev = phase;
+    /* No week grows by more than a tenth, or a mile and a half if that is more. A cutback week is at least a fifth lighter where it can be. */
+    if (!raceWeek) {
+      let x4 = !cut && four(n) ? miOf(optEasy) : 0, lim = cut ? top * 0.8 : tap ? top * (N - i === 2 ? 0.7 : 0.8) : top ? Math.max(top * 1.1, top + 1.5) : Math.max(W0 * 1.1, W0 + 1.5), list = [[tue, 1.5], [thu, 2]];
+      if (cut) { if (lng[0] === 'long') list.push([lng, 2]); else list.push([longDay === 'Sun' ? opt : lng, 99]); } else list.push([lng, Math.max(2, Math.min(miOf(lng), tap ? 2 : prevLong))]);
+      let tot = trim(list, lim, x4); if (tot > lim + 0.05 && !cut) { list[2][1] = 2; tot = trim(list, lim, x4); }
+      if (tot > lim + 0.05 && x4) { fourth = false; tot -= x4; x4 = 0; }
+      if (tot > lim + 0.55 && (gentle || cut)) { if (cut && lng[0] !== 'long') { tueOpt = true; tot -= miOf(tue); } else { thuOpt = true; tot -= miOf(thu); } }
+      if (!cut && !tap) { top = Math.max(top, tot); prevLong = Math.max(L0, miOf(lng)); longTop = Math.max(longTop, miOf(lng)); }
+    }
     const sess = [];
     const add = (day, date, s, o, flex) => { const mi = Math.round(s[3].reduce((a, x) => a + stepMiles(x), 0) * 10) / 10;
       sess.push({ id: 'r' + String(n).padStart(2, '0') + '-' + day.toLowerCase(), day, date: isoD(date), kind: s[0], title: s[1], miles: mi, opt: !!o, flex: !!flex, note: s[2], steps: s[3].map(stepTxt), st: s[3],
@@ -421,13 +448,15 @@ function buildPlan(su) {
       const eve = addDays(raceD, -1); if (eve >= ws) add(DOWN[eve.getDay()], eve, ['easy', 'Shakeout', 'Optional. Ten easy minutes and a few strides. Or rest.', [sD('Easy', 1.5, P.easy)]], true);
       add(DOWN[raceD.getDay()], raceD, ['race', su.raceName || race.name, 'Race day. Start a touch slower than race pace for the first ' + (five ? 'half mile' : 'mile or two') + ', then settle.', [sD('Warm-up', 0.5, null, WU), sD('Race', Math.round(race.mi * 10) / 10, P.race, INT)]]);
     } else {
-      add('Tue', addDays(ws, 1), tue); add('Thu', addDays(ws, 3), thu);
-      add(optDay, addDays(ws, OFF[optDay]), opt, opt[0] !== 'test', opt[0] === 'parkrun'); add(longDay, addDays(ws, OFF[longDay]), lng);
+      add('Tue', addDays(ws, 1), tue, tueOpt); add('Thu', addDays(ws, 3), thu, thuOpt);
+      add(optDay, addDays(ws, OFF[optDay]), opt, opt[0] !== 'test', opt[0] === 'parkrun' && fourth); add(longDay, addDays(ws, OFF[longDay]), lng, lngOpt, false);
     }
     const kept = sess.filter((s) => parseD(s.date) >= created).sort((a, b) => (a.date < b.date ? -1 : 1));
     weeks.push({ n, start: isoD(ws), phase, note, sessions: kept });
   }
-  return { start: su.start, race: su.raceDate, weeks };
+  /* Say so when there is not enough time to build up safely. */
+  const need = { half: 9, tenk: 5, fivek: 3 }[su.race], short = longTop < need ? longTop : 0;
+  return { start: su.start, race: su.raceDate, weeks, short, gentle };
 }
 
 /* Garmin .fit workout file, written by hand to the FIT layout */
@@ -467,7 +496,7 @@ const DEMO = { race: 'half', raceName: '', raceDate: isoD(addDays(mondayOf(new D
 const SU = SETUP || DEMO;
 const NORACE = SU.mode === 'time' || SU.mode === 'fit';
 const gt = (t) => (!NORACE ? t : t.replace(/race pace/g, 'goal pace').replace(/Race pace/g, 'Goal pace').replace(/Race-pace/g, 'Goal-pace').replace(/race day/g, 'goal day').replace(/Race day/g, 'Goal day').replace(/Race week/g, 'Final week').replace(/Race plan/g, 'Goal run plan').replace(/bad races/g, 'bad runs').replace(/"name":"Race"/g, '"name":"Goal run"').replace(/ mi race @/g, ' mi goal run @').replace(/>Race</g, '>Goal<'));
-const PLAN = JSON.parse(gt(JSON.stringify(buildPlan(SU))));
+const PLAN = JSON.parse(gt(JSON.stringify(buildPlan({ ...SU, runs: (() => { try { return localStorage.getItem('onpace-start-runs') || SU.runs; } catch (e) { return SU.runs; } })() }))));
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const KIND = { easy: 'Easy', quality: 'Quality', long: 'Long run', parkrun: 'Easy', test: 'Test', race: NORACE ? 'Goal day' : 'Race day' };
@@ -511,7 +540,7 @@ function persist(id) {
 }
 function setDone(id, done) {
   const r = state.log[id] || {}, z = byId[id].ez; state.panel = null;
-  if (done) { state.log[id] = { done: true, miles: r.miles == null ? null : r.miles, time: r.time || null, at: Date.now() }; if (r.date) state.log[id].date = r.date; if (z) state.log[id].ez = { m: z.m, mi: byId[id].miles }; }
+  if (done) { state.log[id] = { done: true, miles: r.miles == null ? null : r.miles, time: r.time || null, at: Date.now() }; if (r.date) state.log[id].date = r.date; if (z) { state.log[id].ez = { m: z.m, mi: byId[id].miles }; if (z.why) state.log[id].ez.why = z.why; } }
   else if (r.date) state.log[id] = { done: false, date: r.date, at: Date.now() };
   else delete state.log[id];
   cue(id, done);
@@ -599,8 +628,9 @@ function conv(text) {
     .replace(/(\d+):(\d\d)–(\d+):(\d\d)\/mi/g, (m, a, b, c, d) => mmss((a * 60 + +b) / KM) + '–' + mmss((c * 60 + +d) / KM) + '/km')
     .replace(/(\d+(?:\.\d+)?) mi\b/g, (m, a) => (a * KM).toFixed(1) + ' km');
 }
-const MULT = { quality: 1.5, long: 1.25, test: 1.5, race: 2 };
-const pts = (s) => { const r = state.log[s.id]; const mi = r && r.miles != null ? r.miles : s.miles; return Math.round(mi * 10 * (MULT[s.kind] || 1)); };
+/* Each planned run earns a set amount. Running further earns no more, and an easier run in place of a hard one earns the same. */
+const PTS = { easy: 50, parkrun: 50, long: 80, quality: 80, test: 80, race: 150 };
+const pts = (s) => (isOpt(s) ? 20 : PTS[s.o.kind] || 50);
 const LVL = (L) => 50 * (L - 1) * (L + 4);
 function score() {
   let p = 0, bonus = 0;
@@ -619,7 +649,7 @@ function estimate() {
     if (t && d) { sec = t * Math.pow(HALF / d, 1.06); from = 'From your ' + s.title.toLowerCase() + ' of ' + state.log[s.id].time + '.'; }
   });
   const since = new Date(today.getTime() - 42 * DAY_MS);
-  const recent = sessionsAll.filter((s) => !isOpt(s) && s.kind !== 'race' && pd(s.date) < today && pd(s.date) >= since);
+  const recent = sessionsAll.filter((s) => !isOpt(s) && s.kind !== 'race' && pd(s.date) < today && pd(s.date) >= since && !paused(s.date));
   const missed = recent.filter((s) => !isDone(s.id)).length;
   const pen = Math.round(Math.min(180, missed * 15) * HALF / 13.109);
   return { sec: sec + pen, from, missed, recent: recent.length, pen };
@@ -901,7 +931,7 @@ function buildFromForm() {
   if (mode !== 'race') raceDate = isoD(addDays(mondayOf(new Date()), 7 * (len - 1) + (g('su-long') === 'Sat' ? 5 : 6)));
   if (!/^\d{4}-\d\d-\d\d$/.test(raceDate)) return err('Choose your race day.', 0);
   const now = new Date(); now.setHours(0, 0, 0, 0);
-  const su = { mode, len, race, raceName: mode === 'race' ? g('su-name').trim().slice(0, 30) : RACES[race].name + ' goal run', raceDate, start: isoD(mondayOf(now)), created: isoD(now), nowKey: g('su-ndist'), nowMi: DISTS[g('su-ndist')][1], nowSec: toSec(g('su-ntime')),
+  const su = { pv: 2, mode, len, race, raceName: mode === 'race' ? g('su-name').trim().slice(0, 30) : RACES[race].name + ' goal run', raceDate, start: isoD(mondayOf(now)), created: isoD(now), nowKey: g('su-ndist'), nowMi: DISTS[g('su-ndist')][1], nowSec: toSec(g('su-ntime')),
     weekly: toMi(g('su-weekly')) || 0, longest: toMi(g('su-longest')) || 0, runs: RUNS[g('su-runs')] ? g('su-runs') : 'three', longDay: g('su-long') === 'Sat' ? 'Sat' : 'Sun', unit, watch: g('su-watch') === 'none' ? 'none' : 'garmin' };
   const weeks = weeksFor(su);
   if (weeks < MIN_WEEKS) return err('That race is under six weeks away. Onpace needs at least six weeks to build a plan.', 0);
@@ -938,16 +968,37 @@ function setCaps() {
   sessionsAll.filter((s) => s.o.kind === 'long' && s.date > e.to).sort((a, b) => (a.date < b.date ? -1 : 1)).forEach((s) => {
     const lim = Math.round((top + 1.5) * 2) / 2, mi = Math.min(s.o.miles, lim); if (s.o.miles > lim) capMi[s.id] = mi; top = Math.max(top, mi); });
 }
+let soft = {};
+function setSoft() {
+  soft = {}; Object.keys(state.log).filter((id) => byId[id] && isDone(id) && state.log[id].feel === 'hard' && byId[id].o.kind !== 'race').forEach((id) => {
+    const f = byId[id], n = sessionsAll.filter((x) => HARD[x.o.kind] && x.date > f.date && x.date <= plusD(f.date, 8) && !isSkip(x.id)).sort((a, b) => (a.date < b.date ? -1 : 1))[0];
+    if (n && n.o.kind !== 'race' && !isDone(n.id)) soft[n.id] = id; });
+}
+function setFeel(id, v) {
+  const r = state.log[id]; if (!r || !r.done) return; if (r.feel === v) delete r.feel; else r.feel = v; r.at = Date.now(); persist(id); render(false);
+  const n = Object.keys(soft).find((k) => soft[k] === id); toast(r.feel === 'hard' ? (n ? 'Your next hard run, ' + shortD(byId[n].date) + ', is now an easy one.' : 'Noted. Keep the next few days easy.') : r.feel ? 'Noted.' : 'Cleared.');
+}
+function feelRow(s) {
+  if (s.kind === 'race') return ''; const v = (state.log[s.id] || {}).feel, n = Object.keys(soft).find((k) => soft[k] === s.id);
+  return `<div class="feel" role="group" aria-label="How did it feel?"><span>How did it feel?</span>${[['easy', 'Easy'], ['ok', 'About right'], ['hard', 'Too hard']].map((o) => `<button data-a="feel" data-id="${s.id}" data-v="${o[0]}" aria-pressed="${v === o[0]}">${o[1]}</button>`).join('')}</div>${v === 'hard' && n ? `<p class="note">Your next hard run, ${shortD(byId[n].date)}, is now an easy one.</p>` : ''}`;
+}
+function twoHard() {
+  const d = sessionsAll.filter((s) => isDone(s.id) && s.o.kind !== 'race').sort((a, b) => (a.date < b.date ? 1 : -1)).slice(0, 2), e = state.log.ease || {};
+  return d.length === 2 && d.every((s) => state.log[s.id].feel === 'hard') && d[0].date > (e.seen || '') && d[0].date >= plusD(todayISO, -7);
+}
+/* Days spent paused are not counted as missed. */
+const paused = (d) => { const e = state.log.ease || {}; return (e.hold && d >= e.from) || (e.off || []).some((x) => d >= x[0] && d <= x[1]); };
 function easeMode(s) {
-  const e = state.log.ease; if (!e || s.o.kind === 'race' || s.o.kind === 'parkrun') return null;
+  const e = state.log.ease || {}; if (s.o.kind === 'race' || s.o.kind === 'parkrun') return null;
   if (e.hold && s.date >= e.from && s.date <= plusD(todayISO, 13)) return HARD[s.o.kind] ? { m: 'easy' } : null;
   if (e.to && !e.hold && s.date >= e.from && s.date <= e.to) return HARD[s.o.kind] ? { m: 'easy' } : null;
+  if (soft[s.id]) return { m: 'easy', why: 'feel' };
   if (e.to && !e.hold && capMi[s.id]) return { m: 'cap', mi: capMi[s.id] };
   return null;
 }
 function applyAdj() {
   sessionsAll.forEach((s) => { s.date = (state.log[s.id] || {}).date || s.o.date; });
-  setCaps();
+  setCaps(); setSoft();
   sessionsAll.forEach((s) => {
     const r = state.log[s.id] || {}, o = s.o;
     s.date = r.date || o.date; s.day = DOW[pd(s.date).getDay()]; s.moved = s.date !== o.date;
@@ -956,7 +1007,7 @@ function applyAdj() {
     const mi = z.mi || Math.max(2, Math.round(o.miles * (o.kind === 'long' ? 0.7 : 0.6) * 2) / 2), p = EASYP();
     s.miles = mi; s.steps = [mi + ' mi easy @ ' + p[2]]; s.st = [{ k: 'd', name: 'Easy', mi, pace: p, inten: 0 }]; s.fit = null;
     s.kind = z.m === 'cap' ? 'long' : 'easy'; s.title = z.m === 'cap' ? 'Long run' : 'Easy run';
-    s.note = z.m === 'cap' ? 'Shorter than the ' + dist(o.miles) + ' ' + U() + ' first planned, while you build back up.' : 'In place of ' + o.title + '. Conversational all the way.';
+    s.note = z.m === 'cap' ? 'Shorter than the ' + dist(o.miles) + ' ' + U() + ' first planned, while you build back up.' : 'In place of ' + o.title + (z.why === 'feel' ? ', because your last run felt too hard' : '') + '. Conversational all the way.';
   });
   PLAN.weeks.forEach((w) => w.sessions.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0)));
 }
@@ -977,13 +1028,15 @@ function longLately() {
   sessionsAll.forEach((s) => { if (isDone(s.id) && s.date >= since) { const r = state.log[s.id]; m = Math.max(m, r.miles != null ? r.miles : s.miles); } });
   return Math.max(3, m || LONG0());
 }
-function setEase(v) { if (v) state.log.ease = v; else delete state.log.ease; persist('ease'); }
+function setEase(v) { const off = (state.log.ease || {}).off; if (off && !(v && v.off)) v = { ...(v || { at: Date.now() }), off }; if (v) state.log.ease = v; else delete state.log.ease; persist('ease'); }
 function startEase(weeks) { setEase({ from: todayISO, to: plusD(todayISO, 7 * weeks - 1), cap: longLately(), seen: todayISO, at: Date.now() }); }
+function pauseNow() { setEase({ hold: true, from: todayISO, by: 'pause', at: Date.now() }); state.tab = 'week'; state.week = weekOfDate(today); toast('Paused. Hard runs are off until you say you are ready.'); render(true); }
 const shortD = (i) => dlong(pd(i));
 function easeBanner() {
   const e = state.log.ease;
-  if (e && e.hold) return `<div class="ease"><h3>Hard runs are off for now</h3><p>Rest until you feel well. When you run again, keep it easy. Everything here is an easy run until you say you are ready. If an injury is not settling, or you have a fever or chest symptoms, get it checked before you run.</p><div class="actions"><button class="btn primary" data-a="ready">I'm ready to train</button></div></div>`;
+  if (e && e.hold) return `<div class="ease"><h3>Hard runs are off for now</h3><p>Rest until you feel well. When you run again, keep it easy. Everything here is an easy run until you say you are ready. If an injury is not settling, or you have a fever or chest symptoms, get it checked before you run.</p><div class="actions"><button class="btn primary" data-a="ready">I'm ready to train</button>${e.by === 'pause' && e.from === todayISO ? '<button class="btn" data-a="unpause">Undo the pause</button>' : ''}</div></div>`;
   if (e && e.to && todayISO <= e.to) return `<div class="ease"><h3>Easing back in until ${shortD(e.to)}</h3><p>Hard runs are easy ones and the long run is shorter. After that, long runs build back up from where you left off.</p><div class="actions"><button class="btn" data-a="easeoff">Go back to the full plan</button></div></div>`;
+  if (twoHard()) return `<div class="ease"><h3>Two runs in a row felt too hard</h3><p>That is a sign to ease off, not to push on. One easier week costs you very little.</p><div class="actions"><button class="btn primary" data-a="easeon" data-n="1">Take an easier week</button><button class="btn" data-a="easeno">Carry on as planned</button></div></div>`;
   const n = missStreak().length, wk = weekSize();
   if (n < wk || todayISO >= PLAN.race) return '';
   const two = n >= 2 * wk;
@@ -1039,18 +1092,22 @@ function missClick(a, el) {
   else if (a === 'easeon') { startEase(+el.dataset.n || 1); state.week = weekOfDate(today); toast('Easier runs until ' + shortD(state.log.ease.to) + '.'); render(true); }
   else if (a === 'easeno') { setEase({ ...(state.log.ease || {}), seen: todayISO, at: Date.now() }); toast('Carrying on. Your next run is as planned.'); render(false); }
   else if (a === 'easeoff') { setEase({ seen: todayISO, at: Date.now() }); toast('Back on the full plan.'); render(false); }
-  else if (a === 'ready') { const two = missStreak().length >= 2 * weekSize(); startEase(two ? 2 : 1); state.week = weekOfDate(today); toast('Good. ' + (two ? 'Two easier weeks' : 'One easier week') + ' first, until ' + shortD(state.log.ease.to) + '.'); render(true); }
+  else if (a === 'feel') setFeel(id, el.dataset.v);
+  else if (a === 'seenpv') { SETUP.pv = 2; keep(SETUP_KEY, JSON.stringify(SETUP)); render(false); }
+  else if (a === 'pause') pauseNow();
+  else if (a === 'unpause') { setEase(null); toast('Back on the full plan.'); render(false); }
+  else if (a === 'ready') { const two = missStreak().length >= 2 * weekSize(); const h = state.log.ease, y = plusD(todayISO, -1); if (h && h.hold && y >= h.from) h.off = (h.off || []).concat([[h.from, y]]); startEase(two ? 2 : 1); state.week = weekOfDate(today); toast('Good. ' + (two ? 'Two easier weeks' : 'One easier week') + ' first, until ' + shortD(state.log.ease.to) + '.'); render(true); }
   else return false;
   return true;
 }
 
 /* ---------- Onpace 2.0: mark, symbols, settings, goal slider, share picture ---------- */
-const VERSION = '2.4.1', APP = { id: 'start', log: LS_KEY, unit: 'onpace-start-unit', runs: 'onpace-start-runs', look: 'onpace-start-look', big: 'onpace-start-big', setup: SETUP_KEY }, HOME = 'lumleymot.github.io/onpace/start';
+const VERSION = '2.5.0', APP = { id: 'start', log: LS_KEY, unit: 'onpace-start-unit', runs: 'onpace-start-runs', look: 'onpace-start-look', big: 'onpace-start-big', setup: SETUP_KEY }, HOME = 'lumleymot.github.io/onpace/start';
 const MARK = `<path d="M11.8 73.6A37 37 0 1 1 84.1 73.6" fill="none" stroke="#5b4283" stroke-width="7" stroke-linecap="round"/><path d="M11.8 73.6A37 37 0 0 1 70.7 36.8" fill="none" stroke="#6fe0cf" stroke-width="7" stroke-linecap="round"/><circle cx="70.8" cy="36.8" r="8" fill="#fff6ee"/><circle cx="70.8" cy="36.8" r="3.4" fill="#1f8f80"/><g transform="translate(11.5 21.1) scale(.76)"><path d="M12 74V61C12 39 28 22 48 22S84 39 84 61V74Q84 77.5 80.5 77.5H15.5Q12 77.5 12 74Z" fill="#b94a30"/><path d="M39.5 26.5H56.5L61.5 39L48 47L34.5 39Z" fill="#ffb08c"/><path d="M34 28.5L29.5 40.5L18 44C21 37 27 31.5 34 28.5ZM62 28.5L66.5 40.5L78 44C75 37 69 31.5 62 28.5Z" fill="#f0835d"/><path d="M16.5 48.5L28 45L31 58L27 73.5H16V63C16 58 15.7 52.5 16.5 48.5ZM79.5 48.5L68 45L65 58L69 73.5H80V63C80 58 80.3 52.5 79.5 48.5Z" fill="#ffb08c"/><path d="M48 42C61 42 69 50 69 60.5C69 71 61 77.5 48 77.5S27 71 27 60.5C27 50 35 42 48 42Z" fill="#c8f25c"/><path d="M21 77.5C15.5 77.5 14 72.5 17.5 70C21 67.7 26.5 68.5 28.5 72C30 75 28.5 77.5 25.5 77.5ZM75 77.5C80.5 77.5 82 72.5 78.5 70C75 67.7 69.5 68.5 67.5 72C66 75 67.5 77.5 70.5 77.5Z" fill="#8cba36"/><circle cx="38" cy="59.5" r="10.4" fill="#fff6ee"/><circle cx="58" cy="59.5" r="10.4" fill="#fff6ee"/><circle cx="38.6" cy="59.5" r="4.8" fill="#2a1745"/><circle cx="57.4" cy="59.5" r="4.8" fill="#2a1745"/><path d="M44.3 71.5Q48 74.5 51.7 71.5" fill="none" stroke="#2a1745" stroke-width="2.3" stroke-linecap="round"/></g>`;
 const mark = () => '<svg viewBox="4 20 88 66" aria-hidden="true">' + MARK + '</svg>';
 const ICO = {
   gear: '<circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 00.34 1.87l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.7 1.7 0 00-2.9 1.2V21a2 2 0 11-4 0v-.09a1.7 1.7 0 00-2.9-1.2l-.06.06a2 2 0 11-2.83-2.83l.06-.06a1.7 1.7 0 00-1.2-2.9H3a2 2 0 110-4h.09a1.7 1.7 0 001.2-2.9l-.06-.06a2 2 0 112.83-2.83l.06.06a1.7 1.7 0 002.9-1.2V3a2 2 0 114 0v.09a1.7 1.7 0 002.9 1.2l.06-.06a2 2 0 112.83 2.83l-.06.06a1.7 1.7 0 001.2 2.9H21a2 2 0 110 4h-.09a1.7 1.7 0 00-1.51 1z"/>',
-  x: '<path d="M6 6l12 12M18 6L6 18"/>', share: '<path d="M12 15V3M8 7l4-4 4 4M5 12v8h14v-8"/>', move: '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4M9 15h6M13 13l2 2-2 2"/>', skip: '<path d="M5 5l9 7-9 7zM18 5v14"/>', watch: '<rect x="7" y="7" width="10" height="10" rx="3"/><path d="M9 7l.7-4h4.600l.7 4M9 17l.7 4h4.600l.7-4M12 10v4M10.300 12.500L12 14.200l1.700-1.700"/>',
+  x: '<path d="M6 6l12 12M18 6L6 18"/>', pause: '<path d="M8 5v14M16 5v14"/>', share: '<path d="M12 15V3M8 7l4-4 4 4M5 12v8h14v-8"/>', move: '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4M9 15h6M13 13l2 2-2 2"/>', skip: '<path d="M5 5l9 7-9 7zM18 5v14"/>', watch: '<rect x="7" y="7" width="10" height="10" rx="3"/><path d="M9 7l.7-4h4.600l.7 4M9 17l.7 4h4.600l.7-4M12 10v4M10.300 12.500L12 14.200l1.700-1.700"/>',
   file: '<path d="M12 3v11M8 10.5l4 4 4-4M4 17v3h16v-3"/>', open: '<path d="M3 19V6h6l2 2h8v3M3 19l3-8h16l-3 8z"/>', bin: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/>', idea: '<path d="M9 18h6M10 21h4M12 3a6 6 0 00-3.6 10.8c.7.5 1.1 1.3 1.1 2.1V16h5v-.1c0-.8.4-1.6 1.1-2.1A6 6 0 0012 3z"/>', pen: '<path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"/>', reset: '<path d="M5 5v5h5M5.6 10A7.5 7.5 0 1112 19.5"/>'
 };
 const ico = (n) => '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">' + ICO[n] + '</svg>';
@@ -1071,12 +1128,13 @@ function settingsView() {
     ${APP.setup ? `<div class="grp t"><h3>Your plan</h3>${srow('replan', 'pen', 'Change your plan', 'A different race, target or week')}</div>` : ''}
     <div class="grp"><h3>Distances</h3>${seg('unit', [['mi', 'Miles'], ['km', 'Kilometres']], state.unit)}</div>
     <div class="grp"><h3>Runs a week</h3>${seg('runs', Object.keys(RUNS).map((k) => [k, RUNS[k]]), state.runs)}<p class="sub">${RUNS_HELP[state.runs]} The dial and points follow this.</p></div>
+    ${(state.log.ease || {}).hold ? '' : `<div class="grp t"><h3>Need a break?</h3><button class="srow" data-a="pause">${ico('pause')}<div><b>Pause for illness or injury</b><span>Hard runs are off until you say you are ready. Paused days do not count as missed</span></div></button></div>`}
     <div class="grp"><h3>Look</h3>${seg('look', [['light', 'Light'], ['dark', 'Dark'], ['auto', 'Match phone']], look)}</div>
     <div class="grp"><h3>Text size</h3>${seg('size', [['0', 'Normal'], ['1', 'Larger']], big ? '1' : '0')}</div>
     <div class="grp t"><h3>Your training log</h3><p class="sub">${n ? n + (n === 1 ? ' run' : ' runs') + ' logged, kept on this device only.' : 'Nothing logged yet. Runs are kept on this device only.'}</p>
       ${srow('save', 'file', 'Save a file', 'A backup, or to move to another phone')}${srow('load', 'open', 'Open a file', 'Replaces what is here now')}
       ${n ? (state.sureClear ? `<div class="sure" id="sure"><b>Clear ${n} logged ${n === 1 ? 'run' : 'runs'}?</b><span class="sub">This cannot be undone. Your plan stays.</span><div class="actions"><button class="btn" data-x="clearno">Keep them</button><button class="btn danger" data-x="clearyes">Clear them</button></div></div>` : srow('clear', 'bin', 'Clear logged runs', 'Your plan stays as it is')) : ''}</div>
-    <div class="grp t"><h3>Help and sharing</h3>${srow('how', 'idea', 'How it works')}${state.how ? '<ol id="how"><li><b>Week.</b> Run what it says, then tap Log this run.</li><li><b>The dial.</b> It shows the time you are on track for. Test runs move it on, missed key runs pull it back.</li><li><b>Paces.</b> Slide your goal to see what it asks of you.</li></ol>' : ''}${srow('tell', 'share', 'Tell someone about Onpace', 'Sends the link, not your runs')}</div>
+    <div class="grp t"><h3>Help and sharing</h3>${srow('how', 'idea', 'How it works')}${state.how ? '<ol id="how"><li><b>Week.</b> Run what it says, then tap Log this run.</li><li><b>The dial.</b> It shows the time you are on track for. Test runs move it on, missed key runs pull it back.</li><li><b>How it felt.</b> Say a run was too hard and your next hard one becomes easy.</li><li><b>Points.</b> Each planned run earns a set amount. Running further earns no more, and an easier run in place of a hard one earns the same.</li><li><b>Paces.</b> Slide your goal to see what it asks of you.</li></ol>' : ''}${srow('tell', 'share', 'Tell someone about Onpace', 'Sends the link, not your runs')}</div>
     <div class="grp"><h3>About</h3><p class="sub">No sign-up. A planning aid, not coaching or medical advice. If you are new to running or have a health condition, check with a doctor first. Version ${VERSION}.</p></div></section>`;
 }
 
@@ -1186,7 +1244,7 @@ document.addEventListener('click', (e) => {
   if (a === 'settings') { backTo = state.tab; state.tab = 'settings'; state.share = false; state.sureClear = false; render(true); }
   else if (a === 'back') { state.tab = backTo; render(true); }
   else if (a === 'unit') { state.unit = v === 'km' ? 'km' : 'mi'; keep(APP.unit, state.unit); render(false); }
-  else if (a === 'runs') { state.runs = RUNS[v] ? v : 'three'; keep(APP.runs, state.runs); render(false); }
+  else if (a === 'runs') { state.runs = RUNS[v] ? v : 'three'; if (keep(APP.runs, state.runs)) land('settings', 'Your weeks now fit ' + { three: 'three runs', ramp: 'a build to four runs', step: 'four runs from week 7', four: 'four runs' }[state.runs] + '.'); else render(false); }
   else if (a === 'look') { look = v; keep(APP.look, v); dress(); render(false); }
   else if (a === 'size') { big = v === '1'; keep(APP.big, v); dress(); render(false); }
   else if (a === 'replan') { state.tab = 'setup'; render(true); }
@@ -1224,10 +1282,11 @@ function sessionCard(s) {
       <button class="btn ${done ? 'on' : 'primary'}" data-a="toggle" data-id="${s.id}" aria-pressed="${done}">${done ? 'Logged · undo' : 'Log this run'}</button>
       ${done ? `<label class="milesin">Actual <input type="number" inputmode="decimal" step="0.1" min="0" id="m-${s.id}" data-a="miles" data-id="${s.id}" value="${rec && rec.miles != null ? (state.unit === 'km' ? (rec.miles * KM).toFixed(1) : rec.miles) : ''}" placeholder="${dist(s.miles)}"> ${U()}</label>${s.kind === 'test' || s.kind === 'race' ? `<label class="milesin">Time <input type="text" inputmode="numeric" data-tm data-a="time" data-id="${s.id}" value="${rec && rec.time ? esc(rec.time) : ''}" placeholder="0:00:00"></label>` : ''}` : ''}
       ${ib('', 'watch', 'Save the Garmin file', `data-a="dl" data-id="${s.id}" ${state.dl && !done ? '' : 'hidden'}`)}${missRow(s, true)}
-    </div>${missRow(s)}`}
+    </div>${done ? feelRow(s) : ''}${missRow(s)}`}
   </article>`;
 }
 
+const shortNote = () => (PLAN.short ? `<p class="weeknote">Building up safely from where you are, your longest run before the day is ${dist(PLAN.short)} ${U()}. That is short for ${SU.race === 'half' ? 'a half' : 'a ' + RACES[SU.race].name}. A later date would give you more time.</p>` : '');
 function weekView() {
   const wk = PLAN.weeks[state.week - 1];
   const s0 = pd(wk.start), s1 = new Date(s0.getTime() + 6 * DAY_MS);
@@ -1248,9 +1307,12 @@ function weekView() {
       </span>
     </div>
     ${today < startD ? `<p class="weeknote">Your plan starts on ${esc(startD.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }))}. Until then, keep running the way you do now.</p>` : ''}
+    ${wk.n === cur && SETUP && !SETUP.pv ? `<div class="ease"><h3>Your plan is easier to build into</h3><p>Weeks now grow more slowly and cutback weeks are lighter. Runs you have logged are still here.</p><div class="actions"><button class="btn primary" data-a="seenpv">OK</button></div></div>` : ''}
     ${wk.n === cur ? easeBanner() : ''}
+    ${wk.n === cur ? shortNote() : ''}
     ${wk.note && !wk.sessions.some((x) => x.ez && x.ez.m === 'easy') ? `<p class="weeknote">${esc(wk.note)}</p>` : ''}
     <div class="sessions">${wk.sessions.map(sessionCard).join('')}</div>
+    ${wk.n === cur && today >= startD && !(state.log.ease || {}).hold ? `<button class="srow pz" data-a="pause">${ico('pause')}<div><b>Ill, injured or need a break?</b><span>Pause the hard runs until you are ready</span></div></button>` : ''}
   </section>`;
 }
 
@@ -1265,7 +1327,7 @@ function totals() {
 function planView() {
   const t = totals();
   const cur = weekOfDate(today);
-  const maxM = 36;
+  const maxM = Math.max(12, ...PLAN.weeks.map(wkTotal)) * 1.08;
   const sel = PLAN.weeks[state.week - 1];
   const cols = PLAN.weeks.map((w) => {
     const cut = /cutback/i.test(w.note);
