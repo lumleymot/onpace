@@ -238,6 +238,7 @@ details ol { margin: 0 0 4px; padding-left: 20px; display: grid; gap: 6px; font-
   <button role="tab" data-tab="week" aria-selected="true">Week</button>
   <button role="tab" data-tab="plan" aria-selected="false">Plan</button>
   <button role="tab" data-tab="paces" aria-selected="false">Paces</button>
+  <button role="tab" data-tab="setup" aria-selected="false">Set-up</button>
 </div></nav>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
@@ -406,7 +407,7 @@ function weekOfDate(d) {
   return Math.min(PLAN.weeks.length, Math.max(1, w));
 }
 
-const state = { tab: SETUP ? 'week' : 'setup', week: weekOfDate(today), log: {}, backend: 'local', coll: null, dl: null };
+const state = { tab: SETUP && !/[?#]setup/.test(location.search + location.hash) ? 'week' : 'setup', week: weekOfDate(today), log: {}, backend: 'local', coll: null, dl: null };
 const sessionsAll = PLAN.weeks.flatMap((w) => w.sessions);
 const byId = Object.fromEntries(sessionsAll.map((s) => [s.id, s]));
 
@@ -711,7 +712,7 @@ function setupView() {
   const v = SETUP || {}, mode = v.mode || 'race', sel = (id, opts, cur) => `<select id="${id}">${opts.map((o) => `<option value="${o[0]}" ${o[0] === cur ? 'selected' : ''}>${o[1]}</option>`).join('')}</select>`;
   const km = (v.unit || 'mi') === 'km', d1 = (mi) => (mi == null ? '' : Math.round(mi * (km ? KM : 1) * 10) / 10);
   return `<section class="su">
-    <div><p class="eyebrow" style="color:var(--muted)">Onpace</p><h2 style="font-size:34px">Set up your plan</h2>
+    <div><p class="eyebrow" style="color:var(--muted)">Onpace</p><h2 style="font-size:34px">${SETUP ? 'Change your plan' : 'Set up your plan'}</h2>
       <p class="sub">Six questions. Onpace builds a plan to your race or goal from your answers, with paces, tests and a dial that shows what you are on track for.</p></div>
     <fieldset><legend>1. What you are training for</legend>
       <label>Your goal ${sel('su-mode', [['race', 'A race'], ['time', 'A time, with no race'], ['fit', 'Getting fitter, with no race or time']], mode)}</label>
@@ -763,9 +764,11 @@ function buildFromForm() {
   if (!su.goalSec) return err('Enter the target as a time, like 52:00 or 1:45:00, or leave it blank.');
   if (su.goalSec < base * 0.88) return err('That target is more than 12% quicker than where you are now, which works out at ' + raceClock(Math.round(base)) + '. Pick one closer to that.');
   if (su.goalSec > base * 1.1) return err('That target is slower than where you are now, which works out at ' + raceClock(Math.round(base)) + '.');
+  const kept = Object.keys(state.log).filter(isDone).length;
+  if (kept && !state.sure) { state.sure = true; return err('You have ' + kept + ' logged ' + (kept === 1 ? 'run' : 'runs') + '. A new plan clears them. Tap Build my plan again to go ahead, or Week to keep your plan.'); }
   try { localStorage.setItem(SETUP_KEY, JSON.stringify(su)); localStorage.setItem('onpace-start-unit', su.unit); localStorage.setItem('onpace-start-runs', su.runs); localStorage.removeItem(LS_KEY); }
   catch (e) { return err('This browser will not let Onpace save your set-up. Turn off private browsing and try again.'); }
-  location.reload();
+  location.replace(location.pathname);
 }
 
 const EASYP = () => pacesFor(SU).easy, LONG0 = () => SU.longest || 4;
@@ -1063,7 +1066,7 @@ function pacesView() {
   </section>`;
 }
 
-function updateHeader() { const su = state.tab === 'setup'; $('#top').innerHTML = su ? '' : gt(hero()); document.querySelector('.tabs').hidden = su; }
+function updateHeader() { const su = state.tab === 'setup'; $('#top').innerHTML = su ? '' : gt(hero()); document.querySelector('.tabs').hidden = su && !SETUP; }
 function updateHeaderOld() {
   const days = Math.round((raceD - today) / DAY_MS);
   $('#days').textContent = days >= 0 ? days : 0;
@@ -1081,6 +1084,7 @@ function render(scrollTop) {
   document.querySelectorAll('.tabs button').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === state.tab)));
   updateHeader();
   if (scrollTop) window.scrollTo(0, 0);
+  if (state.tab !== 'setup') state.sure = false;
 }
 
 /* ---------- events ---------- */
