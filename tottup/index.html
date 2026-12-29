@@ -212,6 +212,37 @@ label.f input,label.f select{height:44px;border:1px solid var(--edge);border-rad
 .ways{display:grid;grid-template-columns:1fr 1fr 1fr}.ways>div{display:flex;flex-direction:column;align-items:center;gap:6px;border-left:1px solid var(--line)}.ways>div:first-child{border-left:0}.ways .ic{width:30px;height:30px;color:var(--blue)}.pays{display:flex;align-items:flex-end;gap:3px;height:38px}.pays i{display:block;flex:none;width:9px;background:#ff7f5c;border-radius:2px 2px 0 0}
 .top h1 .mark{width:38px;height:38px;flex:none}.wel>.mark{width:84px;height:84px}
 .btn[data-act=shareopen],.btn[data-act=sharego]{flex-direction:row!important}.btn .ic{display:block}.ticks .ic{color:var(--blue)}
+/* 0.19.0: icon buttons, sliders, tiers, tabs */
+.ib{width:44px;height:44px;flex:none;border:0;border-radius:12px;background:none;color:var(--blue);display:grid;place-items:center;cursor:pointer;padding:0}.ib .ic{width:22px;height:22px;display:block}.ib.low{align-self:flex-end;color:var(--mute)}.ib.end{align-self:flex-end;margin:-6px -6px -10px 0}.ib:hover{background:rgba(55,160,143,.14)}.dark .ib,.sbar .ib{color:#fff}.sbar .ib{margin-left:auto;margin-right:-8px}.sbar .ib .ic{width:22px;height:22px;padding:0;background:none;color:#7ad3c5;border-radius:0}
+:focus-visible{outline:3px solid #ff7f5c;outline-offset:2px}
+.lnk{display:inline-flex;align-items:center;gap:6px}.lnk .ic{width:18px;height:18px}a.lnk{min-height:44px}
+.qh{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:-10px;margin-top:2px}.qh label{font-weight:600;min-width:0}.qh .lnk{align-self:center;white-space:nowrap;text-decoration:none;flex:none}
+.panel{position:sticky;top:64px;z-index:5;gap:2px;padding:12px 16px;box-shadow:0 6px 18px rgba(12,59,63,.18);margin-top:-14px;margin-left:-16px;margin-right:-16px;border-radius:0 0 18px 18px;border-top:1px solid #2a5a5d}.huge{font-size:34px;font-weight:800;line-height:1.1}.dark .huge.pos{color:#fff}.pbtn{display:flex;align-self:flex-start}.mdiff{font-size:15px;color:#d5efea;font-weight:600}.mdiff.up{color:#8fe0d3;font-weight:700}.mdiff.down{color:#ffb39e;font-weight:700}
+.sl{display:flex;flex-direction:column;gap:2px;padding:6px 0 4px}.sl+.sl{border-top:1px solid var(--line);padding-top:12px}.slh{display:flex;align-items:center;flex-wrap:wrap;gap:0 4px;min-width:0}.slh label{font-weight:700;font-size:16px}.ib.qm{color:var(--mute)}.ib.qm .ic{width:22px;height:22px;border:1.5px solid currentColor;border-radius:50%;padding:2px}.mh{padding:0 0 4px}
+.tagc{font-size:12px;font-weight:700;color:#0c3b3f;background:#ff9d80;border-radius:10px;padding:2px 8px;white-space:nowrap}
+.sr{-webkit-appearance:none;appearance:none;width:100%;height:44px;margin:0;background:none;cursor:pointer;font-size:16px;touch-action:pan-y}
+.sr::-webkit-slider-runnable-track{height:10px;border-radius:5px;background:linear-gradient(90deg,#ff7f5c var(--p),var(--rail,#cfdedb) var(--p))}.sr::-moz-range-track{height:10px;border-radius:5px;background:linear-gradient(90deg,#ff7f5c var(--p),var(--rail,#cfdedb) var(--p))}
+.sr::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;margin-top:-10px;border-radius:50%;border:2px solid #0c3b3f;background:radial-gradient(circle,#ff7f5c 0 5px,#fff 5.6px);box-shadow:0 2px 5px rgba(12,59,63,.3)}.sr::-moz-range-thumb{width:26px;height:26px;border-radius:50%;border:2px solid #0c3b3f;background:radial-gradient(circle,#ff7f5c 0 5px,#fff 5.6px)}.sr:active::-webkit-slider-thumb{transform:scale(1.12)}
+.pb{display:flex;align-items:center;flex:none;border:1px solid var(--edge);border-radius:10px;height:44px;padding-right:10px;background:#fff}.pb input{width:52px;height:42px;border:0;background:none;text-align:right;font-weight:700;font-size:17px;padding:0 4px 0 6px;-moz-appearance:textfield;outline-offset:0}.pb input::-webkit-inner-spin-button{display:none}.pb i{font-style:normal;font-weight:700}
+.sub{border-left:3px solid #ff7f5c;padding-left:12px;margin:8px 0 4px;font-size:14px}.sub .wide-in{width:110px;height:44px;border:1px solid var(--edge);border-radius:10px;padding:0 10px;font-size:16px;font-weight:700;background:#fff}
+.gset{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:44px;border:0;border-bottom:1px solid var(--line);background:none;padding:0;text-align:left;cursor:pointer}.gset strong{color:var(--blue);text-decoration:underline}
+.pnt{display:flex;align-items:center;gap:8px;min-height:44px;width:100%;border:0;border-top:1px dashed var(--edge);background:none;text-align:left;font-size:13px;color:var(--mute);cursor:pointer;padding:6px 0 0}.pnt .ic{width:18px;height:18px;color:#8a5a00}.pnt b{color:#7a4f00;margin-right:4px}
+.tiers{display:grid;gap:12px}.tier ul{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:14px}.tier li{display:flex;gap:8px}.tier li .ic{width:18px;height:18px;margin-top:1px;color:var(--blue)}.tier.pd{border:2px solid #ecd09a}.pill .ic{width:14px;height:14px;display:inline-block;vertical-align:-2px;margin-right:4px}.phero .pill{align-self:flex-start}
+#app h3 .ic{color:#8a5a00;width:18px;height:18px}#app .phero h3 .ic{color:#ecd09a}
+.tabs.t3 button.on{color:var(--blue);border-top-color:#ff7f5c}.tabs.t3 button.on .ic{color:#e0532d}.tabs.t3 button{font-size:13px}
+.toast{position:fixed;bottom:74px;left:50%;transform:translateX(-50%);z-index:8;background:#0c3b3f;color:#fff;border-radius:14px;display:flex;align-items:center;gap:6px;padding:4px 4px 4px 16px;box-shadow:0 6px 20px rgba(0,0,0,.3)}.toast button{min-height:44px;border:0;background:none;color:#8fe0d3;font-weight:700;padding:0 10px;cursor:pointer}
+.clr2{color:var(--warn)}.btn.clr2,.btn.full{display:inline-flex;align-items:center;justify-content:center}a.btn{text-decoration:none}
+.chips .btn .ic{width:18px;height:18px;margin-right:6px}
+@media (min-width:640px){.tiers{grid-template-columns:repeat(3,1fr)}}
+#buy .row>strong,#cashlite .row>strong,.panel .row>*{white-space:normal;flex-shrink:1}.panel .pbtn{flex-shrink:0}#addsbox:not([hidden]){display:block}
+/* Night owl */
+.night{color-scheme:dark;--ink:#e8f4f2;--mute:#a9c3c0;--line:#2b4c4f;--edge:#4a6d6f;--blue:#7ad3c5;--warn:#ffb57a;--bg:#0b2326;--card:#143437;--rail:#3a5a5d}
+.night .sbar,.night .panel{background:#0c3b3f!important;color:#fff}.night .dark,.night .res,.night .work,.night .rk{background:#071a1c;color:#fff}.night .phero{background:linear-gradient(170deg,#071a1c 40%,#0f3a3d)}.night .wel>.mark{box-shadow:none}
+.night .btn,.night .btn.line,.night .seg button,.night .who select,.night .who input,.night select,.night input:not(.sr),.night .step button,.night .pc,.night .pb,.night .sub .wide-in,.night .inhelp .line,.night .inhelp .chips .btn,.night .tabs,.night .trk{background:#1b4145;color:var(--ink)}.night .pb input:not(.sr){background:none}
+.night .btn.pri,.night .pc.on{background:#7ad3c5;border-color:#7ad3c5;color:#0c3b3f}.night .seg button.on{background:#0f5a57;color:#fff}
+.night .tint,.night .inhelp,.night .card[style*="#e0f2ef"]{background:#17464a!important}.night .inhelp .card{background:none}.night .caution{background:#3a2c17;border-color:#8a6a2f}.night .pill{background:#4a3a16!important;color:#ffdf9c!important}.night .qf input[readonly],.night .line input[readonly]{background:#10292c}
+.night .pt.warm,.night .pt.blue,.night .pt.green,.night .pt.lilac{background:#143437}.night .pt .ps{color:var(--mute)}.night .pnt b,.night .pnt .ic,.night #app h3 .ic{color:#ecd09a}#app .night h3{color:inherit}.night .tabs.t3 button.on .ic{color:#ff9d80}.night .tabs{border-top-color:#2b4c4f}.night .toast{background:#e8f4f2;color:#0c3b3f}.night .toast button{color:#0b6b66}.night .tier.pd{border-color:#7a6330}.night .pow b{color:var(--ink)}
+.night .sr::-webkit-slider-thumb{border-color:#7ad3c5}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0c3b3f">
@@ -230,7 +261,7 @@ label.f input,label.f select{height:44px;border:1px solid var(--edge);border-rad
 
 <script id="engine">
 var PL = (function () {
-  var VERSION = '0.18.0';
+  var VERSION = '0.19.0';
   var MAX_LINES = 10, MAX_SCEN = 3, MAX_COSTS = 12;
   var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
@@ -501,6 +532,27 @@ var PL = (function () {
     } else { r.change = t.bills * x; }
     return r;
   }
+  // Several changes together. Everything is a percentage except spend, which is pounds a month. at is one group, or -1 for all.
+  // Prices, extra sales, lost sales and cheaper supplies act on the chosen group. Bills and spend act on the whole business.
+  function mix(shop, m, at) {
+    var co = costOf(shop), f = function (k) { return (m[k] || 0) / 100; }, one = at >= 0 && at < shop.lines.length;
+    function run(p, v, l, g, b, s) {
+      var left = 0, touched = 0;
+      shop.lines.forEach(function (x, i) {
+        var on = !one || i === at, n = on ? (1 + v) * (1 - l) : 1, r = x.price * x.units * (1 - co.rate) * (on ? 1 + p : 1) * n - x.cost * x.units * (on ? 1 - g : 1) * n - x.units * co.unit * n;
+        left += r; if (on) touched += r;
+      });
+      return { profit: left - co.fixed * (1 - b) - s, touched: touched };
+    }
+    var lost = m.price > 0 || m.goods > 0 ? f('lost') : 0, spend = m.volume > 0 ? m.spend || 0 : 0;
+    var seq = [['price', f('price')], ['volume', f('volume')], ['goods', f('goods')], ['lost', lost], ['bills', f('bills')], ['spend', spend]], z = { price: 0, volume: 0, lost: 0, goods: 0, bills: 0, spend: 0 };
+    var go = function () { return run(z.price, z.volume, z.lost, z.goods, z.bills, z.spend); }, now = go().profit, last = now, steps = [];
+    seq.forEach(function (q) { if (!q[1]) return; z[q[0]] = q[1]; var x = go().profit; steps.push({ key: q[0], worth: x - last }); last = x; });
+    var keep = z.lost; z.lost = 0; var full = go(); z.lost = keep;
+    var gain = full.profit - now, room = (m.price > 0 || m.goods > 0) && gain > 0 && full.touched > 0 ? gain / full.touched : null;
+    var tidy = function (x) { return Math.round(x * 1e6) / 1e6; };   // so 796.5 is not held as 796.4999
+    return { now: tidy(now), after: tidy(last), change: tidy(last - now), steps: steps, canLose: room !== null && room < 1 ? room : null };
+  }
   // The day of a 30 day month on which the bills are covered, and how far sales can fall before a loss.
   function picture(shop) {
     var t = totals(shop);
@@ -736,7 +788,7 @@ var PL = (function () {
     return out;
   }
 
-  return { VERSION: VERSION, cleanBuy: cleanBuy, buy: buy, cleanGoal: cleanGoal, goal: goal, cleanBank: cleanBank, bank: bank, spread: spread, REST: REST, plain: plain, split: split, takeRest: takeRest, MAX_LINES: MAX_LINES, MAX_SCEN: MAX_SCEN, MAX_COSTS: MAX_COSTS, TYPES: TYPES, costOf: costOf, template: template, build: build, preset: preset, defaultPicks: defaultPicks, MONTHS: MONTHS, monthName: monthName, lineLevers: lineLevers, dropLine: dropLine, sampleState: sampleState, blankLevers: blankLevers, clean: clean, month: month, year: year, breakeven: breakeven, discountThatPays: discountThatPays, MAX_HZ: MAX_HZ, cleanHorizon: cleanHorizon, horizon: horizon, showTenth: showTenth, scaleShop: scaleShop, discountNeed: discountNeed, UPLIFT: UPLIFT, billsHelp: billsHelp, salesHelp: salesHelp, goodsHelp: goodsHelp, cleanHelp: cleanHelp, focusList: focusList, planSteps: planSteps, totals: totals, levers: levers, testLever: testLever, picture: picture, quickShop: quickShop, priceRise: priceRise, priceToCover: priceToCover, earns: earns, showNeed: showNeed, showLose: showLose, walk: walk, cash: cash, range: range, checks: checks, monthsOn: monthsOn };
+  return { VERSION: VERSION, mix: mix, cleanBuy: cleanBuy, buy: buy, cleanGoal: cleanGoal, goal: goal, cleanBank: cleanBank, bank: bank, spread: spread, REST: REST, plain: plain, split: split, takeRest: takeRest, MAX_LINES: MAX_LINES, MAX_SCEN: MAX_SCEN, MAX_COSTS: MAX_COSTS, TYPES: TYPES, costOf: costOf, template: template, build: build, preset: preset, defaultPicks: defaultPicks, MONTHS: MONTHS, monthName: monthName, lineLevers: lineLevers, dropLine: dropLine, sampleState: sampleState, blankLevers: blankLevers, clean: clean, month: month, year: year, breakeven: breakeven, discountThatPays: discountThatPays, MAX_HZ: MAX_HZ, cleanHorizon: cleanHorizon, horizon: horizon, showTenth: showTenth, scaleShop: scaleShop, discountNeed: discountNeed, UPLIFT: UPLIFT, billsHelp: billsHelp, salesHelp: salesHelp, goodsHelp: goodsHelp, cleanHelp: cleanHelp, focusList: focusList, planSteps: planSteps, totals: totals, levers: levers, testLever: testLever, picture: picture, quickShop: quickShop, priceRise: priceRise, priceToCover: priceToCover, earns: earns, showNeed: showNeed, showLose: showLose, walk: walk, cash: cash, range: range, checks: checks, monthsOn: monthsOn };
 })();
 if (typeof module !== 'undefined') module.exports = PL;
 </script>
@@ -1242,6 +1294,8 @@ if (typeof module !== 'undefined') module.exports = PL;
   }
 
   IC.tprem = '<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/>'; IC.tplan = '<path d="M4 19h16M7 16V9M12 16V5M17 16v-4"/>'; IC.tbiz = '<path d="M4 10l8-6 8 6v10H4z"/><path d="M10 20v-6h4v6"/>'; IC.tmore = '<circle cx="6" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="18" cy="12" r="1.4"/>';
+  IC.bin = '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/>'; IC.x = '<path d="M6 6l12 12M18 6L6 18"/>'; IC.plus = '<path d="M12 5v14M5 12h14"/>'; IC.pen = '<path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"/>'; IC.reset = '<path d="M5 5v5h5M5.6 10A7.5 7.5 0 1112 19.5"/>'; IC.q = '<path d="M9 9a3 3 0 115 2.3c-1.2.9-2 1.5-2 3M12 18v.3"/>'; IC.moon = '<path d="M20 14.5A8.5 8.5 0 119.5 4a7 7 0 0010.500 10.500z"/>'; IC.lock = '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/>'; IC.calc = '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8.500 7.500h7M9 12v.1M12 12v.1M15 12v.1M9 16v.1M12 16v.1M15 16v.1"/>'; IC.mail = '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M4 7l8 6 8-6"/>'; IC.tnow = IC.tbiz; IC.tnext = '<path d="M3 8h9M18 8h3M3 16h3M12 16h9"/><circle cx="15" cy="8" r="2.600"/><circle cx="9" cy="16" r="2.600"/>';
+  function ib(attrs, icon, label, extra) { return '<button class="ib noprint' + (extra ? ' ' + extra : '') + '" ' + attrs + ' aria-label="' + esc(label) + '" title="' + esc(label) + '">' + ico(icon) + '</button>'; }
   IC.maker = '<path d="M14 4l6 6-3 3-6-6zM12.5 8.5L4 17v3h3l8.5-8.5"/>';
   var helpKind = 'bills', pendName = '', staffOpen = false;
   function qw() { return (PL.TYPES[S.shop.type] || PL.TYPES.shop).q; }
@@ -1520,13 +1574,18 @@ if (typeof module !== 'undefined') module.exports = PL;
   function sbar() {
     var own = !S.shop.sample || pendName;
     var nm = own ? S.shop.name : (blank ? 'Your business' : S.shop.name.replace(/ \(sample .*\)$/, ''));
-    return '<div class="sbar">' + mark() + '<div><b id="sbname">' + esc(nm) + '</b>' + (!own && !blank ? '<span>Sample figures</span>' : '') + '</div></div>';
+    return '<div class="sbar">' + mark() + '<div><b id="sbname">' + esc(nm) + '</b>' + (!own && !blank ? '<span>Sample figures</span>' : '') + '</div>' + ib('data-act="night" aria-pressed="' + night + '"', night ? 'sun' : 'moon', night ? 'Night owl is on. Tap for light mode' : 'Night owl, dark mode') + '</div>';
   }
   function tabs3() {
-    var on = view === 'levers' || view === 'test' ? 'levers' : (view === 'more' ? 'more' : (view === 'prem' ? 'prem' : 'shop'));
-    return '<nav class="tabs t3 noprint" aria-label="Sections">' + [['shop', 'My numbers', 'tbiz', 'start'], ['levers', 'Changes', 'logo', 'home'], ['more', 'Save', 'tmore', 'tmore0'], ['prem', 'Premium', 'tprem', 'tabprem']].map(function (t) {
-      return '<button data-act="' + (t[0] === 'more' ? 'tabmore' : t[3]) + '" data-tab="' + t[0] + '"' + (t[0] === on ? ' class="on" aria-current="page"' : '') + '>' + ico(t[2]) + '<span>' + t[1] + '</span></button>'; }).join('') + '</nav>';
+    var on = view === 'levers' || view === 'test' ? 'levers' : (view === 'prem' ? 'prem' : 'shop');
+    return '<nav class="tabs t3 noprint" aria-label="Sections">' + [['shop', 'Now', 'tnow', 'start'], ['levers', 'Next', 'tnext', 'home'], ['prem', 'Premium', 'lock', 'tabprem']].map(function (t) {
+      return '<button data-act="' + t[3] + '" data-tab="' + t[0] + '"' + (t[0] === on ? ' class="on" aria-current="page"' : '') + '>' + ico(t[2]) + '<span>' + t[1] + '</span></button>'; }).join('') + '</nav>';
   }
+  // Night owl is the dark look. It stays off until it is tapped, and the choice is kept on the device.
+  var night = false, NIGHT = 'profit-levers-night-1';
+  try { night = localStorage.getItem(NIGHT) === '1'; } catch (err) { /* light it is */ }
+  function setNight() { document.documentElement.classList.toggle('night', night); }
+  setNight();
   function ownPay() {   // the owner's own pay, where the bills helper holds it and still adds up to the bills
     var H = S.help && S.help.bills; if (blank) return 0;
     var row = S.shop.sample ? null : (S.shop.costs || []).filter(function (c) { return c.name === 'Your own pay' && c.kind === 'fixed'; })[0]; if (row) return row.amount;
@@ -1536,11 +1595,11 @@ if (typeof module !== 'undefined') module.exports = PL;
   function leftCard(id) {
     var t = PL.totals(S.shop), pay = ownPay(), blank0 = blank || !(t.sales > 0);
     return '<div class="card tint" id="' + id + '">' + wrow('<strong>' + (id === 'today' ? 'You make' : 'What is left') + (pay ? ', after your own pay' : '') + '</strong>', '<span id="' + id + 'v" class="' + (blank0 ? '' : cls(t.profit)) + '">' + (blank0 ? '\u2013' : money(t.profit) + (id === 'today' ? ' a month' : '')) + '</span>') +
-      '<span class="small" id="' + id + 'w">' + (blank0 ? 'What comes in, less what it costs, less your bills.' : money(t.sales) + ' less ' + money(t.goods + t.sell) + ' less ' + money(t.bills) + '. Before tax.' + (pay ? '' : ' If your own pay is not in your bills, it comes out of this.')) + '</span></div>';
+      '<span class="small" id="' + id + 'w">' + (blank0 ? 'What comes in, less what it costs, less your bills.' : money(t.sales) + ' less ' + money(t.goods + t.sell) + ' less ' + money(t.bills) + '. Before tax' + (pay ? '.' : ', and before your own pay if it is not in your bills.')) + '</span></div>';
   }
   function welcomeView() {
     return '<div class="wel">' + mark() + '<h2 class="hero1" style="margin:0">See which change would grow your profit most</h2><div class="ticks" id="explain">' +
-      ['Put in a normal month: what comes in, what it costs you and your bills.', 'See four changes ranked by what each is worth to you.', 'Test a change before you make it.'].map(function (x) { return '<div>' + ico('tick') + '<span>' + x + '</span></div>'; }).join('') + '</div>' +
+      ['Put in a normal month.', 'See what each change is worth.', 'Slide to test it before you do it.'].map(function (x) { return '<div>' + ico('tick') + '<span>' + x + '</span></div>'; }).join('') + '</div>' +
       '<button class="btn pri full" data-act="wown" style="min-height:52px;font-size:16px">Start with my numbers</button><button class="btn line full" data-act="wsample">Look at a sample first</button>' +
       '<span class="small">No sign-up. Your figures stay on this device. A planning aid, not advice.</span>' + powered() + '</div>';
   }
@@ -1548,9 +1607,9 @@ if (typeof module !== 'undefined') module.exports = PL;
     var locked = !S.shop.sample && !blank && PL.split(S.shop, kind === 'bills' ? 'costs' : 'lines');
     var open = view === 'help' && helpKind === kind && !locked, body = '', none = (blank && part[kind] === undefined) || (!blank && kind === 'sales' && v === 0);
     if (blank && !none) v = Math.round(part[kind]);
-    if (open) { body = helpView(); body = '<div class="inhelp" id="inhelp">' + body.slice(body.indexOf('</ol>') + 5) + '<button class="btn full" data-act="start">Close without using it</button></div>'; }
-    return '<label class="qf"><b>' + label + ' (\u00a3)</b><span class="small">' + hint + '</span>' + nin('id="' + id + '"' + (locked ? ' readonly' : ''), none ? '' : v, '\u00a3', next).replace('value="\u00a30"', none ? 'value=""' : 'value="\u00a30"') + '</label>' +
-      (locked ? '<span class="small">Added up from your ' + (kind === 'bills' ? 'list' : 'groups') + '.</span>' : open ? body : '<button class="btn line full noprint" data-help="' + kind + '">Help me work it out</button>');
+    if (open) { body = helpView(); body = '<div class="inhelp" id="inhelp">' + body.slice(body.indexOf('</ol>') + 5) + '</div>'; body = body.replace('id="inhelp">', 'id="inhelp">' + ib('data-act="start"', 'x', 'Close without using it', 'end')); }
+    return '<div class="qh"><label for="' + id + '">' + label + '</label>' + (locked || open ? '' : '<button class="lnk noprint" data-help="' + kind + '">' + ico('calc') + 'Work it out</button>') + '</div><label class="qf"><span class="small">' + hint + '</span>' + nin('id="' + id + '"' + (locked ? ' readonly' : ''), none ? '' : v, '\u00a3', next).replace('value="\u00a30"', none ? 'value=""' : 'value="\u00a30"') + '</label>' +
+      (locked ? '<span class="small">Added up from your ' + (kind === 'bills' ? 'list' : 'groups') + '.</span>' : open ? body : '');
   }
   // ---- Product groups and separate bills, opened under the boxes when wanted ----
   var detOpen = { lines: false, costs: false }, buyOpen = false, testOn = -1, CONTACT = '';
@@ -1578,29 +1637,29 @@ if (typeof module !== 'undefined') module.exports = PL;
   function groupsCard() {
     var P = PL.plain(S.shop), on = PL.split(S.shop, 'lines'), h;
     if (!detOpen.lines) {
-      if (blank || !on) return '<button class="lnk noprint" data-act="opengroups">Split by product group</button>';
-      return '<div class="det" id="groups">' + P.lines.map(function (l) { return wrow(esc(l.name === PL.REST.lines ? 'Not listed yet' : l.name), '<span class="' + cls(l.price - l.cost) + '">' + money(l.price - l.cost) + ' left</span>'); }).join('') + '<button class="lnk noprint" data-act="opengroups">Change product groups</button></div>';
+      if (blank || !on) return '<button class="lnk noprint" data-act="opengroups">' + ico('plus') + 'Split by product group</button>';
+      return '<div class="det" id="groups"><div class="row"><strong>Product groups</strong>' + ib('data-act="opengroups"', 'pen', 'Change product groups') + '</div>' + P.lines.map(function (l) { return wrow(esc(l.name === PL.REST.lines ? 'Not listed yet' : l.name), '<span class="' + cls(l.price - l.cost) + '">' + money(l.price - l.cost) + ' left</span>'); }).join('') + '</div>';
     }
-    h = '<div class="inhelp" id="groups"><h2>Product groups</h2><span class="small">Put similar things together. A few big groups tell you more than a long list.</span>';
+    h = '<div class="inhelp" id="groups"><h2>Product groups</h2><span class="small">A few big groups tell you more than a long list.</span>';
     P.lines.forEach(function (l, i) {
       var rest = l.name === PL.REST.lines, left = l.price - l.cost;
-      h += '<div class="line"><div class="row">' + rowName('g', i, l.name, rest) + (P.lines.length > 1 && !rest ? '<button class="btn" data-grm="' + i + '" aria-label="Remove ' + esc(l.name) + '" style="align-self:flex-end">Remove</button>' : '') + '</div>' +
+      h += '<div class="line"><div class="row">' + rowName('g', i, l.name, rest) + (P.lines.length > 1 && !rest ? ib('data-grm="' + i + '"', 'bin', 'Remove ' + l.name, 'low') : '') + '</div>' +
         '<div class="g2"><label class="f">Sales a month' + nin('data-g="' + i + '" data-k="price"' + (rest ? ' readonly' : ''), l.price, '\u00a3') + '</label><label class="f">What they cost you' + nin('data-g="' + i + '" data-k="cost"' + (rest ? ' readonly' : ''), l.cost, '\u00a3') + '</label></div>' +
         (rest ? '<span class="small">This comes down as you fill in groups.</span>' : '<span class="small gl ' + (left < 0 ? 'neg' : '') + '">' + (l.price > 0 ? (left < 0 ? 'Loses ' + money(-left) + ' a month before any bills.' : 'Leaves ' + money(left) + ', ' + Math.round(left / l.price * 100) + 'p in every \u00a31.') : 'Put in what it sells.') + '</span>') + '</div>';
     });
-    if (P.lines.length < PL.MAX_LINES) h += '<button class="btn line full" data-act="addgroup">Add a group</button>';
+    if (P.lines.length < PL.MAX_LINES) h += '<button class="btn line full" data-act="addgroup">' + ico('plus') + 'Group</button>';
     return h + '<button class="btn pri full" data-act="shutgroups">Done</button></div>';
   }
   function billsCard() {
     var P = PL.plain(S.shop), on = PL.split(S.shop, 'costs'), h;
     if (!detOpen.costs) {
-      if (blank || !on) return '<button class="lnk noprint" data-act="openbills">List each bill, and any equipment</button>';
-      return '<div class="det" id="bills">' + P.costs.map(function (c) { return wrow(esc(c.name === PL.REST.costs ? 'Not listed yet' : c.name), money(c.amount)); }).join('') + '<button class="lnk noprint" data-act="openbills">Change bills and equipment</button></div>';
+      if (blank || !on) return '<button class="lnk noprint" data-act="openbills">' + ico('plus') + 'List each bill and any equipment</button>';
+      return '<div class="det" id="bills"><div class="row"><strong>Bills and equipment</strong>' + ib('data-act="openbills"', 'pen', 'Change bills and equipment') + '</div>' + P.costs.map(function (c) { return wrow(esc(c.name === PL.REST.costs ? 'Not listed yet' : c.name), money(c.amount)); }).join('') + '</div>';
     }
-    h = '<div class="inhelp" id="bills"><h2>Bills and equipment</h2><span class="small">Tap to add one. Remove any that do not apply.</span>';
+    h = '<div class="inhelp" id="bills"><h2>Bills and equipment</h2><span class="small">Tap one below to add it.</span>';
     P.costs.forEach(function (c, i) {
       var rest = c.name === PL.REST.costs;
-      h += '<div class="line"><div class="row">' + rowName('b', i, c.name, rest) + (rest ? '<strong>' + money(c.amount) + '</strong>' : '<button class="btn" data-brm="' + i + '" aria-label="Remove ' + esc(c.name) + '" style="align-self:flex-end">Remove</button>') + '</div>';
+      h += '<div class="line"><div class="row">' + rowName('b', i, c.name, rest) + (rest ? '<strong>' + money(c.amount) + '</strong>' : ib('data-brm="' + i + '"', 'bin', 'Remove ' + c.name, 'low')) + '</div>';
       if (rest) h += '<span class="small">This comes down as you list bills. Equipment is added on top.</span>';
       else if (c.eq) h += '<div class="g2"><label class="f">What it cost' + nin('data-b="' + i + '" data-k="eprice"', c.eq.price, '\u00a3') + '</label><label class="f">Years it lasts' + nin('data-b="' + i + '" data-k="years" min="0.5" max="40" step="0.5"', c.eq.years, 'y') + '</label></div><span class="small">' + money(c.amount) + ' a month, spread evenly over ' + c.eq.years + (c.eq.years === 1 ? ' year.' : ' years.') + '</span>';
       else h += '<label class="f">A month' + nin('data-b="' + i + '" data-k="amount"', c.amount, '\u00a3') + '</label>';
@@ -1610,11 +1669,11 @@ if (typeof module !== 'undefined') module.exports = PL;
     return h + '<button class="btn pri full" data-act="shutbills">Done</button></div>';
   }
   function buyCard() {
-    var b = PL.cleanBuy(S.buy), h = '<div class="card" id="buy"><strong style="font-size:16px">Thinking of buying something?</strong>';
-    if (!buyOpen) return h + '<span class="small">A machine, a van, a new oven. See how long it takes to pay for itself.</span><button class="btn line full noprint" data-act="openbuy">Work it out</button></div>';
+    var b = PL.cleanBuy(S.buy), h = '<div class="card" id="buy"><div class="row"><strong style="font-size:16px">Thinking of buying something?</strong>' + (buyOpen ? ib('data-act="shutbuy"', 'x', 'Close') : '') + '</div>';
+    if (!buyOpen) return h + '<span class="small">See how long it takes to pay for itself.</span><button class="btn line full noprint" data-act="openbuy">Work it out</button></div>';
     var f = function (k, label, v, kind, x) { return '<label class="f">' + label + nin('data-buy="' + k + '"' + (x || ''), v, kind) + '</label>'; };
     h += '<label class="f">What is it<input autocomplete="off" enterkeyhint="done" data-buy="name" maxlength="40" placeholder="Optional" value="' + esc(b.name) + '"></label><div class="g2">' + f('cost', 'What it costs', b.cost, '\u00a3') + f('years', 'Years it will last', b.years, 'y', ' min="0.5" max="40" step="0.5"') + '</div>' +
-      f('extra', 'Extra profit it brings a month', b.extra, '\u00a3') + '<span class="small">Count what is left after stock and running costs. Money it saves you counts too.</span>' +
+      f('extra', 'Extra profit it brings a month', b.extra, '\u00a3') + '<span class="small">After stock and running costs. Savings count too.</span>' +
       '<div class="seg" role="group" aria-label="How you would pay"><button data-buyloan="0" aria-pressed="' + !b.loan + '"' + (b.loan ? '' : ' class="on"') + '>Pay in full</button><button data-buyloan="1" aria-pressed="' + b.loan + '"' + (b.loan ? ' class="on"' : '') + '>Take a loan</button></div>';
     if (b.loan) h += '<div class="g2">' + f('rate', 'Interest a year (%)', b.rate, '%', ' min="0" max="100" step="0.1"') + f('term', 'Years to repay', b.term, 'y', ' min="0.5" max="30" step="0.5"') + '</div>';
     if (b.cost > 0 && b.extra > 0) {
@@ -1622,37 +1681,37 @@ if (typeof module !== 'undefined') module.exports = PL;
       var span = (y ? y + (y === 1 ? ' year' : ' years') : '') + (y && mo ? ' and ' : '') + (mo ? mo + (mo === 1 ? ' month' : ' months') : '');
       h += '<div class="res" id="buyres"><span>' + (late ? 'It does not pay for itself' : 'It pays for itself in') + '</span><strong id="buyback">' + (late ? 'Not in the ' + yrs + ' it lasts' : span) + '</strong><span id="buygain">' + (Math.round(r.gain) === 0 ? 'Over ' + yrs + ' it comes out even.' : 'Over ' + yrs + ' you end up ' + money(Math.abs(r.gain)) + (r.gain > 0 ? ' better off.' : ' worse off.')) + '</span></div>' +
         (b.loan ? '<span class="small" id="buyloan">Repayments of ' + money(r.pay) + ' a month for ' + r.n + ' months. Interest adds ' + money(r.interest) + '. While you repay, it ' + (r.during >= 0 ? 'leaves you ' + money(r.during) + ' a month up.' : 'costs you ' + money(-r.during) + ' a month more than it brings in.') + '</span>' : '') +
-        '<span class="small" id="buyneed">It needs to bring in at least ' + money(Math.ceil(r.need - 1e-9)) + ' a month to pay its way. Before tax.</span>';
+        '<span class="small" id="buyneed">It needs to bring in at least ' + money(Math.ceil(r.need - 1e-9)) + ' a month to pay its way. Before tax.</span>' + prem('ways', 'Compare with a lease');
     } else h += '<span class="small" id="buywait">Put in what it costs and what it brings in.</span>';
-    return h + '<button class="btn line full noprint" data-act="shutbuy">Close</button></div>';
+    return h + '</div>';
   }
   var AIMS = [['see', 'See where I stand'], ['target', 'Reach a profit target'], ['buy', 'Decide on buying something'], ['cash', 'Check my cash will last']], goalOpen = false, cashOpen = false;
   function aim() { return S.aim || 'see'; }
   function goalCard() {
     var g = PL.cleanGoal(S.goal), open = goalOpen || g.amt > 0 || aim() === 'target';
     return '<div class="card" id="goal"><strong>Profit you want to make</strong>' + (open ? '<div class="g2" style="align-items:stretch">' + '<label class="f">Your target' + nin('data-goal="amt"', g.amt, '\u00a3') + '</label><div class="seg" style="align-self:end" role="group" aria-label="Target by"><button data-per="month"' + (g.per === 'month' ? ' class="on"' : '') + ' aria-pressed="' + (g.per === 'month') + '">A month</button><button data-per="year"' + (g.per === 'year' ? ' class="on"' : '') + ' aria-pressed="' + (g.per === 'year') + '">A year</button></div></div>' + (g.amt > 0 ? '<span class="small" id="goalalt">That is ' + (g.per === 'year' ? money(g.amt / 12) + ' a month.' : money(g.amt * 12) + ' a year.') + ' Before tax.</span>' : '<span class="small">Before tax. If your own pay is not in your bills, include it here.</span>')
-      : '<span class="small">By the month or the year. You can skip this.</span><button class="lnk noprint" data-act="opengoal">Set a target</button>') + '</div>';
+      : '<span class="small">Optional.</span><button class="lnk noprint" data-act="opengoal">' + ico('plus') + 'Set a target</button>') + '</div>';
   }
   function goalRead() {
     var g = PL.cleanGoal(S.goal); if (!(g.amt > 0)) return '';
     var r = PL.goal(S.shop, g), per = g.per === 'year' ? ' a year' : ' a month', x = g.per === 'year' ? 12 : 1, gap = Math.round(r.gap * x), h = '<div class="card" id="goalread"><div class="row"><strong style="font-size:16px">Your target</strong><strong style="white-space:nowrap">' + money(g.amt) + per + '</strong></div><div class="trk"><i style="width:' + Math.max(0, Math.min(100, r.now / r.want * 100)) + '%"></i></div>';
     if (gap <= 0) return h + '<p id="goalgap"><strong>You are there.</strong> You make ' + money(r.now * x) + per + (gap < 0 ? ', ' + money(-gap) + ' over.' : '.') + '</p></div>';
-    h += '<p id="goalgap">You make ' + money(r.now * x) + per + '. <strong>' + money(gap) + ' to find.</strong></p><span class="small">Any one of these would do it, if nothing else changes.</span>';
-    [['price', 'Raise prices by'], ['volume', 'Sell this much more'], ['goods', 'Pay less for what you sell'], ['bills', 'Cut your bills by']].forEach(function (c) { var v = r[c[0]], no = !isFinite(v) || ((c[0] === 'goods' || c[0] === 'bills') && v > 1); h += wrow(c[1], '<span data-goalneed="' + c[0] + '">' + (no ? 'Not enough alone' : p1(PL.showTenth(v))) + '</span>'); });
-    return h + '</div>';
+    h += '<p id="goalgap">You make ' + money(r.now * x) + per + '. <strong>' + money(gap) + ' to find.</strong></p><span class="small">Any one of these gets you there. Tap one to set its slider.</span>';
+    [['price', 'Raise prices by'], ['volume', 'Sell this much more'], ['goods', 'Pay less for what you sell'], ['bills', 'Cut your bills by']].forEach(function (c) { var v = r[c[0]], no = !isFinite(v) || ((c[0] === 'goods' || c[0] === 'bills') && v > 1); h += no ? wrow(c[1], '<span data-goalneed="' + c[0] + '">Not enough alone</span>') : '<button class="gset" data-goalset="' + c[0] + '" data-v="' + PL.showTenth(v) + '"' + (PL.showTenth(v) > 100 ? ' disabled' : '') + '><span>' + c[1] + '</span><strong data-goalneed="' + c[0] + '">' + p1(PL.showTenth(v)) + '</strong></button>'; });
+    return h + prem('targets', 'Split it by month and product') + '</div>';
   }
   function cashCardLite() {
-    var k = PL.cleanBank(S.bank), b = PL.cleanBuy(S.buy), h = '<div class="card" id="cashlite"><strong style="font-size:16px">Will your cash last?</strong>';
-    if (!cashOpen) return h + '<span class="small">What could be in the bank over the next 12 months.</span><button class="btn line full noprint" data-act="opencash">Work it out</button></div>';
+    var k = PL.cleanBank(S.bank), b = PL.cleanBuy(S.buy), h = '<div class="card" id="cashlite"><div class="row"><strong style="font-size:16px">Will your cash last?</strong>' + (cashOpen ? ib('data-act="shutcash"', 'x', 'Close') : '') + '</div>';
+    if (!cashOpen) return h + '<span class="small">Your bank balance over the next 12 months.</span><button class="btn line full noprint" data-act="opencash">Work it out</button></div>';
     h += '<label class="f">In the bank today' + nin('data-bank="open"', k.set ? k.open : '', '\u00a3') + '</label><label style="display:flex;align-items:center;gap:8px;font-size:14px;min-height:44px"><input type="checkbox" data-bank="over"' + (k.open < 0 ? ' checked' : '') + ' style="width:22px;height:22px"> I am overdrawn by this much</label>';
     if (b.cost > 0) h += '<label style="display:flex;align-items:center;gap:8px;font-size:14px;min-height:44px"><input type="checkbox" data-bank="buy"' + (k.buy ? ' checked' : '') + ' style="width:22px;height:22px"> Include ' + esc(b.name || 'what you are thinking of buying') + ', ' + money(b.cost) + (b.loan ? ' on a loan' : '') + '</label>';
     if (k.set) {
       var r = PL.bank(S.shop, S.horizon, k, S.buy), mx = Math.max.apply(null, r.months.map(Math.abs).concat([1])), now = new Date().getMonth(), mn = function (m) { return PL.MONTHS[(now + m) % 12]; }, neg = r.months.some(function (x) { return x < 0; });
       h += '<div class="res"><span>' + (r.open < 0 ? 'You start overdrawn' : r.dry ? 'On these figures it runs out in' : 'It lasts the 12 months') + '</span><strong id="cashdry">' + (r.open < 0 ? (r.end >= 0 ? 'Back above nil by ' + mn(r.months.findIndex(function (x) { return x >= 0; }) + 1) : 'Still overdrawn in a year') : r.dry ? mn(r.dry) : money(r.end) + ' in a year') + '</strong><span id="cashlow">Lowest point: ' + money(r.low.bal) + (r.low.m ? ', in ' + mn(r.low.m) : ', today') + '.</span></div>' +
         '<div class="cbar" role="img" aria-label="Money in the bank each month, from ' + money(r.months[0]) + ' to ' + money(r.end) + '">' + r.months.map(function (x) { return '<i class="' + (x < 0 ? 'neg' : '') + '" style="height:' + Math.max(2, Math.abs(x) / mx * (neg ? 36 : 72)) + 'px;' + (neg ? (x < 0 ? 'margin-bottom:' + (36 - Math.max(2, Math.abs(x) / mx * 36)) + 'px' : 'margin-bottom:36px') : '') + '"></i>'; }).join('') + '</div><div class="row small"><span>' + mn(1).slice(0, 3) + ' ' + money(r.months[0]) + '</span><span>' + mn(12).slice(0, 3) + ' ' + money(r.end) + '</span></div>' +
-        '<span class="small">Every month is a normal month, paid on the spot, with the costs you know are coming. No tax or VAT.' + (ownPay() ? '' : ' If you draw your own pay on top of your bills, your cash will be lower.') + '</span>';
+        '<span class="small">Every month is a normal month, paid on the spot, with the costs you know are coming. No tax or VAT.' + (ownPay() ? '' : ' If you draw your own pay on top of your bills, your cash will be lower.') + '</span>' + prem('season', 'Add busy and quiet months');
     } else h += '<span class="small">Put in what is in the bank to see the 12 months.</span>';
-    return h + '<button class="btn line full noprint" data-act="shutcash">Close</button></div>';
+    return h + '</div>';
   }
   /* Each thing Premium would do gets its own small picture. The pictures are drawn to show the idea and hold no figures. */
   function premView() {
@@ -1662,22 +1721,44 @@ if (typeof module !== 'undefined') module.exports = PL;
     var ring = '<svg viewBox="0 0 80 80" class="pv ring" aria-hidden="true"><circle cx="40" cy="40" r="30" fill="none" stroke="#c3e4de" stroke-width="9"/><circle cx="40" cy="40" r="30" fill="none" stroke="#0b6b66" stroke-width="9" stroke-linecap="round" pathLength="100" stroke-dasharray="68 100" transform="rotate(-90 40 40)"/><circle cx="40" cy="40" r="14" fill="none" stroke="#0b6b66" stroke-width="3"/><circle cx="40" cy="40" r="4" fill="' + O + '"/></svg>';
     var split = '<svg viewBox="0 0 140 56" class="pv" aria-hidden="true"><rect x="0" y="14" width="74" height="28" rx="6" fill="#8a5a00"/><rect x="78" y="14" width="34" height="28" rx="6" fill="#ecd09a"/><rect x="116" y="14" width="24" height="28" rx="6" fill="' + O + '"/></svg>';
     var pack = '<svg viewBox="0 0 120 84" class="pv ring" aria-hidden="true"><rect x="40" y="6" width="54" height="70" rx="5" fill="#ddd6fe" transform="rotate(9 67 41)"/><rect x="26" y="8" width="54" height="70" rx="5" fill="#fff" stroke="#6d28d9" stroke-width="2.5"/><path d="M35 22h26M35 31h36" stroke="#6d28d9" stroke-width="3" stroke-linecap="round"/><rect x="36" y="54" width="7" height="14" fill="#6d28d9"/><rect x="47" y="46" width="7" height="22" fill="#6d28d9"/><rect x="58" y="40" width="7" height="28" fill="' + O + '"/></svg>';
-    var climb = [['tag', 'Price rise', 34], ['machine', 'New machine', 62], ['key', 'Rent rise', 48]];
-    return '<div class="card dark phero" id="prem"><span class="pill">Not available yet</span><h2>See past a normal month</h2><p>The free version answers one question at a time. Premium would put the whole year together.</p>' + cash + '<h3>Full cash flow</h3><p class="ps">Money owed to you, bills you pay later, VAT dates and one-off costs, month by month. Orange is where it runs short.</p></div>' +
-      '<div class="ptwo"><div class="pt warm">' + wave + '<h3>' + ico('sun') + 'Busy and quiet seasons</h3><p class="ps">A normal month hides December and August.</p></div>' +
-      '<div class="pt blue">' + ring + '<h3>' + ico('answer') + 'Targets by month</h3><p class="ps">And by product group, with what is behind a miss.</p></div></div>' +
-      '<div class="card" id="premmany"><h3>' + ico('steps') + 'Several changes at once</h3><p class="ps">A price rise, a new machine and a rent rise in one plan.</p><div class="climb">' + climb.map(function (c, k) { return '<div><i style="height:' + c[2] + 'px' + (k === 2 ? ';background:' + O : '') + '">' + ico(c[0]) + '</i><span>' + c[1] + '</span></div>'; }).join('<b>+</b>') + '<b>=</b><div><i class="tot" style="height:80px">' + ico('table') + '</i><span>One plan</span></div></div></div>' +
-      '<div class="card" id="premways"><h3>' + ico('coins') + 'Loan, lease or pay in full</h3><p class="ps">Side by side, with deposits and tax relief.</p><div class="ways">' + [['bank', 'Loan', [9, 9, 9, 9, 9, 9]], ['key', 'Lease', [6, 6, 6, 6, 6, 6]], ['cash', 'In full', [36, 0, 0, 0, 0, 0]]].map(function (w) { return '<div>' + ico(w[0]) + '<strong>' + w[1] + '</strong><span class="pays">' + w[2].map(function (x) { return '<i style="height:' + Math.max(2, x) + 'px"></i>'; }).join('') + '</span></div>'; }).join('') + '</div></div>' +
-      '<div class="ptwo"><div class="pt green">' + split + '<h3>' + ico('bank') + 'VAT and tax</h3><p class="ps">What you keep after both.</p></div>' +
-      '<div class="pt lilac">' + pack + '<h3>' + ico('table') + 'A pack for your bank</h3><p class="ps">Or your accountant. Your plan and the workings, ready to send.</p></div></div>' +
-      (CONTACT ? '<a class="btn pri full" id="premask" href="' + CONTACT + '" style="text-decoration:none">Tell me when it is ready</a>' : '') + '<p class="foot">The pictures show the idea, not your figures. Everything in the free version stays free.</p>';
+    var nest = '<svg viewBox="0 0 320 110" class="pv" aria-hidden="true"><path d="M50 70c10 38 210 38 220 0" fill="#c98f4e"/><path d="M44 68c30 12 202 12 232 0M58 84c40 12 164 12 204 0M76 98c40 8 128 8 168 0" stroke="#8a5a00" stroke-width="4" fill="none" stroke-linecap="round"/>' + [['#0b6b66', 92, -9], ['#37a08f', 136, 0], [O, 180, 9]].map(function (q) { return '<g transform="rotate(' + q[2] + ' ' + (q[1] + 24) + ' 50)"><rect x="' + q[1] + '" y="10" width="48" height="62" rx="6" fill="#fff" stroke="' + q[0] + '" stroke-width="3"/><path d="M' + (q[1] + 10) + ' 24h28M' + (q[1] + 10) + ' 34h18" stroke="' + q[0] + '" stroke-width="4" stroke-linecap="round"/></g>'; }).join('') + '<path d="M50 70c40 14 180 14 220 0l-4 12c-40 10-172 10-212 0z" fill="#a8702f"/></svg>';
+    var eye = '<svg viewBox="0 0 320 96" class="pv" aria-hidden="true">' + [[44, 30, 18], [66, 44, 26], [54, 24, 40]].map(function (q, k) { var x0 = 16 + k * 104; return q.map(function (v, n) { return '<rect x="' + (x0 + n * 26) + '" y="' + (84 - v) + '" width="20" height="' + v + '" rx="4" fill="' + [k === 1 ? O : '#0b6b66', '#37a08f', '#a9d8cf'][n] + '"/>'; }).join(''); }).join('') + '<path d="M8 85H312" stroke="#8fb3ae" stroke-width="2"/></svg>';
+    var tick = function (x) { return '<li>' + ico('tick') + '<span>' + x + '</span></li>'; };
+    var tiers = [['Little Owl', 'Free', 'free', ['Your month, and what is left', 'Four sliders, moved together', 'Targets, discounts, buying and a simple cash check', 'Share a picture']], ['Tawny Owl', 'Paid', 'paid', ['Everything in Little Owl', 'Your nest and bird\u2019s eye view', 'Busy and quiet months', 'Targets by month and product', 'Full cash flow']], ['Eagle Owl', 'Paid, top tier', 'paid', ['Everything in Tawny Owl', 'Loan, lease or pay in full', 'VAT and tax', 'A pack for your bank', 'One to one help with your plan']]];
+    return '<div class="card dark phero" id="prem"><span class="pill">' + ico('lock') + 'Paid, not open yet</span><h2>Premium will be a paid upgrade</h2><p>What you use now stays free. Anything with a padlock will be behind a paywall. Prices are not set.</p>' + (CONTACT ? '<button class="btn pri full" data-act="asktop">' + ico('mail') + 'Ask about Premium</button>' : '') + '</div>' +
+      '<div class="tiers" id="tiers">' + tiers.map(function (x) { return '<div class="card tier ' + (x[2] === 'paid' ? 'pd' : '') + '"><div class="row"><h3>' + x[0] + '</h3><span class="pill">' + (x[2] === 'paid' ? ico('lock') : '') + x[1] + '</span></div><ul>' + x[3].map(tick).join('') + '</ul></div>'; }).join('') + '</div>' +
+      '<div class="card" id="premnest">' + nest + '<h3>' + ico('lock') + 'Your nest</h3><p class="ps">Save each plan and come back to it. A price rise, a new machine, a rent rise.</p></div>' +
+      '<div class="card" id="premeye">' + eye + '<h3>' + ico('lock') + 'Bird\u2019s eye view</h3><p class="ps">Your plans side by side, so the best one stands out.</p></div>' +
+      '<div class="ptwo"><div class="pt warm" id="premseason">' + wave + '<h3>' + ico('lock') + 'Busy and quiet months</h3><p class="ps">A normal month hides December and August.</p></div>' +
+      '<div class="pt blue" id="premtargets">' + ring + '<h3>' + ico('lock') + 'Targets by month</h3><p class="ps">And by product, with what is behind a miss.</p></div></div>' +
+      '<div class="card dark phero" id="premcash">' + cash + '<h3>' + ico('lock') + 'Full cash flow</h3><p class="ps">Late payers, VAT dates and one-off costs. Orange is where it runs short.</p></div>' +
+      '<div class="card" id="premways"><h3>' + ico('lock') + 'Loan, lease or pay in full</h3><p class="ps">The sums side by side, with deposits.</p><div class="ways">' + [['bank', 'Loan', [9, 9, 9, 9, 9, 9]], ['key', 'Lease', [6, 6, 6, 6, 6, 6]], ['cash', 'In full', [36, 0, 0, 0, 0, 0]]].map(function (w) { return '<div>' + ico(w[0]) + '<strong>' + w[1] + '</strong><span class="pays">' + w[2].map(function (x) { return '<i style="height:' + Math.max(2, x) + 'px"></i>'; }).join('') + '</span></div>'; }).join('') + '</div></div>' +
+      '<div class="ptwo"><div class="pt green">' + split + '<h3>' + ico('lock') + 'VAT and tax</h3><p class="ps">What you keep after both.</p></div>' +
+      '<div class="pt lilac">' + pack + '<h3>' + ico('lock') + 'A pack for your bank</h3><p class="ps">Your plan and workings, ready to send.</p></div></div>' + askCard() +
+      '<p class="foot">Pictures show the idea, not your figures.</p>';
+  }
+  // One quiet line that points at the paid part. It shows only once the free part has been used.
+  function prem(to, text) { return '<button class="pnt noprint" data-prem="' + to + '">' + ico('lock') + '<span><b>Premium, paid</b> ' + text + '</span></button>'; }
+  // The enquiry writes an email in the owner's own email app. Nothing is sent from here, and no figures go with it.
+  var ask = { about: 'Premium', use: '', pay: '' };
+  var ASKS = [['Premium', 'Premium'], ['One to one help', 'One to one help'], ['Something else', 'Something else']];
+  function askLink() {
+    var L = ['Hello,', '', 'I am asking about: ' + ask.about]; if (ask.use) L.push('What I would use it for: ' + ask.use); if (ask.pay) L.push('What I would expect to pay a month: ' + ask.pay); L.push('', 'Sent from PlanOwl ' + PL.VERSION);
+    return 'mailto:' + CONTACT + '?subject=' + encodeURIComponent('PlanOwl: ' + ask.about) + '&body=' + encodeURIComponent(L.join('\r\n'));
+  }
+  function askCard() {
+    if (!CONTACT) return '<div class="card" id="ask"><h3>' + ico('mail') + 'Enquiries open soon</h3><p class="ps">You will be able to ask about Premium, or one to one help, from here.</p></div>';
+    return '<div class="card" id="ask"><h3>' + ico('mail') + 'Ask about Premium</h3><label class="f">What about<select data-ask="about">' + ASKS.map(function (x) { return '<option' + (x[0] === ask.about ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('') + '</select></label>' +
+      (ask.about === 'One to one help' ? '<span class="small" id="asknote">Help with your numbers and your plan, for a fee. Not tax, lending or investment advice.</span>' : '') +
+      '<label class="f">What would you use it for?<input data-ask="use" maxlength="200" autocomplete="off" enterkeyhint="done" placeholder="Optional" value="' + esc(ask.use) + '"></label>' + (ask.about === 'Premium' ? '<label class="f">What would you expect to pay a month?<input data-ask="pay" maxlength="40" autocomplete="off" enterkeyhint="done" placeholder="Optional" value="' + esc(ask.pay) + '"></label>' : '') +
+      '<a class="btn pri full" id="asksend" href="' + esc(askLink()) + '">' + ico('mail') + 'Write the email</a><span class="small">Opens your email app. You press send. Your figures are not included. Your address is used only to reply to you. No email app? Write to ' + esc(CONTACT) + '.</span></div>';
   }
   /* ---------- share a picture of the answer ---------- */
   var shareOn = false, sharePounds = true, toShare = false, shot = null, shotURL = '';
   function shareBox() {
-    if (!shareOn) return '<button class="btn line full noprint" data-act="shareopen" id="shareopen">' + ico('share') + 'Share this as a picture</button>';
+    if (!shareOn) return '';
     var can = canShareFile();
-    return '<div class="card noprint" id="sharebox"><div class="row"><strong style="font-size:16px">Your picture</strong><button class="lnk" data-act="shareshut">Close</button></div><div class="seg"><button data-sharefig="1" class="' + (sharePounds ? 'on' : '') + '" aria-pressed="' + sharePounds + '">With pounds</button><button data-sharefig="0" class="' + (sharePounds ? '' : 'on') + '" aria-pressed="' + !sharePounds + '">Leave pounds out</button></div>' +
+    return '<div class="card noprint" id="sharebox"><div class="row"><strong style="font-size:16px">Your picture</strong>' + ib('data-act="shareshut"', 'x', 'Close') + '</div><div class="seg"><button data-sharefig="1" class="' + (sharePounds ? 'on' : '') + '" aria-pressed="' + sharePounds + '">With pounds</button><button data-sharefig="0" class="' + (sharePounds ? '' : 'on') + '" aria-pressed="' + !sharePounds + '">Leave pounds out</button></div>' +
       '<img id="sharepic" alt="A picture of your answer, ready to share">' + '<button class="btn pri full" data-act="sharego">' + ico('share') + (can ? 'Share' : 'Save the picture') + '</button><span class="small">Nothing is sent until you choose who to send it to.</span></div>';
   }
   function canShareFile() { try { return !inClaude && !!(navigator.canShare && navigator.canShare({ files: [new File([new Blob(['x'], { type: 'image/png' })], 'x.png', { type: 'image/png' })] })); } catch (e) { return false; } }
@@ -1693,9 +1774,9 @@ if (typeof module !== 'undefined') module.exports = PL;
     x.fillStyle = '#0c3b3f'; x.fillRect(0, 0, W0, H);
     mk(pad - 34, 44, 150); font(46, 800); x.fillStyle = '#fff'; var nm = shot.name; while (nm.length > 4 && x.measureText(nm).width > W0 - 290) nm = nm.slice(0, -2).trim() + '\u2026'; x.fillText(nm, 212, shot.sample ? 118 : 135); if (shot.sample) { font(30); x.fillStyle = '#bfe3dd'; x.fillText('Sample figures', 212, 162); }
     y = 290; put(shot.top, 34, 600, '#bfe3dd', 44); y += 44; put(shot.head, 78, 800, '#fff', 86); y += 0; put(sharePounds ? shot.line : shot.plain, 38, 400, '#dff3ef', 52);
-    var by = Math.max(y + 24, 660); rr(0, by, W0, H - by + 60, 44, '#f2f6f5'); y = by + 74; put('Four changes, each of 5%', 36, 700, '#0c3b3f', 50); y += 16;
-    var gap = Math.min(118, (H - 120 - y) / 4), mx = shot.bars[0].v;
-    shot.bars.forEach(function (b) { font(34, 600); x.fillStyle = '#0c3b3f'; x.fillText(b.t, pad, y + 20); if (sharePounds) { font(36, 800); x.textAlign = 'right'; x.fillText(money(b.v, true), W0 - pad, y + 20); x.textAlign = 'left'; } rr(pad, y + 38, W0 - pad * 2, 24, 8, '#dbe7e5'); if (b.v > 0 && mx > 0) rr(pad, y + 38, Math.max(10, (W0 - pad * 2) * b.v / mx), 24, 8, b.k === shot.key ? '#ff7f5c' : '#0b6b66'); y += gap; });
+    var by = Math.max(y + 24, 660); rr(0, by, W0, H - by + 60, 44, '#f2f6f5'); y = by + 74; put(shot.barHead, 36, 700, '#0c3b3f', 50); y += 16;
+    var gap = Math.min(118, (H - 120 - y) / shot.bars.length), mx = Math.max.apply(null, shot.bars.map(function (b) { return Math.abs(b.v); }));
+    shot.bars.forEach(function (b) { font(34, 600); x.fillStyle = '#0c3b3f'; x.fillText(b.t, pad, y + 20); if (sharePounds) { font(36, 800); x.textAlign = 'right'; x.fillText(money(b.v, true), W0 - pad, y + 20); x.textAlign = 'left'; } rr(pad, y + 38, W0 - pad * 2, 24, 8, '#dbe7e5'); if (b.v && mx > 0) rr(pad, y + 38, Math.max(10, (W0 - pad * 2) * Math.abs(b.v) / mx), 24, 8, b.v < 0 || b.k === shot.key ? '#ff7f5c' : '#0b6b66'); y += gap; });
     font(27); x.fillStyle = '#465557'; x.fillText((sharePounds ? 'A month, if' : 'If') + ' nothing else changes. A planning aid, not advice.', pad, H - 48); font(27, 700); x.textAlign = 'right'; x.fillText('PlanOwl', W0 - pad, H - 48); x.textAlign = 'left';
     shotURL = c.toDataURL('image/png'); img.src = shotURL;
   }
@@ -1709,18 +1790,18 @@ if (typeof module !== 'undefined') module.exports = PL;
   function powered() { return '<div class="pow">Powered by ' + mark() + '<b>PlanOwl</b></div>'; }
   function numbersView() {
     var t = PL.totals(S.shop), Q = qw(), T = PL.TYPES, pay = ownPay(), list = S.horizon || [], h = '';
-    if (note && !note.undo) h += '<div class="card caution noprint" role="status"><div class="row"><span>' + esc(note.text) + '</span><button class="btn" data-act="note">OK</button></div></div>';
+    if (note && !note.undo) h += '<div class="card caution noprint" role="status"><div class="row"><span>' + esc(note.text) + '</span>' + ib('data-act="note"', 'x', 'Close') + '</div></div>';
     h += '<div class="card who"><label class="f">Business name<input id="a-name" data-about="name" autocomplete="off" enterkeyhint="done" maxlength="60" placeholder="Optional" value="' + esc(S.shop.sample ? pendName : S.shop.name) + '"></label>' +
-      '<label class="f">What you do<select id="kind" data-kindsel="1">' + Object.keys(T).map(function (k) { return '<option value="' + k + '"' + (k === S.shop.type ? ' selected' : '') + '>' + T[k].label + '</option>'; }).join('') + '</select></label><label class="f" style="grid-column:1/-1;flex:1 0 100%">What do you want to do first?<select id="aim" data-aim="1">' + AIMS.map(function (x) { return '<option value="' + x[0] + '"' + (x[0] === aim() ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('') + '</select></label></div>';
-    h += '<div class="card"><h2 style="font-size:17px">A normal month</h2><span class="small">Round figures are fine. Leave VAT out.</span>' +
-      (S.shop.sample && !blank ? '<span class="pill">Sample figures. Type over them with yours.</span>' : '') +
+      '<label class="f">What you do<select id="kind" data-kindsel="1">' + Object.keys(T).map(function (k) { return '<option value="' + k + '"' + (k === S.shop.type ? ' selected' : '') + '>' + T[k].label + '</option>'; }).join('') + '</select></label><label class="f" style="grid-column:1/-1;flex:1 0 100%">Start with<select id="aim" data-aim="1">' + AIMS.map(function (x) { return '<option value="' + x[0] + '"' + (x[0] === aim() ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('') + '</select></label></div>';
+    h += '<div class="card"><h2 style="font-size:17px">A normal month</h2><span class="small">Round figures. Leave VAT out.</span>' +
+      (S.shop.sample && !blank ? '<span class="pill">Sample. Type over it.</span>' : '') +
       numBox('q-sales', 'sales', 'What comes in', Q.sales, Math.round(t.sales), 'next') + numBox('q-goods', 'goods', Q.goodsLabel, Q.goods, Math.round(t.goods + t.sell), 'next') + groupsCard() + '<hr class="cut">' + numBox('q-bills', 'bills', 'Your monthly bills', Q.bills, Math.round(t.bills), 'go') + billsCard() +
       (pay ? '<span class="small" id="payline">Your own pay, ' + money(pay) + ' a month, is in these bills.</span>' : '') + '</div>';
     h += leftCard('left') + goalCard();
-    h += '<div class="card" id="coming"><div class="row"><strong>Costs you know are coming</strong>' + (view === 'horizon' ? '' : '<button class="lnk noprint" data-act="horizon" style="align-self:center">' + (list.length ? 'Change' : 'Add one') + '</button>') + '</div>';
+    h += '<div class="card" id="coming"><div class="row"><strong>Costs you know are coming</strong>' + (view === 'horizon' ? '' : ib('data-act="horizon"', list.length ? 'pen' : 'plus', list.length ? 'Change the costs that are coming' : 'Add a cost that is coming')) + '</div>';
     if (view === 'horizon') {
       list.forEach(function (c, i) {
-        h += '<div class="line"><div class="row"><label class="f" style="flex:1">What<input autocomplete="off" enterkeyhint="done" data-hz="' + i + '" data-k="name" value="' + esc(c.name) + '" maxlength="30"></label><button class="btn" data-hzrm="' + i + '" aria-label="Remove ' + esc(c.name) + '" style="align-self:flex-end">Remove</button></div><div class="g2">' +
+        h += '<div class="line"><div class="row"><label class="f" style="flex:1">What<input autocomplete="off" enterkeyhint="done" data-hz="' + i + '" data-k="name" value="' + esc(c.name) + '" maxlength="30"></label>' + ib('data-hzrm="' + i + '"', 'bin', 'Remove ' + c.name, 'low') + '</div><div class="g2">' +
           '<label class="f">' + (c.kind === 'goods' ? 'Price rise (%)' : 'More a month') + nin('data-hz="' + i + '" data-k="amount"', c.amount, c.kind === 'goods' ? '%' : '\u00a3') + '</label>' +
           '<label class="f">Starts in<select data-hz="' + i + '" data-k="from">' + [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(function (m) { return '<option value="' + m + '"' + (m === c.from ? ' selected' : '') + '>' + PL.monthName(S.shop, m) + '</option>'; }).join('') + '</select></label></div></div>';
       });
@@ -1729,73 +1810,111 @@ if (typeof module !== 'undefined') module.exports = PL;
     } else if (list.length) {
       var R = PL.horizon(S.shop, list);
       h += '<span id="hzline">' + list.length + (list.length === 1 ? ' cost' : ' costs') + ', ' + (R.hit >= 0 ? money(R.hit) + ' more' : money(-R.hit) + ' less') + ' a month by ' + PL.monthName(S.shop, 12) + '.</span>';
-    } else h += '<span class="small">A rent rise, a supplier price rise. You can skip this.</span>';
-    h += '</div><button class="btn pri full" data-act="golevers" style="min-height:52px;font-size:16px">' + { see: 'See what each change is worth', target: 'See what gets you to your target', buy: 'See if it pays for itself', cash: 'See if your cash lasts' }[aim()] + '</button>';
+    } else h += '<span class="small">A rent or supplier price rise. Optional.</span>';
+    h += '</div><button class="btn pri full" data-act="golevers" style="min-height:52px;font-size:16px">' + { see: 'See what each change is worth', target: 'See what gets you to your target', buy: 'See if it pays for itself', cash: 'See if your cash lasts' }[aim()] + '</button>' + keepCard();
     return h;
   }
+  // The four sliders. All of them work together, on everything or on one group.
+  var mixv = { price: 0, volume: 0, goods: 0, bills: 0, lost: 0, spend: 0 }, mHelp = '', addsOpen = false, SMAX = { price: 30, volume: 50, goods: 30, bills: 50, lost: 30 };
+  function mixReset() { Object.keys(mixv).forEach(function (k) { mixv[k] = 0; }); }
+  function mixOn() { return mixv.price > 0 || mixv.volume > 0 || mixv.goods > 0 || mixv.bills > 0; }
+  function mixAt() { return PL.split(S.shop, 'lines') && testOn >= 0 && testOn < S.shop.lines.length ? testOn : -1; }
+  function lostAt() { return mixv.price > 0 ? 'price' : (mixv.goods > 0 ? 'goods' : ''); }
+  var MT = { price: 'Raise prices', volume: 'Sell more', bills: 'Cut your bills' };
+  function stock() { return { service: 'materials', maker: 'materials', cafe: 'ingredients' }[S.shop.type] || 'stock'; }
+  function mt(k) { return k === 'goods' ? 'Pay less for ' + stock() : MT[k]; }
+  function slide(k, id, label, v, max) { return '<input type="range" class="sr" id="' + id + '" data-mix="' + k + '" min="0" max="' + max + '" step="' + (max > 40 ? 1 : 0.5) + '" value="' + Math.min(v, max) + '" aria-label="' + label + '" aria-valuetext="' + pn(v) + '" style="--p:' + Math.min(100, v / max * 100) + '%">'; }
+  function pbox(k, id, label, v) { return '<span class="pb"><input type="number" inputmode="decimal" enterkeyhint="done" autocomplete="off" id="' + id + '" data-mixn="' + k + '" min="0" max="100" step="0.1" value="' + v + '" aria-label="' + label + '"><i>%</i></span>'; }
+  function lostRow(k) { return '<div class="sub" data-lostrow="' + k + '"' + (lostAt() === k ? '' : ' hidden') + '><div class="row"><span>Sales you could lose</span>' + pbox('lost', 'n-lost-' + k, 'Sales you could lose, per cent', mixv.lost) + '</div>' + slide('lost', 's-lost-' + k, 'Sales you could lose', mixv.lost, SMAX.lost) + '<span class="small" data-room="1">' + mixRead().room + '</span></div>'; }
+  function mixRead() {   // the figures on the page for where the sliders are now
+    var m = PL.mix(S.shop, mixv, mixAt()), on = mixOn(), ch = Math.round(m.change), g = PL.cleanGoal(S.goal), o = { m: m, on: on, ch: ch };
+    o.diff = !on ? 'Slide to see what changes.' : (ch > 0 ? money(m.change) + ' more a month' : (ch < 0 ? money(-m.change) + ' less a month' : 'No change'));
+    o.year = on ? 'From ' + money(m.now) + '. ' + money(Math.abs(m.change) * 12) + ' ' + (ch < 0 ? 'less' : 'more') + ' a year.' : '';
+    if (g.amt > 0) { var gap = Math.round((g.per === 'year' ? g.amt / 12 : g.amt) - m.after); o.goal = gap > 0 ? money(gap) + ' a month short of your target.' : 'Target reached.'; } else o.goal = '';
+    o.room = m.canLose !== null ? 'You can lose ' + pn(PL.showLose(m.canLose)) + ' before you are back where you are now.' : '';
+    return o;
+  }
+  function mixLive() {   // while a slider moves, only the words and numbers change, so the finger keeps hold of it
+    var o = mixRead(), put = function (id, t) { var e = document.getElementById(id); if (e) { e.textContent = t; e.hidden = !t; } };
+    var v = document.getElementById('todayv'); if (!v) return; v.textContent = money(o.m.after); v.className = 'huge ' + cls(o.m.after);
+    put('mixdiff', o.diff); put('mixyear', o.year); put('mixgoal', o.goal);
+    document.getElementById('mixdiff').className = 'mdiff' + (o.on ? (o.ch < 0 ? ' down' : ' up') : '');
+    var rs = app.querySelector('[data-act=mixreset]'); if (rs) rs.style.visibility = o.on ? 'visible' : 'hidden';
+    app.querySelectorAll('[data-mix]').forEach(function (e) { var k = e.dataset.mix, mx = parseFloat(e.max); if (document.activeElement !== e) e.value = Math.min(mixv[k], mx); e.style.setProperty('--p', Math.min(100, mixv[k] / mx * 100) + '%'); e.setAttribute('aria-valuetext', pn(mixv[k])); });
+    app.querySelectorAll('[data-mixn]').forEach(function (e) { if (document.activeElement !== e) e.value = e.dataset.mixn === 'spend' ? pf(mixv.spend, '\u00a3') : mixv[e.dataset.mixn]; });
+    app.querySelectorAll('[data-lostrow]').forEach(function (e) { e.hidden = lostAt() !== e.dataset.lostrow; });
+    app.querySelectorAll('[data-room]').forEach(function (e) { e.textContent = o.room; });
+    var sp = document.getElementById('spendrow'); if (sp) sp.hidden = !(mixv.volume > 0);
+  }
+  // Letting go of a slider refreshes the sum and the picture only. The sliders themselves are never redrawn, so the next touch always lands.
+  function mixDone(el) {
+    if (el.dataset.mixn) el.value = el.dataset.mixn === 'spend' ? pf(mixv.spend, '\u00a3') : mixv[el.dataset.mixn];
+    var d = document.createElement('div'), box = document.getElementById('addsbox'); d.innerHTML = changesView(); var nw = d.querySelector('#addsbox'); if (!box || !nw) return;
+    box.innerHTML = nw.innerHTML; box.hidden = nw.hidden; mixLive(); drawShot();
+  }
+  function setMix(k, v) { v = isFinite(v) ? v : 0; mixv[k] = k === 'spend' ? Math.min(1e7, Math.max(0, v)) : Math.min(100, Math.max(0, Math.round(v * 10) / 10)); }
+  function sayMix(k) { var v = pn(mixv[k]); return { price: 'Prices up ' + v, volume: 'Selling ' + v + ' more', goods: 'Paying ' + v + ' less for ' + stock(), bills: 'Bills cut by ' + v, lost: v + ' of sales lost', spend: 'Cost to win those sales' }[k]; }
   function changesView() {
-    if (blank || !(PL.totals(S.shop).sales > 0)) return '<div class="card" id="nonums"><strong>Your numbers come first</strong><p>Put in a normal month and the four changes appear here.</p><button class="btn pri full" data-act="start">Go to My numbers</button></div>';
-    var L = PL.levers(S.shop, 5), t = L.t, top = L.list[0], pay = ownPay(), list = S.horizon || [], h = leftCard('today'), mx = L.list[0].worth;
-    if (list.length) { var R = PL.horizon(S.shop, list); if (R.hit !== 0) h = h.slice(0, -6) + wrow('After the costs you know are coming, by ' + PL.monthName(S.shop, 12), '<span id="lvhz" class="' + cls(R.profit - t.profit) + '">' + money(R.profit) + '</span>') + '</div>'; }
-    if (Math.round(t.profit) < 0) h += '<div class="card caution"><p><strong>You are losing ' + money(-t.profit) + ' a month as it stands.</strong> Each change below shows how much of that it would win back.</p></div>';
-    h += goalRead() + (aim() === 'buy' ? buyCard() : aim() === 'cash' ? cashCardLite() : '');
+    if (blank || !(PL.totals(S.shop).sales > 0)) return '<div class="card" id="nonums"><strong>Your numbers come first</strong><p>Put in a normal month, then try changes here.</p><button class="btn pri full" data-act="start">Put my numbers in</button></div>';
+    var L = PL.levers(S.shop, 5), t = L.t, top = L.list[0], pay = ownPay(), list = S.horizon || [], o = mixRead(), W = {}, h;
+    L.list.forEach(function (l) { W[l.key] = l; });
+    h = '<div class="card dark panel" id="today"><div class="row"><div style="min-width:0"><span class="small">You make' + (pay ? ', after your own pay' : '') + ', a month</span><div id="todayv" class="huge ' + cls(o.m.after) + '">' + money(o.m.after) + '</div></div><div class="pbtn">' + ib('data-act="mixreset"' + (o.on ? '' : ' style="visibility:hidden"'), 'reset', 'Put every slider back') + ib('data-act="shareopen" id="shareopen"', 'share', 'Share as a picture') + '</div></div>' +
+      '<strong id="mixdiff" class="mdiff' + (o.on ? (o.ch < 0 ? ' down' : ' up') : '') + '" role="status">' + o.diff + '</strong><span id="mixyear" class="small"' + (o.year ? '' : ' hidden') + '>' + o.year + '</span><span id="mixgoal" class="small"' + (o.goal ? '' : ' hidden') + '>' + o.goal + '</span></div>';
+    if (note && !note.undo) h += '<div class="card caution noprint" role="status"><div class="row"><span>' + esc(note.text) + '</span>' + ib('data-act="note"', 'x', 'Close') + '</div></div>';
+    h += shareBox();
+    if (list.length) { var R = PL.horizon(S.shop, list); if (R.hit !== 0) h += '<div class="card">' + wrow('As you are, after the costs that are coming, by ' + PL.monthName(S.shop, 12), '<span id="lvhz" class="' + cls(R.profit - t.profit) + '">' + money(R.profit) + '</span>') + '</div>'; }
+    if (Math.round(t.profit) < 0) h += '<div class="card caution"><p><strong>You are losing ' + money(-t.profit) + ' a month.</strong> The sliders show how much you could win back.</p></div>';
+    h += (aim() === 'target' ? goalRead() : '') + (aim() === 'buy' ? buyCard() : aim() === 'cash' ? cashCardLite() : '');
     var lose = top.canLose !== null && top.canLose !== undefined ? pn(PL.showLose(top.canLose)) : null;
     var heroLine = top.key === 'price' ? '<strong>' + money(top.worth) + ' a month</strong> if no customer leaves.' + (lose ? ' You can lose <strong>' + lose + ' of sales</strong> before it stops paying.' : '')
       : top.key === 'volume' ? '<strong>' + money(top.worth) + ' a month</strong>, before what it costs to win those sales.'
       : top.key === 'goods' ? '<strong>' + money(top.worth) + ' a month</strong>, if what you sell stays as good.' : '<strong>' + money(top.worth) + ' a month</strong>.';
-    h += '<div class="card dark"><span class="small" style="font-weight:600">Worth most to you</span><h2 id="biggest" style="font-size:34px;line-height:1.08;font-weight:800">' + LV[top.key].move(5) + '</h2><p style="font-size:16px" id="heroline">' + heroLine + '</p></div>';
-    var bare = function (z) { return z.replace(/<[^>]*>/g, ''); };
-    shot = { name: S.shop.name.replace(/ \(sample[^)]*\)/i, '') || 'My business', sample: !!S.shop.sample, key: top.key, top: 'Worth most to us', head: LV[top.key].move(5), line: bare(heroLine), plain: top.key === 'price' && lose ? 'We can lose ' + lose + ' of sales before it stops paying.' : 'The biggest of the four, if nothing else changes.', bars: [] };
-    shot.line = shot.line.replace('You can lose', 'We can lose');
-    if (view !== 'test') h += shareBox();
-    h += '<div><strong>Four changes, each of 5%</strong><br><span class="small">What each is worth a month if nothing else changes.</span></div>';
-    var TT = { price: 'Raise prices by 5%', volume: 'Sell 5% more', bills: 'Cut your bills by 5%', goods: 'Pay 5% less for what you sell' };
-    shot.bars = L.list.map(function (l) { return { k: l.key, t: TT[l.key], v: l.worth }; });
-    L.list.forEach(function (l, i) {
-      var open = view === 'test' && test && test.key === l.key;
-      var c = l.key === 'price' ? 'The catch: some customers leave.' + (l.canLose !== null && l.canLose !== undefined ? ' You can lose ' + pn(PL.showLose(l.canLose)) + ' of sales before it stops paying.' : '')
-        : l.key === 'volume' ? 'The catch: winning them costs time or money. ' + money(l.worth) + ' a month is the most it is worth spending.'
-        : l.key === 'goods' ? 'The catch: a cheaper supply can cost you customers.'
-        : (pay ? 'The catch: ' + money(pay * 0.05) + ' of this is your own pay. Without it, ' + money(l.worth - pay * 0.05) + '.' : 'The catch: if your own pay is in your bills, part of this is a pay cut.');
-      h += '<div class="chg' + (open ? ' open' : '') + '" data-lever="' + l.key + '"><div class="row"><span style="display:flex;align-items:center;gap:10px"><span class="rk">' + (i + 1) + '</span><strong style="font-size:16px">' + TT[l.key] + '</strong></span><strong style="font-size:18px" data-worth="1">' + money(l.worth, true) + '</strong></div>' +
-        '<div class="trk"' + tipAttr(TT[l.key] + ': ' + money(l.worth, true) + ' a month') + '><i style="width:' + (mx > 0 ? l.worth / mx * 100 : 0) + '%"></i></div><span class="small">' + c + '</span>';
-      if (open) {
-        var v = LV[l.key], r = PL.testLever(S.shop, l.key, test.pct, test.risk), ch = Math.round(r.change), base = PL.testLever(S.shop, l.key, test.pct, 0);
-        var grp = l.key !== 'bills' && PL.split(S.shop, 'lines'), gi = grp && testOn >= 0 && testOn < S.shop.lines.length ? testOn : -1;
-        if (gi >= 0) { var one = PL.plain(S.shop); one.lines = [one.lines[gi]]; r = PL.testLever(one, l.key, test.pct, test.risk); ch = Math.round(r.change); base = PL.testLever(one, l.key, test.pct, 0); }
-        var lead = l.key === 'bills' ? 'If you manage it' : (l.key === 'volume' ? (test.risk > 0 ? 'After ' + money(test.risk) + ' a month to win them' : 'If they cost nothing to win') : (test.risk > 0 ? 'With ' + pn(test.risk) + ' of sales lost' : 'If no customer leaves'));
-        var beside = l.key !== 'bills' && test.risk > 0 ? money(base.change) + (l.key === 'volume' ? ' before that spend.' : ' if no customer leaves.') : '';
-        h += '<div id="testbox" style="border-top:1px solid var(--line);padding-top:10px;display:flex;flex-direction:column;gap:10px">' + (grp ? '<label class="f">On which products<select data-teston="1"><option value="-1">Everything you sell</option>' + S.shop.lines.map(function (x, k) { return '<option value="' + k + '"' + (k === gi ? ' selected' : '') + '>' + esc(x.name === PL.REST.lines ? 'Not listed yet' : x.name) + '</option>'; }).join('') + '</select></label>' : '') + stepRow(v.a, 'pct', test.pct, '%') + (v.b ? stepRow(v.b, 'risk', test.risk, v.bu) : '') +
-          '<div class="res"><span>' + lead + '</span><strong id="tverdict">' + (ch > 0 ? money(r.change) + ' more a month' : (ch < 0 ? money(-r.change) + ' less a month' : 'No change to what you make')) + '</strong>' + (beside ? '<span id="tbeside">' + beside + '</span>' : '') + '<span id="tyear">That is ' + money(Math.abs(r.change) * 12) + ' ' + (ch < 0 ? 'less' : 'more') + ' a year.</span></div>';
-        if ((l.key === 'price' || l.key === 'goods') && r.canLose !== null && r.canLose > 0) h += '<span class="small" id="tlose">You can lose ' + pn(PL.showLose(r.canLose)) + ' of ' + (gi >= 0 ? 'those' : '') + (gi >= 0 ? ' ' : '') + 'sales before it stops paying.</span>';
-        if (l.key === 'volume' && test.risk > 0) h += '<span class="small" id="tneed">' + (isFinite(r.need) ? 'It pays for that spend at ' + pn(PL.showNeed(r.need)) + ' more sales.' : 'No amount of extra sales pays for this.') + '</span>';
-        shot.key = l.key; shot.top = 'We tested this' + (gi >= 0 ? ' on ' + (S.shop.lines[gi].name === PL.REST.lines ? 'products not listed yet' : S.shop.lines[gi].name) : ''); shot.head = LV[l.key].move(pn(test.pct).replace('%', ''));
-        shot.line = lead + ', ' + (ch > 0 ? money(r.change) + ' more a month.' : (ch < 0 ? money(-r.change) + ' less a month.' : 'no change to what we make.')); shot.plain = (l.key === 'volume' && test.risk > 0 ? 'After what it costs to win them' : lead) + ', ' + (ch > 0 ? 'we make more.' : (ch < 0 ? 'we make less.' : 'no change to what we make.'));
-        h += shareBox() + '<button class="btn line full" data-act="backlevers">Close test</button></div>';
-      } else h += '<button class="btn line full noprint" data-test="' + l.key + '">Test this</button>';
-      h += '</div>';
-    });
+    h += '<div class="card tint"><span class="small" style="font-weight:600">Worth most to you</span><h2 id="biggest" style="font-size:24px;line-height:1.1;font-weight:800">' + LV[top.key].move(5) + '</h2><p id="heroline">' + heroLine + '</p></div>';
+    var HELP = {
+      price: 'Some customers may leave. Set how many below the slider once you raise prices.',
+      volume: 'Winning sales costs time or money. ' + money(W.volume.worth) + ' a month is the most it is worth spending to sell 5% more.',
+      goods: 'A cheaper supply can cost you customers if quality drops.',
+      bills: pay ? money(pay * 0.05) + ' of a 5% cut is your own pay. Without it, ' + money(W.bills.worth - pay * 0.05) + '.' : 'If your own pay is in your bills, part of this is a pay cut.'
+    };
+    var one = function (k) {
+      return '<div class="sl" data-lever="' + k + '"><div class="row"><div class="slh"><label for="s-' + k + '">' + mt(k) + '</label>' + ib('data-mhelp="' + k + '" aria-expanded="' + (mHelp === k) + '"', 'q', HELP[k], 'qm') + (k === top.key ? '<span class="tagc">Worth most</span>' : '') + '</div>' + pbox(k, 'n-' + k, mt(k) + ', per cent', mixv[k]) + '</div>' +
+        (mHelp === k ? '<span class="small mh" id="mhelp">' + HELP[k] + '</span>' : '') + slide(k, 's-' + k, mt(k), mixv[k], SMAX[k]) + '<span class="small">5% is worth <b data-worth="1">' + money(W[k].worth, true) + '</b> a month' + (mixAt() >= 0 ? ' across everything' : '') + '</span>' +
+        (k === 'price' || k === 'goods' ? lostRow(k) : '') + (k === 'volume' ? '<div class="sub" id="spendrow"' + (mixv.volume > 0 ? '' : ' hidden') + '><div class="row"><label for="n-spend">Cost to win them, a month</label>' + nin('id="n-spend" data-mixn="spend"', mixv.spend, '\u00a3') + '</div></div>' : '') + '</div>';
+    };
+    if (PL.split(S.shop, 'lines')) h += '<label class="f">On which products<select data-teston="1"><option value="-1">Everything you sell</option>' + S.shop.lines.map(function (x, k) { return '<option value="' + k + '"' + (k === mixAt() ? ' selected' : '') + '>' + esc(x.name === PL.REST.lines ? 'Not listed yet' : x.name) + '</option>'; }).join('') + '</select></label>';
+    h += '<div class="card"><h2>Bring in more</h2>' + one('price') + one('volume') + '</div><div class="card"><h2>Spend less</h2>' + one('goods') + one('bills') + '</div>';
+    h += '<div id="addsbox"' + (o.on ? '' : ' hidden') + '>' + (!o.on ? '' : '<div class="card" id="adds"><div class="row"><strong>How it adds up</strong>' + ib('data-act="adds" aria-expanded="' + addsOpen + '"', addsOpen ? 'x' : 'plus', addsOpen ? 'Close' : 'Show how it adds up') + '</div>' + (addsOpen ? wrow('You make now', money(o.m.now)) + o.m.steps.map(function (x) { return wrow(sayMix(x.key), '<span data-step="' + x.key + '" class="' + cls(x.worth) + '">' + money(x.worth, true) + '</span>'); }).join('') + '<hr class="cut">' + wrow('<strong>You would make</strong>', money(o.m.after)) + '<span class="small">In this order. Before tax. Rounded to the pound.</span>' : '') + prem('nest', 'Save this and compare plans') + '</div>') + '</div>';
+    // what the picture shows
+    var bare = function (z) { return z.replace(/<[^>]*>/g, ''); }, TT = { price: 'Raise prices by 5%', volume: 'Sell 5% more', bills: 'Cut your bills by 5%', goods: 'Pay 5% less for what you sell' };
+    shot = { name: S.shop.name.replace(/ \(sample[^)]*\)/i, '') || 'My business', sample: !!S.shop.sample, key: top.key, top: 'Worth most to us', head: LV[top.key].move(5), line: bare(heroLine).replace('You can lose', 'We can lose'), plain: top.key === 'price' && lose ? 'We can lose ' + lose + ' of sales before it stops paying.' : 'The biggest of the four, if nothing else changes.', barHead: 'Four changes, each of 5%', bars: L.list.map(function (l) { return { k: l.key, t: TT[l.key], v: l.worth }; }) };
+    if (o.on) {
+      var ks = ['price', 'volume', 'goods', 'bills'].filter(function (k) { return mixv[k] > 0; }), gi = mixAt();
+      shot.key = ''; shot.top = 'What we are testing' + (gi >= 0 ? ', on ' + (S.shop.lines[gi].name === PL.REST.lines ? 'products not listed yet' : S.shop.lines[gi].name) : ''); shot.head = ks.length === 1 ? sayMix(ks[0]) : ['', '', 'Two', 'Three', 'Four'][ks.length] + ' changes together';
+      shot.line = o.ch > 0 ? money(o.m.change) + ' more a month.' : (o.ch < 0 ? money(-o.m.change) + ' less a month.' : 'No change to what we make.'); shot.plain = o.ch > 0 ? 'We would make more.' : (o.ch < 0 ? 'We would make less.' : 'No change to what we make.'); shot.barHead = 'How it adds up';
+      shot.bars = o.m.steps.map(function (x) { return { k: x.key, t: sayMix(x.key), v: x.worth }; });
+    }
+    if (aim() !== 'target') h += goalRead();
     if (PL.split(S.shop, 'lines')) {
       var gs = PL.plain(S.shop).lines.filter(function (x) { return x.price > 0; }).map(function (x) { return { n: x.name === PL.REST.lines ? 'Not listed yet' : x.name, l: x.price - x.cost, p: Math.round((x.price - x.cost) / x.price * 100) }; }).sort(function (a, b) { return b.l - a.l; }), gm = Math.max.apply(null, gs.map(function (x) { return Math.abs(x.l); }).concat([1]));
-      if (gs.length > 1) h += '<div class="card" id="bygroup"><strong style="font-size:16px">What each group leaves</strong><span class="small">A month, before your bills.</span>' + gs.map(function (x) { return '<div><div class="row"><span>' + esc(x.n) + '</span><strong class="' + cls(x.l) + '" style="white-space:nowrap">' + money(x.l) + '</strong></div><div class="trk"><i style="width:' + Math.abs(x.l) / gm * 100 + '%' + (x.l < 0 ? ';background:var(--warn)' : '') + '"></i></div><span class="small">' + (x.p < 0 ? 'Loses ' + -x.p : x.p) + 'p in every \u00a31 sold.</span></div>'; }).join('') + '</div>';
+      if (gs.length > 1) h += '<div class="card" id="bygroup"><strong style="font-size:16px">What each group leaves</strong><span class="small">A month, before bills.</span>' + gs.map(function (x) { return '<div><div class="row"><span>' + esc(x.n) + '</span><strong class="' + cls(x.l) + '" style="white-space:nowrap">' + money(x.l) + '</strong></div><div class="trk"><i style="width:' + Math.abs(x.l) / gm * 100 + '%' + (x.l < 0 ? ';background:var(--warn)' : '') + '"></i></div><span class="small">' + (x.p < 0 ? 'Loses ' + -x.p : x.p) + 'p in every \u00a31 sold.</span></div>'; }).join('') + '</div>';
     }
     h += (aim() === 'buy' ? '' : buyCard()) + (aim() === 'cash' ? '' : cashCardLite());
     var dn = PL.discountNeed(S.shop, dp / 100), dnp = PL.showNeed(dn), exact = isFinite(dn) ? Math.round(dn * 1000) / 10 : 0;
     h += '<div class="card" id="disc"><div class="row"><strong style="flex:1">Thinking of a discount?</strong><span style="display:flex;gap:6px;flex-shrink:0">' + [10, 20, 30].map(function (p) { return '<button class="pc' + (p === dp ? ' on' : '') + '" data-dp="' + p + '" aria-pressed="' + (p === dp) + '">' + p + '%</button>'; }).join('') + '</span></div>' +
-      '<p id="discneed" style="font-size:16px">' + (!isFinite(dn) ? 'At ' + dp + '% off everything, no amount of extra sales makes what you make today.' : 'At ' + dp + '% off everything, you need to <strong>' + (Math.abs(dn - 1) < 0.005 ? 'sell twice as much' : (Math.abs(dn - 2) < 0.005 ? 'sell three times as much' : 'sell ' + dnp + '% more')) + '</strong> to make what you make today.') + '</p>' +
+      '<p id="discneed">' + (!isFinite(dn) ? 'At ' + dp + '% off, no amount of extra sales makes what you make today.' : 'At ' + dp + '% off, you need to <strong>' + (Math.abs(dn - 1) < 0.005 ? 'sell twice as much' : (Math.abs(dn - 2) < 0.005 ? 'sell three times as much' : 'sell ' + dnp + '% more')) + '</strong> to make the same.') + '</p>' +
       (isFinite(dn) && Math.abs(exact - dnp) > 0.05 ? '<span class="small" id="discround">' + exact + '%, rounded up.</span>' : '') + '</div>';
-    return h + '<p class="foot">This shows what each change is worth. It does not tell you what to do.</p>';
+    return h + '<p class="foot">What each change is worth. Not advice on what to do.</p>';
   }
-  function saveView() {
-    return '<h2 style="font-size:24px;font-weight:800">Save</h2>' + saveCard().replace(/<button class="btn" data-act="clear"[^>]*>[^<]*<\/button>/, '') +
-      (blank ? '' : '<div class="card"><strong>Share your answer</strong><span class="small">A picture of your four changes, or of the one you are testing.</span><button class="btn line full" data-act="shareopen">' + ico('share') + 'Share a picture</button></div>') +
-      (S.shop.sample ? '' : '<button class="clr noprint" data-act="clear">Clear my figures and start again</button>');
+  function keepCard() {   // saving sits at the foot of Now
+    return '<div class="card noprint' + (!storeOK && !S.shop.sample ? ' caution' : '') + '" id="savecard"><p>' + (S.shop.sample ? 'Your figures save on this device as you type.' : (!storeOK ? '<strong>This browser cannot save on this device.</strong> Save a file before you close, or your figures will be lost.' : '<strong>Saved on this device</strong>' + (keptAt ? ', ' + when(keptAt) : '') + '.')) + '</p>' +
+      '<div class="chips"><button class="btn" data-act="save" title="Take your figures to another device">Save a file</button><button class="btn" data-act="load">Open a file</button>' + (S.shop.sample ? '' : '<button class="btn clr2" data-act="clear">' + ico('bin') + 'Clear all</button>') + '</div>' +
+      (CONTACT ? '<a class="lnk" id="hoot" href="mailto:' + esc(CONTACT) + '?subject=' + encodeURIComponent('PlanOwl: feedback') + '">' + ico('mail') + 'Give us a hoot</a>' : '') + '</div>';
   }
   function simple() {
     if (S.focus !== 'both') S.focus = 'both';
     if (view === 'about') return welcomeView() ;
-    var body = view === 'levers' || view === 'test' ? changesView() : (view === 'more' ? saveView() : (view === 'prem' ? premView() : numbersView()));
-    return sbar() + body + powered() + tabs3() + (view === 'more' ? '<p class="foot wide">A planning aid, not advice. Your figures stay on this device. No VAT and no tax in the sums. Version ' + PL.VERSION + '.</p>' : '');
+    var body = view === 'levers' || view === 'test' ? changesView() : (view === 'prem' ? premView() : numbersView()), now = view !== 'levers' && view !== 'test' && view !== 'prem';
+    return sbar() + body + powered() + tabs3() + (note && note.undo && note.text === 'Removed.' ? '<div class="toast noprint" role="status"><span>Removed.</span><button data-act="undo">Undo</button>' + ib('data-act="note"', 'x', 'Close') + '</div>' : '') + (now ? '<p class="foot wide">A planning aid, not advice. No VAT or tax in the sums. Version ' + PL.VERSION + '.</p>' : '');
   }
   function liveLeft() {   // what is left, as the three boxes are typed
     var q = ['q-sales', 'q-goods', 'q-bills'].map(function (id) { var el = document.getElementById(id); return el ? rd(el.value) : NaN; }), v = document.getElementById('leftv'), w = document.getElementById('leftw');
@@ -1815,7 +1934,7 @@ if (typeof module !== 'undefined') module.exports = PL;
   }
   function render() {
     persist(); if (!FULL) keepPart();
-    if (!FULL) { app.innerHTML = simple(); drawShot(); if (toShare) { toShare = false; var sb = document.getElementById('sharebox'); if (sb) setTimeout(function () { window.scrollTo(0, sb.getBoundingClientRect().top + window.scrollY - 84); }, 0); } var oc = app.querySelector('.chg.open, #inhelp'); if (oc && oc.scrollIntoView && !shareOn) oc.scrollIntoView({ block: 'nearest' }); return; }
+    if (!FULL) { app.innerHTML = simple(); drawShot(); if (toShare) { toShare = false; var sb = document.getElementById('sharebox'); if (sb) setTimeout(function () { window.scrollTo(0, sb.getBoundingClientRect().top + window.scrollY - 210); }, 0); } var oc = app.querySelector('#inhelp'); if (oc && oc.scrollIntoView && !shareOn) oc.scrollIntoView({ block: 'nearest' }); return; }
     if (view === 'about' || view === 'horizon' || view === 'start' || view === 'levers' || view === 'test' || view === 'help' || view === 'more') {
       app.innerHTML = (view === 'about' ? aboutView() : view === 'horizon' ? horizonView() : view === 'start' ? startView() : (view === 'levers' ? leversView() : (view === 'help' ? helpView() : (view === 'more' ? moreView() : testView())))) + (view === 'start' || (view === 'levers' && !storeOK && !S.shop.sample) ? saveCard() : '') + tabs() + '<p class="foot wide">A planning aid, not advice. Your numbers stay on this device. Version ' + PL.VERSION + '.</p>';
       return;
@@ -1891,7 +2010,7 @@ if (typeof module !== 'undefined') module.exports = PL;
     if (d.b !== undefined) return '[data-b="' + d.b + '"][data-k="' + d.k + '"]';
     if (d.goal) return '[data-goal]'; if (d.per) return '[data-per="' + d.per + '"]'; if (d.bank) return '[data-bank="' + d.bank + '"]'; if (d.aim) return '#aim';
     if (d.buy) return '[data-buy="' + d.buy + '"]';
-    if (d.teston) return '[data-teston]';
+    if (d.teston) return '[data-teston]'; if (d.mix) return '#' + el.id; if (d.mixn) return '#' + el.id; if (d.mhelp) return '[data-mhelp="' + d.mhelp + '"]'; if (d.goalset) return '[data-goalset="' + d.goalset + '"]'; if (d.ask) return '[data-ask="' + d.ask + '"]';
     if (d.hz !== undefined) return '[data-hz="' + d.hz + '"][data-k="' + d.k + '"]';
     if (d.hzadd) return '[data-hzadd="' + d.hzadd + '"]';
     if (d.btype) return '[data-btype="' + d.btype + '"]';
@@ -1960,7 +2079,7 @@ if (typeof module !== 'undefined') module.exports = PL;
     else if (a === 'horizon') { if (!FULL) commitNums(); view = 'horizon'; if (FULL) window.scrollTo(0, 0); }
     else if (a === 'staffon') staffOpen = true;
     else if (a === 'hztest') { var hr = PL.horizon(S.shop, S.horizon || []); test = { key: 'price', pct: PL.showTenth(hr.price), risk: 0 }; view = 'test'; window.scrollTo(0, 0); }
-    else if (a === 'tabmore') { if (!FULL && (view === 'start' || view === 'help' || view === 'horizon')) commitNums(); view = 'more'; window.scrollTo(0, 0); }
+    else if (a === 'tabmore' && FULL) { if (!FULL && (view === 'start' || view === 'help' || view === 'horizon')) commitNums(); view = 'more'; window.scrollTo(0, 0); }
     else if (a === 'usehelp') {
       var H = hp(), t1 = PL.totals(S.shop), q1 = [t1.sales, t1.goods + t1.sell, t1.bills], hi = { sales: 0, goods: 1, bills: 2 }[helpKind];
       var val = helpKind === 'bills' ? PL.billsHelp(H.bills).total : (helpKind === 'sales' ? PL.salesHelp(H.sales) : PL.goodsHelp(H.goods, FULL ? t1.sales : helpSales(), H.sales.orders));
@@ -1995,9 +2114,9 @@ if (typeof module !== 'undefined') module.exports = PL;
     else if (a === 'shutgroups') { detOpen.lines = false; if (S.shop.lines.length > 1) S.shop.lines = tidyRows(S.shop.lines); }
     else if (a === 'shutbills') detOpen.costs = false;
     else if (a === 'addgroup') { own(); var gn = 1; while (S.shop.lines.some(function (x) { return x.name === 'Group ' + gn; })) gn++; var gr = S.shop.lines.length && S.shop.lines[S.shop.lines.length - 1].name === PL.REST.lines ? S.shop.lines.length - 1 : S.shop.lines.length; S.shop.lines.splice(gr, 0, { name: 'Group ' + gn, price: 0, cost: 0, units: 1 }); }
-    else if (b.dataset.grm !== undefined) { own(); S.shop.lines.splice(parseInt(b.dataset.grm, 10), 1); if (!S.shop.lines.length) S.shop.lines = [{ name: PL.REST.lines, price: 0, cost: 0, units: 1 }]; testOn = -1; }
+    else if (b.dataset.grm !== undefined) { keep('Removed.'); own(); S.shop.lines.splice(parseInt(b.dataset.grm, 10), 1); if (!S.shop.lines.length) S.shop.lines = [{ name: PL.REST.lines, price: 0, cost: 0, units: 1 }]; testOn = -1; }
     else if (b.dataset.badd) { own(); var bc = { name: b.dataset.badd, kind: 'fixed', amount: 0 }, bl = S.shop.costs; if (bc.name === 'Equipment') bc.eq = { price: 0, years: 4 }; var br = bl.length && bl[bl.length - 1].name === PL.REST.costs ? bl.length - 1 : bl.length; bl.splice(br, 0, bc); }
-    else if (b.dataset.brm !== undefined) { own(); S.shop.costs.splice(parseInt(b.dataset.brm, 10), 1); }
+    else if (b.dataset.brm !== undefined) { keep('Removed.'); own(); S.shop.costs.splice(parseInt(b.dataset.brm, 10), 1); }
     else if (a === 'opengoal') goalOpen = true;
     else if (b.dataset.per) { S.goal = PL.cleanGoal(S.goal); S.goal.per = b.dataset.per; }
     else if (a === 'opencash') cashOpen = true;
@@ -2005,7 +2124,14 @@ if (typeof module !== 'undefined') module.exports = PL;
     else if (a === 'openbuy') buyOpen = true;
     else if (a === 'shutbuy') buyOpen = false;
     else if (b.dataset.buyloan) { S.buy = PL.cleanBuy(S.buy); S.buy.loan = b.dataset.buyloan === '1'; }
-    else if (a === 'shareopen') { shareOn = true; if (view === 'more') { view = 'levers'; test = null; toShare = true; } }
+    else if (a === 'shareopen') { shareOn = true; toShare = true; }
+    else if (a === 'night') { night = !night; try { localStorage.setItem(NIGHT, night ? '1' : '0'); } catch (err) { /* it lasts until the page is closed */ } setNight(); if (view === 'start' || view === 'help' || view === 'horizon') commitNums(); }
+    else if (a === 'mixreset') mixReset();
+    else if (a === 'adds') addsOpen = !addsOpen;
+    else if (b.dataset.mhelp) mHelp = mHelp === b.dataset.mhelp ? '' : b.dataset.mhelp;
+    else if (b.dataset.goalset) { mixReset(); testOn = -1; setMix(b.dataset.goalset, parseFloat(b.dataset.v)); }
+    else if (b.dataset.prem) { view = 'prem'; draw(); var pz = document.getElementById('prem' + b.dataset.prem); if (pz) window.scrollTo(0, pz.getBoundingClientRect().top + window.scrollY - 80); return; }
+    else if (a === 'asktop') { var az = document.getElementById('ask'); window.scrollTo(0, az.getBoundingClientRect().top + window.scrollY - 80); return; }
     else if (a === 'shareshut') shareOn = false;
     else if (b.dataset.sharefig) sharePounds = b.dataset.sharefig === '1';
     else if (a === 'sharego') { shareGo(); return; }
@@ -2052,7 +2178,7 @@ if (typeof module !== 'undefined') module.exports = PL;
     else if (a === 'try') setLever('disc', parseFloat(b.dataset.val));
     else if (a === 'addline') { S.shop.lines.push({ name: 'New ' + words().item, price: 10, cost: 5, units: 100 }); S.shop.sample = false; S.shop.example = false; }
     else if (a === 'sample') { keep('Reset to the sample ' + PL.TYPES[S.shop.type].label.toLowerCase() + '.'); S = PL.template(S.shop.type); more = {}; view = 'main'; window.scrollTo(0, 0); }
-    else if (a === 'clear') { keep('Your figures are cleared from this device.'); pendName = ''; S = PL.sampleState(); more = {}; back = false; detOpen = { lines: false, costs: false }; buyOpen = goalOpen = cashOpen = false; view = 'start'; if (!FULL) { blank = true; part = {}; note = null; undoState = null; } window.scrollTo(0, 0); }
+    else if (a === 'clear') { keep('Your figures are cleared from this device.'); pendName = ''; S = PL.sampleState(); more = {}; back = false; detOpen = { lines: false, costs: false }; buyOpen = goalOpen = cashOpen = shareOn = false; mixReset(); testOn = -1; view = 'start'; if (!FULL) { blank = true; part = {}; note = null; undoState = null; } window.scrollTo(0, 0); }
     else if (a === 'save') return save();
     else if (a === 'load') return file.click();
     else if (a === 'print') { if (inClaude) { note = { text: 'Printing is not available here.' }; draw(); return; } if (!FULL) { view = 'levers'; draw(); } try { window.print(); } catch (err) { note = { text: 'Printing is not available here.' }; } if (!FULL) { view = 'more'; } draw(); return; }
@@ -2080,10 +2206,18 @@ if (typeof module !== 'undefined') module.exports = PL;
     var p = 0, k = 0; while (p < out.length && k < keep0) { if (/[0-9.]/.test(out[p])) k++; p++; } if (keep0 <= 0) p = out.length - out.replace(/^[^0-9.]*/, '').length;
     try { t.setSelectionRange(p, p); } catch (err) { /* the caret stays where the browser puts it */ }
   }, true);
+  app.addEventListener('input', function (e) {
+    var d = e.target.dataset; if (!d) return;
+    if (d.mix) { setMix(d.mix, parseFloat(e.target.value)); mixLive(); }
+    else if (d.mixn) { setMix(d.mixn, rd(e.target.value)); mixLive(); }
+    else if (d.ask && d.ask !== 'about') { ask[d.ask] = e.target.value.trim(); var al = document.getElementById('asksend'); if (al) al.href = askLink(); }
+  });
   app.addEventListener('input', function (e) { if (!FULL && /^q-/.test(e.target.id || '')) liveLeft(); });
   app.addEventListener('change', function (e) {
     var t = e.target, d = t.dataset;
     if (!FULL && /^q-/.test(t.id || '')) { commitNums(); liveLeft(); persist(); return; }
+    if (d.mix || d.mixn) { setMix(d.mix || d.mixn, rd(t.value)); mixDone(t); return; }
+    if (d.ask) { ask[d.ask] = t.value.trim(); if (d.ask === 'about') draw(); return; }
     if (d.teston) { testOn = parseInt(t.value, 10); draw(); return; }
     if (d.aim) { S.aim = t.value; if (S.aim === 'buy') buyOpen = true; if (S.aim === 'cash') cashOpen = true; draw(); return; }
     if (d.goal) { S.goal = PL.cleanGoal(S.goal); S.goal.amt = Math.max(0, rd(t.value) || 0); setTimeout(draw, 0); return; }
