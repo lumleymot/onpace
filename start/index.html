@@ -586,6 +586,108 @@ function hero() {
 
 /* ---------- set-up ---------- */
 const hms = (sec) => { sec = Math.round(sec); return Math.floor(sec / 3600) + ':' + String(Math.floor(sec % 3600 / 60)).padStart(2, '0') + ':' + String(sec % 60).padStart(2, '0'); };
+/* Races: date, name, town, distances (h half, t 10k), organiser, when the date was read (D Dec 2026, O a copy of the page from Oct 2026).
+   Every date comes from the organiser's own site. */
+const RACE_LIST = [
+  ["2027-01-31","Warwick Half","Warwick","h","RunThrough","D"],
+  ["2027-01-31","Windsor Trail Run","Windsor","ht","RunThrough","D"],
+  ["2027-02-06","Hyde Park 10k","London","t","RunThrough","D"],
+  ["2027-02-07","Leicester 10K","Leicester","t","Run For All","D"],
+  ["2027-02-07","Wolverhampton 10k","Wolverhampton","t","RunThrough","D"],
+  ["2027-02-13","Carsington Trail, February","Ashbourne","ht","RunThrough","D"],
+  ["2027-02-14","Birmingham Running Festival","Sutton Park","ht","RunThrough","D"],
+  ["2027-02-14","Running GP Oulton Park","Cheshire","ht","RunThrough","D"],
+  ["2027-02-14","Richmond Park Run","London","ht","RunThrough","D"],
+  ["2027-02-21","Media City Half","Salford","h","RunThrough","D"],
+  ["2027-02-27","Stanley Park Run","Liverpool","ht","RunThrough","D"],
+  ["2027-02-28","Brighton Half","Brighton","h","Brighton Half Marathon","D"],
+  ["2027-02-28","Bradford 10K","Bradford","t","Run For All","D"],
+  ["2027-03-07","North Lincolnshire Run","Scunthorpe","ht","RunThrough","D"],
+  ["2027-03-13","Hampton Court Palace 10k","Molesey","t","RunThrough","D"],
+  ["2027-03-14","Bath Half","Bath","h","London Marathon Events","D"],
+  ["2027-03-14","Cambridge Half","Cambridge","h","Cambridge Half Marathon","D"],
+  ["2027-03-14","Inverness Half","Inverness","h","Caledonian Group Events","D"],
+  ["2027-03-14","Kettering Half","Kettering","h","RunThrough","D"],
+  ["2027-03-14","Nantwich 10k","Nantwich","t","RunThrough","D"],
+  ["2027-03-21","Reading Half","Reading","h","Reading Half Marathon","D"],
+  ["2027-03-21","Gloucester Run","Gloucester","ht","RunThrough","D"],
+  ["2027-03-21","Surrey Half","Woking","h","RunThrough","D"],
+  ["2027-03-21","Cheshire Spring Half","Knutsford","h","RunThrough","D"],
+  ["2027-03-21","Newcastle Town Moor, March","Newcastle","ht","RunThrough","D"],
+  ["2027-03-28","Leeds Running Festival","Leeds","ht","RunThrough","D"],
+  ["2027-04-04","London Landmarks Half","London","h","London Landmarks","D"],
+  ["2027-04-04","Sheffield Half","Sheffield","h","Run For All","D"],
+  ["2027-04-04","City of Lincoln 10K","Lincoln","t","Run For All","D"],
+  ["2027-04-04","Stoke 10k","Stoke-on-Trent","t","RunThrough","D"],
+  ["2027-04-10","Carsington Trail, April","Ashbourne","ht","RunThrough","D"],
+  ["2027-04-11","Coventry Half","Coventry","h","Run For All","D"],
+  ["2027-04-11","Coventry 10K","Coventry","t","Run For All","D"],
+  ["2027-04-11","Drayton Manor 10k","Tamworth","t","RunThrough","D"],
+  ["2027-04-18","Newport Marathon Festival","Newport","ht","Run 4 Wales","D"],
+  ["2027-04-18","Chasewater Trail, April","Brownhills","ht","RunThrough","D"],
+  ["2027-04-25","Shakespeare Half","Stratford","h","RunThrough","D"],
+  ["2027-04-25","Delamere Forest 10k","Cheshire","t","RunThrough","D"],
+  ["2027-05-02","Great Birmingham Run","Birmingham","ht","Great Run","D"],
+  ["2027-05-09","Leeds Half","Leeds","h","Run For All","D"],
+  ["2027-05-09","Great Bristol Run","Bristol","ht","Great Run","D"],
+  ["2027-05-16","Barry Island 10K","Barry","t","Run 4 Wales","D"],
+  ["2027-05-16","Holkham Run","Norfolk","ht","RunThrough","D"],
+  ["2027-05-16","Colchester Zoo 10k","Colchester","t","RunThrough","D"],
+  ["2027-05-23","Great Manchester Run","Manchester","ht","Great Run","D"],
+  ["2027-05-23","Newmarket Half","Newmarket","h","RunThrough","D"],
+  ["2027-05-23","Nottingham 10K","Nottingham","t","Run For All","D"],
+  ["2027-05-29","Edinburgh Festival 10K","Edinburgh","t","Edinburgh Marathon Festival","D"],
+  ["2027-05-30","Edinburgh Half","Edinburgh","h","Edinburgh Marathon Festival","D"],
+  ["2027-06-06","Burnley 10k","Burnley","t","RunThrough","D"],
+  ["2027-06-06","Run Redditch","Redditch","ht","RunThrough","D"],
+  ["2027-06-13","Leeds 10K","Leeds","t","Run For All","O"],
+  ["2027-06-13","Ramathon","Derby","h","Run For All","D"],
+  ["2027-06-13","Twycross Zoo 10k","Atherstone","t","RunThrough","D"],
+  ["2027-06-20","East Yorkshire Run","Burton Constable","ht","RunThrough","D"],
+  ["2027-06-26","Carsington Trail, June","Ashbourne","ht","RunThrough","D"],
+  ["2027-06-27","Porthcawl 10K","Porthcawl","t","Run 4 Wales","D"],
+  ["2027-06-27","Morpeth 10k","Morpeth","t","RunThrough","D"],
+  ["2027-07-04","Great North 10k","Tyneside","t","Great Run","D"],
+  ["2027-07-04","Tittesworth Water 10k","Staffordshire","t","RunThrough","D"],
+  ["2027-07-11","Newcastle Half and 10k","Newcastle","ht","RunThrough","D"],
+  ["2027-07-18","Run Carlisle Racecourse","Carlisle","ht","RunThrough","D"],
+  ["2027-08-01","York 10K","York","t","Run For All","D"],
+  ["2027-08-01","Edinburgh Running Festival","Edinburgh","ht","RunThrough","D"],
+  ["2027-08-01","Derby Running Festival","Derby","ht","RunThrough","D"],
+  ["2027-08-08","Solihull Half","Solihull","h","RunThrough","D"],
+  ["2027-08-14","Newbury Racecourse Run","Newbury","ht","RunThrough","D"],
+  ["2027-08-15","Newark Half","Newark","h","RunThrough","D"],
+  ["2027-09-05","The Big Half","London","h","London Marathon Events","D"],
+  ["2027-09-05","CDF 10K","Cardiff","t","Run 4 Wales","D"],
+  ["2027-09-12","Great North Run","Newcastle","h","Great Run","D"],
+  ["2027-09-12","Frome Run","Frome","ht","RunThrough","D"],
+  ["2027-09-12","Mansfield 10k","Mansfield","t","RunThrough","D"],
+  ["2027-09-19","Bury 10K","Bury","t","Run For All","D"],
+  ["2027-09-26","Swindon Half","Swindon","h","RunThrough","D"],
+  ["2027-09-26","Ipswich Half","Ipswich","h","Run For All","O"],
+  ["2027-09-26","London 10,000","London","t","London Marathon Events","O"],
+  ["2027-09-26","Sheffield 10K","Sheffield","t","Run For All","D"],
+  ["2027-10-03","Great Scottish Run","Glasgow","ht","Great Run","D"],
+  ["2027-10-03","Cardiff Half","Cardiff","h","Run 4 Wales","D"],
+  ["2027-10-03","Lincoln Half","Lincoln","h","Run For All","O"],
+  ["2027-10-03","Chasewater Trail, October","Brownhills","ht","RunThrough","D"],
+  ["2027-10-10","Newcastle Town Moor, October","Newcastle","ht","RunThrough","D"],
+  ["2027-10-17","Yorkshire Coast 10K","Scarborough","t","Run For All","D"],
+  ["2027-10-17","Brewers 10k","Burton-on-Trent","t","RunThrough","D"],
+  ["2027-11-28","Newport 10k","Newport","t","RunThrough","D"]
+];
+const MIN_WEEKS = 6, MAX_WEEKS = 26, LATE_START = 20;
+const racesFor = (dist) => { const m0 = mondayOf(new Date()); return RACE_LIST.filter((r) => r[3].includes(dist === 'tenk' ? 't' : 'h') && Math.round((mondayOf(parseD(r[0])) - m0) / 6048e5) + 1 >= MIN_WEEKS); };
+const rid = (r) => r[0] + '|' + r[1];
+function pickOptions(dist, cur) {
+  const list = racesFor(dist); let out = '<option value="">My race is not listed</option>', month = '';
+  list.forEach((r) => { const d = parseD(r[0]), m = d.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
+    if (m !== month) { out += (month ? '</optgroup>' : '') + '<optgroup label="' + m + '">'; month = m; }
+    out += '<option value="' + esc(rid(r)) + '"' + (rid(r) === cur ? ' selected' : '') + '>' + d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }) + ' · ' + esc(r[1]) + (r[1].includes(r[2]) ? '' : ', ' + esc(r[2])) + '</option>'; });
+  return out + (month ? '</optgroup>' : '');
+}
+const pickNote = (id, dist) => { const r = RACE_LIST.find((x) => rid(x) === id);
+  return r ? 'Date from the organiser, ' + r[4] + ', read in ' + (r[5] === 'O' ? 'October' : 'December') + ' 2026. Check it with them before you book anything.' : racesFor(dist).length + ' races to choose from, in date order. If yours is missing, put the day in below.'; };
 function setupView() {
   const v = SETUP || {}, sel = (id, opts, cur) => `<select id="${id}">${opts.map((o) => `<option value="${o[0]}" ${o[0] === cur ? 'selected' : ''}>${o[1]}</option>`).join('')}</select>`;
   const km = (v.unit || 'mi') === 'km', d1 = (mi) => (mi == null ? '' : Math.round(mi * (km ? KM : 1) * 10) / 10);
@@ -594,6 +696,8 @@ function setupView() {
       <p class="sub">Six questions. Onpace builds a plan to your race from your answers, with paces, tests and a dial that shows what you are on track for.</p></div>
     <fieldset><legend>1. Your race</legend>
       <label>Distance ${sel('su-race', [['half', 'Half marathon'], ['tenk', '10k']], v.race || 'half')}</label>
+      <label>Find your race <select id="su-pick">${pickOptions(v.race || 'half', (v.raceDate || '') + '|' + (v.raceName || ''))}</select></label>
+      <p class="sub" id="su-pnote">${esc(pickNote((v.raceDate || '') + '|' + (v.raceName || ''), v.race || 'half'))}</p>
       <label>Race day <input type="date" id="su-date" value="${v.raceDate || ''}"></label>
       <label>Race name, if you like <input type="text" id="su-name" maxlength="30" value="${esc(v.raceName || '')}" placeholder="Spring half"></label></fieldset>
     <fieldset><legend>2. Where you are now</legend>
@@ -623,8 +727,8 @@ function buildFromForm() {
   const su = { race, raceName: g('su-name').trim().slice(0, 30), raceDate, start: isoD(mondayOf(now)), created: isoD(now), nowKey: g('su-ndist'), nowMi: DISTS[g('su-ndist')][1], nowSec: toSec(g('su-ntime')),
     weekly: toMi(g('su-weekly')) || 0, longest: toMi(g('su-longest')) || 0, runs: RUNS[g('su-runs')] ? g('su-runs') : 'three', longDay: g('su-long') === 'Sat' ? 'Sat' : 'Sun', unit, watch: g('su-watch') === 'none' ? 'none' : 'garmin' };
   const weeks = weeksFor(su);
-  if (weeks < 6) return err('That race is under six weeks away. Onpace needs at least six weeks to build a plan.');
-  if (weeks > 26) return err('That race is more than 26 weeks away. Come back nearer the time, or pick an earlier race.');
+  if (weeks < MIN_WEEKS) return err('That race is under six weeks away. Onpace needs at least six weeks to build a plan.');
+  if (weeks > MAX_WEEKS) su.start = isoD(addDays(mondayOf(parseD(raceDate)), -7 * (LATE_START - 1)));
   if (!su.nowSec || su.nowSec < 600) return err('Enter a time for where you are now, like 25:30 or 1:52:00.');
   const base = riegel(su.nowSec, su.nowMi, RACES[race].mi);
   const goalTxt = g('su-goal').trim();
@@ -669,7 +773,7 @@ function weekView() {
   return `<section class="sessions-wrap" style="display:grid;gap:14px">
     <div class="weeknav">
       <button class="iconbtn" data-a="prev" aria-label="Previous week" ${state.week <= 1 ? 'disabled' : ''}>&#8249;</button>
-      <div class="mid"><h2>Week ${wk.n}</h2><span class="sub">${range} · ${wk.phase}${wk.n === cur ? ' · this week' : ''}</span></div>
+      <div class="mid"><h2>Week ${wk.n}</h2><span class="sub">${range} · ${wk.phase}${wk.n === cur && today >= startD ? ' · this week' : ''}</span></div>
       <button class="iconbtn" data-a="next" aria-label="Next week" ${state.week >= PLAN.weeks.length ? 'disabled' : ''}>&#8250;</button>
     </div>
     <div class="weekmeta">
@@ -679,6 +783,7 @@ function weekView() {
         <button class="btn" data-a="weekdl" ${state.dl ? '' : 'hidden'}>Save week for Garmin</button>
       </span>
     </div>
+    ${today < startD ? `<p class="weeknote">Your plan starts on ${esc(startD.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }))}. Until then, keep running the way you do now.</p>` : ''}
     ${wk.note ? `<p class="weeknote">${esc(wk.note)}</p>` : ''}
     <div class="sessions">${wk.sessions.map(sessionCard).join('')}</div>
   </section>`;
@@ -855,6 +960,12 @@ document.addEventListener('input', (e) => {
   el.value = +d ? d[0] + ':' + d.slice(1, 3) + ':' + d.slice(3) : '';
 });
 document.addEventListener('change', (e) => {
+  const q = (id) => document.getElementById(id);
+  if (e.target.id === 'su-race') { const was = RACE_LIST.find((r) => rid(r) === q('su-pick').value), keep = was && was[3].includes(e.target.value === 'tenk' ? 't' : 'h') ? rid(was) : '';
+    if (was && !keep) { q('su-date').value = ''; q('su-name').value = ''; }
+    q('su-pick').innerHTML = pickOptions(e.target.value, keep); q('su-pnote').textContent = pickNote(keep, e.target.value); return; }
+  if (e.target.id === 'su-pick') { const r = RACE_LIST.find((x) => rid(x) === e.target.value); q('su-date').value = r ? r[0] : ''; q('su-name').value = r ? r[1] : ''; q('su-pnote').textContent = pickNote(e.target.value, q('su-race').value); return; }
+  if (e.target.id === 'su-date' && q('su-pick').value && q('su-pick').value.split('|')[0] !== e.target.value) { q('su-pick').value = ''; q('su-pnote').textContent = pickNote('', q('su-race').value); return; }
   const el = e.target.closest('[data-a="miles"]');
   if (el) setMiles(el.dataset.id, el.value);
   const tm = e.target.closest('[data-a="time"]');
