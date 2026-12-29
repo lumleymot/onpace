@@ -22,10 +22,10 @@ html, body { overflow-x: clip; } #main { touch-action: pan-y pinch-zoom; }
 .wkbar .t { text-align: center; font-size: 13px; color: var(--muted); } .wkbar .t b { color: var(--ink); font-size: 14px; margin-right: 6px; }
 .wkbar button { min-height: 44px; border: 0; background: none; color: var(--ink); font-size: 28px; line-height: 1; padding: 0; } .wkbar button:disabled { opacity: .3; }
 @media (prefers-reduced-motion: reduce) { .wkbar, .wkbar.show { transition: none; } }
-</style><meta name="theme-color" content="#0a1428">
+</style><meta name="theme-color" content="#2a1745">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<style>.sbtint{position:fixed;top:0;left:0;right:0;height:12px;z-index:9;pointer-events:none;background-color:#0a1428;-webkit-background-clip:text;background-clip:text}@media print{.sbtint{display:none}}</style>
+<style>.sbtint{position:fixed;top:0;left:0;right:0;height:12px;z-index:9;pointer-events:none;background-color:#2a1745;-webkit-background-clip:text;background-clip:text}@media print{.sbtint{display:none}}</style>
 <meta name="apple-mobile-web-app-title" content="Onpace">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -38,38 +38,40 @@ html, body { overflow-x: clip; } #main { touch-action: pan-y pinch-zoom; }
 <style>
 /* Layout: one narrow column, big countdown on top, three tabs pinned to the bottom (Week, Plan, Paces). */
 :root {
-  --bg: #edf0f6;
+  --bg: #f5f2f9;
   --surface: #ffffff;
-  --surface-2: #e4e9f2;
-  --ink: #0d1a33;
-  --muted: #55627b;
-  --line: #d2d9e6;
-  --accent: #f2b705;
-  --accent-ink: #1a1400;
-  --blue: #1f4db8;
-  --c-easy: #23806f;
-  --c-quality: #a96a00;
-  --c-long: #1f4db8;
-  --c-parkrun: #6b778d;
-  --c-test: #7a4fd0;
-  --c-race: #0d1a33;
-  --ok: #1f8a4c;
+  --surface-2: #e7e0f1;
+  --ink: #201634;
+  --muted: #5c5370;
+  --line: #d8cfe5;
+  --rail: #d3c8e3;
+  --accent: #45c9b6;
+  --accent-ink: #0e2b28;
+  --blue: #6240bd;
+  --c-easy: #1c776b;
+  --c-quality: #b0482b;
+  --c-long: #6240bd;
+  --c-parkrun: #665c7c;
+  --c-test: #a62d6b;
+  --c-race: #201634;
+  --ok: #47771a;
+  --bad: #b3261e;
   --f-display: "Big Shoulders Display", "Arial Narrow", Impact, sans-serif;
   --f-body: "Public Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
   --f-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #0a111f; --surface: #121b30; --surface-2: #1a2540; --ink: #e8edf8; --muted: #93a0ba; --line: #26324d;
-    --accent: #f5c21b; --accent-ink: #1a1400; --blue: #7ea1f5;
-    --c-easy: #4fc3ad; --c-quality: #f0b44a; --c-long: #7ea1f5; --c-parkrun: #93a0ba; --c-test: #b497f0; --c-race: #e8edf8; --ok: #4fc57f;
+    --bg: #180d2a; --surface: #25163d; --surface-2: #35224f; --ink: #f3edfb; --muted: #b6a9cc; --line: #3d2b5b; --rail: #4d3a6e;
+    --accent: #6fe0cf; --accent-ink: #0e2b28; --blue: #b79bff;
+    --c-easy: #6fe0cf; --c-quality: #ffab88; --c-long: #b79bff; --c-parkrun: #b6a9cc; --c-test: #ff9ccb; --c-race: #f3edfb; --ok: #b4e04e; --bad: #ff9d92;
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
-  --bg: #0a111f; --surface: #121b30; --surface-2: #1a2540; --ink: #e8edf8; --muted: #93a0ba; --line: #26324d;
-  --accent: #f5c21b; --accent-ink: #1a1400; --blue: #7ea1f5;
-  --c-easy: #4fc3ad; --c-quality: #f0b44a; --c-long: #7ea1f5; --c-parkrun: #93a0ba; --c-test: #b497f0; --c-race: #e8edf8; --ok: #4fc57f;
+  --bg: #180d2a; --surface: #25163d; --surface-2: #35224f; --ink: #f3edfb; --muted: #b6a9cc; --line: #3d2b5b; --rail: #4d3a6e;
+    --accent: #6fe0cf; --accent-ink: #0e2b28; --blue: #b79bff;
+    --c-easy: #6fe0cf; --c-quality: #ffab88; --c-long: #b79bff; --c-parkrun: #b6a9cc; --c-test: #ff9ccb; --c-race: #f3edfb; --ok: #b4e04e; --bad: #ff9d92;
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
@@ -179,24 +181,24 @@ details ol { margin: 0 0 4px; padding-left: 20px; display: grid; gap: 6px; font-
 
 /* step 1: dial band, level, timeline, text actions */
 .top { gap: 14px; }
-.hb { background: #0a1428; color: #e8edf8; margin: -18px -16px 0; padding: 18px 20px 18px; display: grid; gap: 8px; }
-.hb-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 11px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: #a9b5cc; }
+.hb { background: #2a1745; color: #fff6ee; margin: -18px -16px 0; padding: 18px 20px 18px; display: grid; gap: 8px; }
+.hb-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 11px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: #c3b5db; }
 .unit { display: flex; gap: 2px; }
-.unit button { min-width: 40px; min-height: 44px; border: 0; background: none; font-family: var(--f-mono); font-size: 13px; color: #a9b5cc; text-transform: none; letter-spacing: 0; }
-.unit button[aria-pressed="true"] { color: #f5c21b; text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 2px; }
+.unit button { min-width: 40px; min-height: 44px; border: 0; background: none; font-family: var(--f-mono); font-size: 13px; color: #c3b5db; text-transform: none; letter-spacing: 0; }
+.unit button[aria-pressed="true"] { color: #6fe0cf; text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 2px; }
 .dial { position: relative; width: 100%; max-width: 340px; margin: 0 auto; aspect-ratio: 340 / 196; }
 .dial svg { width: 100%; height: 100%; display: block; }
 .dial-c { position: absolute; left: 0; right: 0; top: 40%; text-align: center; display: grid; gap: 2px; justify-items: center; }
-.dial-c span { font-size: 11px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: #a9b5cc; }
+.dial-c span { font-size: 11px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: #c3b5db; }
 .dial-c b { font-family: var(--f-display); font-weight: 800; font-size: clamp(54px, 19vw, 76px); line-height: .88; font-variant-numeric: tabular-nums; }
-.dl { position: absolute; font-family: var(--f-mono); font-size: 11px; color: #a9b5cc; }
-.dl.l { left: 3%; top: 92%; } .dl.r { right: 3%; top: 92%; } .dl.g { right: 0; top: 28%; color: #e8edf8; }
-.hb-why { font-size: 12.5px; color: #a9b5cc; text-align: center; max-width: 46ch; margin-inline: auto; }
-.hb-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; border-top: 1px solid #1c2947; padding-top: 12px; }
+.dl { position: absolute; font-family: var(--f-mono); font-size: 11px; color: #c3b5db; }
+.dl.l { left: 3%; top: 92%; } .dl.r { right: 3%; top: 92%; } .dl.g { right: 0; top: 28%; color: #fff6ee; }
+.hb-why { font-size: 12.5px; color: #c3b5db; text-align: center; max-width: 46ch; margin-inline: auto; }
+.hb-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; border-top: 1px solid #4a3370; padding-top: 12px; }
 .hb-stats div { display: grid; gap: 1px; }
 .hb-stats b { font-family: var(--f-display); font-weight: 800; font-size: 24px; line-height: 1; font-variant-numeric: tabular-nums; }
-.hb-stats b.y { color: #f5c21b; }
-.hb-stats span { font-size: 11.5px; color: #a9b5cc; }
+.hb-stats b.y { color: #6fe0cf; }
+.hb-stats span { font-size: 11.5px; color: #c3b5db; }
 .lvl { display: grid; gap: 7px; }
 .lvl-h { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; }
 .lvl-h b { font-family: var(--f-display); font-weight: 800; font-size: 22px; line-height: 1; }
@@ -223,7 +225,7 @@ details ol { margin: 0 0 4px; padding-left: 20px; display: grid; gap: 6px; font-
 .milesin input { background: var(--bg); }
 @keyframes lhp-pop { 0% { transform: scale(1); } 35% { transform: scale(1.18); } 100% { transform: scale(1); } }
 @keyframes lhp-ring { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--ok) 55%, transparent); } 100% { box-shadow: 0 0 0 14px transparent; } }
-@keyframes lhp-glow { 0% { color: #f5c21b; } 100% { color: inherit; } }
+@keyframes lhp-glow { 0% { color: #6fe0cf; } 100% { color: inherit; } }
 @media (prefers-reduced-motion: no-preference) {
   .card.flash::before { animation: lhp-ring .9s ease-out; }
   .card.flash .pts { display: inline-block; animation: lhp-pop .5s ease-out; }
@@ -239,10 +241,10 @@ details ol { margin: 0 0 4px; padding-left: 20px; display: grid; gap: 6px; font-
 .su label { display: grid; gap: 5px; font-size: 13.5px; font-weight: 600; }
 .su input, .su select { width: 100%; min-height: 48px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--ink); font: inherit; font-size: 16px; font-weight: 400; padding: 0 12px; }
 /* tidy */
-.hb-top i { display: block; font-style: normal; color: #e8edf8; margin-top: 3px; }
+.hb-top i { display: block; font-style: normal; color: #fff6ee; margin-top: 3px; }
 .only-mini { display: none !important; }
 .mini .dial, .mini .hb-why, .mini .lvl { display: none; }
-.mini .hb-stats { grid-template-columns: repeat(4, auto); justify-content: space-between; } .mini .only-mini { display: grid !important; } .mini .hb-stats b { font-size: 20px; } .mini .hb-stats b.y { color: #e8edf8; } .mini .only-mini b.y { color: #f5c21b; } .hb-stats em { font-style: normal; } .mini .hb-stats em { display: none; }
+.mini .hb-stats { grid-template-columns: repeat(4, auto); justify-content: space-between; } .mini .only-mini { display: grid !important; } .mini .hb-stats b { font-size: 20px; } .mini .hb-stats b.y { color: #fff6ee; } .mini .only-mini b.y { color: #6fe0cf; } .hb-stats em { font-style: normal; } .mini .hb-stats em { display: none; }
 .lvl-h .mono, .weekmeta .mono, .list .mono { font-family: var(--f-body); font-variant-numeric: tabular-nums; }
 .phases { gap: 2px; } .phases span { font-size: 10px; letter-spacing: 0; }
 .stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -251,9 +253,9 @@ details ol { margin: 0 0 4px; padding-left: 20px; display: grid; gap: 6px; font-
 /* set-up steps */
 .su .hid { position: absolute; width: 1px; min-height: 0; height: 1px; opacity: 0; pointer-events: none; padding: 0; border: 0; }
 .suhb h2 { font-size: 34px; color: #fff; margin: 6px 0 0; outline: none; } .suhb .route { display: block; width: 100%; height: auto; overflow: visible; }
-.route path { fill: none; stroke-width: 3; stroke-linecap: round; } .route .r0 { stroke: #2b3a58; } .route .r1 { stroke: #f5c21b; stroke-dasharray: 100; transition: stroke-dashoffset .4s ease-out; }
-.route circle { fill: #2b3a58; } .route .dn { fill: #f5c21b; } .route .at { fill: #f5c21b; stroke: #0a1428; stroke-width: 3; }
-.stepnames { display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; } .stepnames button { border: 0; background: none; padding: 0; min-height: 44px; font: inherit; font-size: 12px; font-weight: 600; color: #a9b5cc; } .stepnames button.on { color: #fff; } .stepnames button:disabled { color: #6d7b98; }
+.route path { fill: none; stroke-width: 3; stroke-linecap: round; } .route .r0 { stroke: #4a3370; } .route .r1 { stroke: #6fe0cf; stroke-dasharray: 100; transition: stroke-dashoffset .4s ease-out; }
+.route circle { fill: #4a3370; } .route .dn { fill: #6fe0cf; } .route .at { fill: #6fe0cf; stroke: #2a1745; stroke-width: 3; }
+.stepnames { display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; } .stepnames button { border: 0; background: none; padding: 0; min-height: 44px; font: inherit; font-size: 12px; font-weight: 600; color: #c3b5db; } .stepnames button.on { color: #fff; } .stepnames button:disabled { color: #9a8bb8; }
 .su .st { display: grid; gap: 28px; } .su .q { display: grid; gap: 8px; min-width: 0; } .su .q > b, .su .q > label { font-size: 17px; font-weight: 700; font-family: var(--f-display); display: block; }
 .su .two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; } .su .su-if { gap: 20px; } .su .su-if.q { gap: 8px; }
 .rows { display: grid; } .rows button { display: flex; align-items: center; gap: 14px; border: 0; border-bottom: 1px solid var(--line); background: none; color: var(--ink); text-align: left; font: inherit; font-size: 16px; min-height: 56px; padding: 8px 0; } .rows button::before { content: ''; flex: none; width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--muted); box-sizing: border-box; } .rows button.on { font-weight: 700; } .rows button.on::before { border: 7px solid var(--accent); } .rows small { display: block; font-weight: 400; font-size: 13px; color: var(--muted); }
@@ -266,6 +268,19 @@ details ol { margin: 0 0 4px; padding-left: 20px; display: grid; gap: 6px; font-
 @media (prefers-reduced-motion: reduce) { .route .r1 { transition: none; } }
 .su #su-err { color: #a3261c; font-size: 15px; } @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .su #su-err { color: #ff9d92; } } :root[data-theme="dark"] .su #su-err { color: #ff9d92; }
 .su .tm input:focus-visible, .su .dst input:focus-visible { outline: none; } .tm:focus-within, .dst:focus-within { border-bottom-color: var(--accent); }
+/* Onpace 2.0 */
+.top, .hb { grid-template-columns: minmax(0, 1fr); } .hb-top { min-width: 0; text-transform: none; letter-spacing: 0; font-size: 13px; align-items: center; } .hb-top .who { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; } .hb-top .who svg { width: 56px; height: 56px; flex: none; margin: -6px 0 -6px -8px; } .hb-top .who div { min-width: 0; } .hb-top .who b { display: block; font-family: var(--f-display); font-weight: 800; font-size: 24px; line-height: 1.05; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .hb-top .who span { color: #c3b5db; font-weight: 500; }
+.ib { width: 44px; height: 44px; flex: none; border: 0; border-radius: 12px; background: none; color: var(--ink); display: inline-grid; place-items: center; padding: 0; } .ib[hidden] { display: none; } .ib svg, .ico { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; display: block; flex: none; } .hb .ib { color: #6fe0cf; } .ib:hover { background: color-mix(in srgb, var(--accent) 18%, transparent); } .card .ib { color: var(--muted); }
+.card .actions { align-items: center; } .btn .ico { display: inline-block; vertical-align: -5px; margin-right: 6px; width: 20px; height: 20px; }
+.seg { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0; border-bottom: 2px solid var(--line); } .seg button { border: 0; border-bottom: 3px solid transparent; margin-bottom: -2px; background: none; color: var(--muted); font-weight: 600; font-size: 15px; min-height: 48px; padding: 0 4px; } .seg button[aria-pressed="true"] { color: var(--ink); border-bottom-color: var(--accent); font-weight: 700; } .seg.col { grid-auto-flow: row; }
+.srow { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 60px; border: 0; border-top: 1px solid var(--line); background: none; text-align: left; padding: 8px 0; color: var(--ink); } .srow .ico { color: var(--blue); width: 24px; height: 24px; } .srow b { display: block; font-size: 16px; } .srow span { font-size: 13px; color: var(--muted); } .srow > div { min-width: 0; }
+.set { display: grid; gap: 22px; } .set h2 { margin-bottom: 2px; } .set .grp { display: grid; gap: 10px; } .set .grp.t { gap: 0; } .set h3 { margin-bottom: 4px; } .set ol { margin: 0 0 12px; padding-left: 20px; display: grid; gap: 6px; font-size: 14px; } .sure { border-top: 1px solid var(--line); padding: 12px 0; display: grid; gap: 6px; } .btn.danger { color: var(--bad); text-decoration-color: var(--bad); }
+.gp { border-top: 0; padding-top: 0; } .gp .big { font-family: var(--f-display); font-weight: 800; font-size: 54px; line-height: 1; font-variant-numeric: tabular-nums; } .gp .rowx { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; } .gp .fitn { min-height: 42px; font-size: 14px; } .gp .pcs { display: grid; grid-template-columns: 1fr auto auto; gap: 8px 14px; font-size: 14px; font-variant-numeric: tabular-nums; align-items: baseline; } .gp .pcs b { text-align: right; } .gp .pcs span:nth-child(3n+2) { color: var(--muted); text-align: right; } .gp .pcs .h { font-size: 12px; color: var(--muted); font-weight: 600; text-align: right; } .gp .ends { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-top: -8px; }
+.sr { -webkit-appearance: none; appearance: none; width: 100%; height: 44px; margin: 0; background: none; cursor: pointer; touch-action: pan-y; } .sr::-webkit-slider-runnable-track { height: 10px; border-radius: 5px; background: linear-gradient(90deg, #45c9b6 var(--p), var(--rail) var(--p)); } .sr::-moz-range-track { height: 10px; border-radius: 5px; background: linear-gradient(90deg, #45c9b6 var(--p), var(--rail) var(--p)); } .sr::-webkit-slider-thumb { -webkit-appearance: none; width: 30px; height: 30px; margin-top: -10px; border-radius: 50%; border: 2px solid #2a1745; background: radial-gradient(circle, #1f8f80 0 5px, #fff6ee 5.6px); box-shadow: 0 2px 5px rgba(42, 23, 69, .35); } .sr::-moz-range-thumb { width: 26px; height: 26px; border-radius: 50%; border: 2px solid #2a1745; background: radial-gradient(circle, #1f8f80 0 5px, #fff6ee 5.6px); }
+.btn:disabled { opacity: .45; cursor: default; }
+.shp { display: grid; gap: 12px; } .shp img { width: 100%; border-radius: 14px; display: block; aspect-ratio: 4 / 5; background: #2a1745; }
+.bigger .app { zoom: 1.12; } .bigger .hb { margin-inline: -14.2px; } .suhb .hb-top .who b { font-size: 20px; }
+@media (max-width: 340px) { .hb { padding-inline: 14px; } .hb-top .who b { font-size: 21px; } }
 </style>
 
 <!-- iPhone reads the status bar colour from this strip. It paints nothing itself. -->
@@ -279,7 +294,6 @@ details ol { margin: 0 0 4px; padding-left: 20px; display: grid; gap: 6px; font-
   <button role="tab" data-tab="week" aria-selected="true">Week</button>
   <button role="tab" data-tab="plan" aria-selected="false">Plan</button>
   <button role="tab" data-tab="paces" aria-selected="false">Paces</button>
-  <button role="tab" data-tab="setup" aria-selected="false">Set-up</button>
 </div></nav>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
@@ -609,7 +623,7 @@ function hero() {
   let ticks = '';
   for (let i = 0; i <= 40; i++) {
     const major = i % 5 === 0, a = pt(i / 40, major ? 144 : 148), b = pt(i / 40, 153);
-    ticks += `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${i / 40 <= f ? '#f5c21b' : '#3a4a6e'}" stroke-width="${major ? 2 : 1}" stroke-linecap="round"/>`;
+    ticks += `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${i / 40 <= f ? '#6fe0cf' : '#5b4283'}" stroke-width="${major ? 2 : 1}" stroke-linecap="round"/>`;
   }
   const k = pt(f, 130), g = pt((lo - GOAL) / (lo - hi), 130);
   const gap = e.sec - GOAL;
@@ -620,14 +634,13 @@ function hero() {
   for (let i = 0; i < 10; i++) segs += `<i class="${i < filled ? 'on' : ''}"></i>`;
   const why = e.from + (e.missed ? ' ' + e.missed + ' of ' + e.recent + ' key runs in the last six weeks missed or skipped, which adds ' + mmss(e.pen) + '.' : '');
   return `<div class="hb ${state.flash ? 'flash' : ''}">
-    <div class="hb-top"><span><b style="color:#f5c21b;letter-spacing:.14em">Onpace</b> · ${days} ${days === 1 ? 'day' : 'days'} to go<i>${esc(SU.raceName || RACES[SU.race].name)}</i></span>
-      <span class="unit"><button data-a="unit" data-u="mi" aria-pressed="${state.unit === 'mi'}">mi</button><button data-a="unit" data-u="km" aria-pressed="${state.unit === 'km'}">km</button></span></div>
+    <div class="hb-top"><div class="who">${mark()}<div><b>${esc(SU.raceName || RACES[SU.race].name)}</b><span>Onpace · ${days} ${days === 1 ? 'day' : 'days'} to go</span></div></div>${ib('share', 'share', 'Share your progress')}${state.tab === 'settings' ? ib('back', 'x', 'Close settings') : ib('settings', 'gear', 'Settings')}</div>
     <div class="dial">
       <svg viewBox="0 0 340 196" role="img" aria-label="On track for ${hmm(e.sec)} against a goal of ${hmm(GOAL)}">${ticks}
-        <path d="M40 176 A130 130 0 0 1 300 176" fill="none" stroke="#1c2947" stroke-width="10" stroke-linecap="round"/>
-        <path d="M40 176 A130 130 0 0 1 ${k[0]} ${k[1]}" fill="none" stroke="#f5c21b" stroke-width="10" stroke-linecap="round"/>
-        <circle cx="${g[0]}" cy="${g[1]}" r="7" fill="#0a1428" stroke="#e8edf8" stroke-width="2.5"/>
-        <circle cx="${k[0]}" cy="${k[1]}" r="9" fill="#f5c21b" stroke="#0a1428" stroke-width="4"/>
+        <path d="M40 176 A130 130 0 0 1 300 176" fill="none" stroke="#4a3370" stroke-width="10" stroke-linecap="round"/>
+        <path d="M40 176 A130 130 0 0 1 ${k[0]} ${k[1]}" fill="none" stroke="#6fe0cf" stroke-width="10" stroke-linecap="round"/>
+        <circle cx="${g[0]}" cy="${g[1]}" r="7" fill="#2a1745" stroke="#fff6ee" stroke-width="2.5"/>
+        <circle cx="${k[0]}" cy="${k[1]}" r="12.5" fill="#2a1745"/><circle cx="${k[0]}" cy="${k[1]}" r="10" fill="#fff6ee"/><circle cx="${k[0]}" cy="${k[1]}" r="4.2" fill="#1f8f80"/>
       </svg>
       <div class="dial-c"><span>On track for</span><b>${hmm(e.sec)}</b></div>
       <span class="dl l">${hmm(lo)}</span><span class="dl r">${hmm(hi)}</span><span class="dl g">goal ${hmm(GOAL)}</span>
@@ -754,7 +767,7 @@ const pickNote = (id, dist) => { const r = RACE_LIST.find((x) => rid(x) === id);
 const STEPS = ['Your goal', 'You now', 'Your target', 'Your week'];
 function suHead() {
   const n = state.sstep || 0, km = document.getElementById('su-unit') ? document.getElementById('su-unit').value === 'km' : ((SETUP && SETUP.unit) || 'mi') === 'km', X = [14, 118, 222, 326], Y = [46, 26, 34, 12], d = 'M14 46 C50 46 78 26 118 26 S182 34 222 34 S290 12 326 12';
-  return `<div class="hb suhb"><div class="hb-top"><span><b style="color:#f5c21b;letter-spacing:.14em">Onpace</b><i>${SETUP ? 'Change your plan' : 'Set up your plan'}</i></span>
+  return `<div class="hb suhb"><div class="hb-top"><div class="who">${mark()}<div><b>Onpace</b><span>${SETUP ? 'Change your plan' : 'Set up your plan'}</span></div></div>
     <span class="unit" role="group" aria-label="Miles or kilometres"><button data-set="su-unit" data-v="mi" aria-pressed="${!km}" class="${km ? '' : 'on'}">mi</button><button data-set="su-unit" data-v="km" aria-pressed="${km}" class="${km ? 'on' : ''}">km</button></span></div>
     <h2 tabindex="-1" id="su-h">${STEPS[n]}</h2>
     <svg viewBox="0 0 340 60" class="route" role="img" aria-label="Step ${n + 1} of ${STEPS.length}"><path d="${d}" pathLength="100" class="r0"/><path d="${d}" pathLength="100" class="r1" style="stroke-dashoffset:${100 - [0, 34, 66, 100][n]}"/>${X.map((x, k) => `<circle cx="${x}" cy="${Y[k]}" r="${k === n ? 7 : 4.5}" class="${k === n ? 'at' : k < n ? 'dn' : ''}"/>`).join('')}</svg>
@@ -976,7 +989,7 @@ function missRow(s, inline) {
     return `<div class="ask"><b>Move it to</b><div class="days">${DAY3.map((d, i) => { const day = plusD(w.start, i), busy = w.sessions.find((x) => x !== s && x.date === day && !isOpt(x) && !isSkip(x.id)), off = !!busy || day >= PLAN.race;
       return `<button data-a="moveto" data-id="${s.id}" data-d="${day}" ${off || day === s.date ? 'disabled' : ''} class="${day === s.date ? 'here' : ''}" aria-label="${shortD(day)}${busy ? ', already has a run' : ''}">${d}<small>${pd(day).getDate()}</small></button>`; }).join('')}</div><p class="sub">Greyed out days already have a key run.</p><div class="actions"><button class="btn quiet" data-a="panel" data-id="${s.id}" data-t="">Cancel</button></div></div>`;
   }
-  return `<button class="btn quiet" data-a="panel" data-id="${s.id}" data-t="move">Move</button>${isOpt(s) ? '' : `<button class="btn quiet" data-a="panel" data-id="${s.id}" data-t="skip">Skip</button>`}`;
+  return `${ib('', 'move', 'Move to another day', `data-a="panel" data-id="${s.id}" data-t="move"`)}${isOpt(s) ? '' : `${ib('', 'skip', 'Skip this run', `data-a="panel" data-id="${s.id}" data-t="skip"`)}`}`;
 }
 function missClick(a, el) {
   const id = el.dataset.id;
@@ -991,6 +1004,167 @@ function missClick(a, el) {
   else return false;
   return true;
 }
+
+/* ---------- Onpace 2.0: mark, symbols, settings, goal slider, share picture ---------- */
+const VERSION = '2.0.0', APP = { id: 'start', log: LS_KEY, unit: 'onpace-start-unit', runs: 'onpace-start-runs', look: 'onpace-start-look', big: 'onpace-start-big', setup: SETUP_KEY }, HOME = 'lumleymot.github.io/onpace/start';
+const MARK = `<path d="M11.8 73.6A37 37 0 1 1 84.1 73.6" fill="none" stroke="#5b4283" stroke-width="7" stroke-linecap="round"/><path d="M11.8 73.6A37 37 0 0 1 70.7 36.8" fill="none" stroke="#6fe0cf" stroke-width="7" stroke-linecap="round"/><circle cx="70.8" cy="36.8" r="8" fill="#fff6ee"/><circle cx="70.8" cy="36.8" r="3.4" fill="#1f8f80"/><g transform="translate(11.5 21.1) scale(.76)"><path d="M12 74V61C12 39 28 22 48 22S84 39 84 61V74Q84 77.5 80.5 77.5H15.5Q12 77.5 12 74Z" fill="#b94a30"/><path d="M39.5 26.5H56.5L61.5 39L48 47L34.5 39Z" fill="#ffb08c"/><path d="M34 28.5L29.5 40.5L18 44C21 37 27 31.5 34 28.5ZM62 28.5L66.5 40.5L78 44C75 37 69 31.5 62 28.5Z" fill="#f0835d"/><path d="M16.5 48.5L28 45L31 58L27 73.5H16V63C16 58 15.7 52.5 16.5 48.5ZM79.5 48.5L68 45L65 58L69 73.5H80V63C80 58 80.3 52.5 79.5 48.5Z" fill="#ffb08c"/><path d="M48 42C61 42 69 50 69 60.5C69 71 61 77.5 48 77.5S27 71 27 60.5C27 50 35 42 48 42Z" fill="#c8f25c"/><path d="M21 77.5C15.5 77.5 14 72.5 17.5 70C21 67.7 26.5 68.5 28.5 72C30 75 28.5 77.5 25.5 77.5ZM75 77.5C80.5 77.5 82 72.5 78.5 70C75 67.7 69.5 68.5 67.5 72C66 75 67.5 77.5 70.5 77.5Z" fill="#8cba36"/><circle cx="38" cy="59.5" r="10.4" fill="#fff6ee"/><circle cx="58" cy="59.5" r="10.4" fill="#fff6ee"/><circle cx="38.6" cy="59.5" r="4.8" fill="#2a1745"/><circle cx="57.4" cy="59.5" r="4.8" fill="#2a1745"/><path d="M44.3 71.5Q48 74.5 51.7 71.5" fill="none" stroke="#2a1745" stroke-width="2.3" stroke-linecap="round"/></g>`;
+const mark = () => '<svg viewBox="4 20 88 66" aria-hidden="true">' + MARK + '</svg>';
+const ICO = {
+  gear: '<circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 00.34 1.87l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.7 1.7 0 00-2.9 1.2V21a2 2 0 11-4 0v-.09a1.7 1.7 0 00-2.9-1.2l-.06.06a2 2 0 11-2.83-2.83l.06-.06a1.7 1.7 0 00-1.2-2.9H3a2 2 0 110-4h.09a1.7 1.7 0 001.2-2.9l-.06-.06a2 2 0 112.83-2.83l.06.06a1.7 1.7 0 002.9-1.2V3a2 2 0 114 0v.09a1.7 1.7 0 002.9 1.2l.06-.06a2 2 0 112.83 2.83l-.06.06a1.7 1.7 0 001.2 2.9H21a2 2 0 110 4h-.09a1.7 1.7 0 00-1.51 1z"/>',
+  x: '<path d="M6 6l12 12M18 6L6 18"/>', share: '<path d="M12 15V3M8 7l4-4 4 4M5 12v8h14v-8"/>', move: '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4M9 15h6M13 13l2 2-2 2"/>', skip: '<path d="M5 5l9 7-9 7zM18 5v14"/>', watch: '<rect x="7" y="7" width="10" height="10" rx="3"/><path d="M9 7l.7-4h4.600l.7 4M9 17l.7 4h4.600l.7-4M12 10v4M10.300 12.500L12 14.200l1.700-1.700"/>',
+  file: '<path d="M12 3v11M8 10.5l4 4 4-4M4 17v3h16v-3"/>', open: '<path d="M3 19V6h6l2 2h8v3M3 19l3-8h16l-3 8z"/>', bin: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/>', idea: '<path d="M9 18h6M10 21h4M12 3a6 6 0 00-3.6 10.8c.7.5 1.1 1.3 1.1 2.1V16h5v-.1c0-.8.4-1.6 1.1-2.1A6 6 0 0012 3z"/>', pen: '<path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"/>', reset: '<path d="M5 5v5h5M5.6 10A7.5 7.5 0 1112 19.5"/>'
+};
+const ico = (n) => '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">' + ICO[n] + '</svg>';
+const ib = (x, icon, label, attrs) => `<button class="ib" ${x ? `data-x="${x}"` : ''} ${attrs || ''} aria-label="${label}" title="${label}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICO[icon]}</svg></button>`;
+const keep = (k, v) => { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); return true; } catch (e) { return false; } };
+const got = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+
+/* look and text size */
+let look = ['light', 'dark'].includes(got(APP.look)) ? got(APP.look) : 'auto', big = got(APP.big) === '1';
+function dress() { const r = document.documentElement; if (look === 'auto') r.removeAttribute('data-theme'); else r.dataset.theme = look; r.classList.toggle('bigger', big); }
+dress();
+const seg = (x, opts, on, cls) => `<div class="seg ${cls || ''}" role="group">${opts.map((o) => `<button data-x="${x}" data-v="${o[0]}" aria-pressed="${o[0] === on}">${o[1]}</button>`).join('')}</div>`;
+const srow = (x, icon, title, line) => `<button class="srow" data-x="${x}">${ico(icon)}<div><b>${title}</b>${line ? `<span>${line}</span>` : ''}</div></button>`;
+const nRuns = () => Object.keys(state.log).filter(isDone).length;
+function settingsView() {
+  const n = nRuns();
+  return `<section class="set"><h2>Settings</h2>
+    ${APP.setup ? `<div class="grp t"><h3>Your plan</h3>${srow('replan', 'pen', 'Change your plan', 'A different race, target or week')}</div>` : ''}
+    <div class="grp"><h3>Distances</h3>${seg('unit', [['mi', 'Miles'], ['km', 'Kilometres']], state.unit)}</div>
+    <div class="grp"><h3>Runs a week</h3>${seg('runs', Object.keys(RUNS).map((k) => [k, RUNS[k]]), state.runs)}<p class="sub">${RUNS_HELP[state.runs]} The dial and points follow this.</p></div>
+    <div class="grp"><h3>Look</h3>${seg('look', [['light', 'Light'], ['dark', 'Dark'], ['auto', 'Match phone']], look)}</div>
+    <div class="grp"><h3>Text size</h3>${seg('size', [['0', 'Normal'], ['1', 'Larger']], big ? '1' : '0')}</div>
+    <div class="grp t"><h3>Your training log</h3><p class="sub">${n ? n + (n === 1 ? ' run' : ' runs') + ' logged, kept on this device only.' : 'Nothing logged yet. Runs are kept on this device only.'}</p>
+      ${srow('save', 'file', 'Save a file', 'A backup, or to move to another phone')}${srow('load', 'open', 'Open a file', 'Replaces what is here now')}
+      ${n ? (state.sureClear ? `<div class="sure" id="sure"><b>Clear ${n} logged ${n === 1 ? 'run' : 'runs'}?</b><span class="sub">This cannot be undone. Your plan stays.</span><div class="actions"><button class="btn" data-x="clearno">Keep them</button><button class="btn danger" data-x="clearyes">Clear them</button></div></div>` : srow('clear', 'bin', 'Clear logged runs', 'Your plan stays as it is')) : ''}</div>
+    <div class="grp t"><h3>Help and sharing</h3>${srow('how', 'idea', 'How it works')}${state.how ? '<ol id="how"><li><b>Week.</b> Run what it says, then tap Log this run.</li><li><b>The dial.</b> It shows the time you are on track for. Test runs move it on, missed key runs pull it back.</li><li><b>Paces.</b> Slide your goal to see what it asks of you.</li></ol>' : ''}${srow('tell', 'share', 'Tell someone about Onpace', 'Sends the link, not your runs')}</div>
+    <div class="grp"><h3>About</h3><p class="sub">No sign-up. A planning aid, not coaching or medical advice. If you are new to running or have a health condition, check with a doctor first. Version ${VERSION}.</p></div></section>`;
+}
+
+/* the log, in a file */
+function saveLog() {
+  const o = { app: 'Onpace', v: 1, copy: APP.id, saved: new Date().toISOString(), log: state.log, unit: state.unit, runs: state.runs };
+  if (APP.setup) o.setup = SETUP; if (APP.goal) o.goal = GOAL;
+  const u = URL.createObjectURL(new Blob([JSON.stringify(o)], { type: 'application/json' })), l = document.createElement('a');
+  l.href = u; l.download = 'onpace-' + todayISO + '.json'; document.body.appendChild(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); toast('Saved ' + l.download + '. Look in your downloads.');
+}
+function readLog(text) {
+  let o; try { o = JSON.parse(text); } catch (e) { return 'That is not an Onpace file.'; }
+  if (!o || o.app !== 'Onpace' || !o.log || typeof o.log !== 'object' || Array.isArray(o.log)) return 'That is not an Onpace file.';
+  if (o.copy !== APP.id) return 'That file is from a different Onpace plan.';
+  if (APP.setup && !(o.setup && /^\d{4}-\d\d-\d\d$/.test(o.setup.raceDate) && /^\d{4}-\d\d-\d\d$/.test(o.setup.start) && o.setup.nowSec > 0 && o.setup.goalSec > 0 && RACES[o.setup.race])) return 'That file has no plan in it.';
+  const log = {}; Object.keys(o.log).forEach((k) => { const v = o.log[k]; if ((k === 'ease' || /^r\d\d-[a-z]{3}$/.test(k)) && v && typeof v === 'object') log[k] = v; });
+  if (!keep(APP.log, JSON.stringify(log))) return 'This browser will not let Onpace save. Turn off private browsing and try again.';
+  if (o.unit === 'km' || o.unit === 'mi') keep(APP.unit, o.unit); if (RUNS[o.runs]) keep(APP.runs, o.runs);
+  if (APP.setup) keep(APP.setup, JSON.stringify(o.setup)); if (APP.goal && o.goal > 0) keep(APP.goal, String(o.goal));
+  return '';
+}
+function loadLog() {
+  const f = document.createElement('input'); f.type = 'file'; f.accept = 'application/json,.json'; f.id = 'logfile'; f.hidden = true; document.body.appendChild(f);
+  f.addEventListener('change', () => { const x = f.files[0]; f.remove(); if (!x) return; x.text().then((t) => { const bad = readLog(t); if (bad) toast(bad); else land('week', 'Your log is back.'); }); }); f.click();
+}
+/* reload, then open on the right page with a message */
+function land(tab, msg) { try { sessionStorage.setItem('onpace-land', JSON.stringify([tab, msg])); } catch (e) { /* opens on the week instead */ } location.replace(location.pathname); }
+
+/* the goal slider. Right is quicker, the same way round as the dial. */
+const GSTEP = HALF > 10 ? 30 : 15, GMAX = Math.floor(BASE / GSTEP) * GSTEP, GMIN = Math.ceil(BASE * 0.88 / GSTEP) * GSTEP;
+let tryGoal = GOAL;
+const longT = (sec) => { const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), x = Math.round(sec % 60); return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(x).padStart(2, '0'); };
+function goalPaces(goal) {
+  const t = goal * Math.pow(13.109 / HALF, 1.06) / 13.109, rp = goal / HALF, r5g = (n) => Math.round(n / 5) * 5, R = (a, b) => conv(mmss(r5g(a)) + '\u2013' + mmss(r5g(b)) + '/mi').replace(/\/(mi|km)$/, '');
+  return [['Race pace', conv(mmss(rp) + '\u2013' + mmss(rp) + '/mi').split('\u2013')[0]], ['Threshold', R(t - 17, t - 7)], ['10k effort', R(t - 32, t - 22)], ['5k intervals', R(t - 47, t - 37)]];
+}
+function goalRead(g) {
+  const pc = (BASE - g) / BASE * 100, e = estimate(), gap = e.sec - g;
+  const note = pc < 0.5 ? 'The same as where you started.' : (Math.round(pc * 10) / 10) + '% quicker than where you started. ' + (pc < 3 ? 'A steady aim.' : pc <= 6.5 ? 'About what Onpace suggests.' : pc <= 9 ? 'More than Onpace suggests. Expect to need most of the hard runs.' : 'Close to the most Onpace allows. A lot would have to go right.');
+  return { note, gap: gap > 30 ? mmss(gap) + ' to find from what you are on track for.' : gap < -30 ? mmss(-gap) + ' slower than you are on track for.' : 'What you are on track for now.' };
+}
+function goalPanel() {
+  const g = tryGoal, a = goalPaces(GOAL), b = goalPaces(g), r = goalRead(g), same = g === GOAL;
+  return `<div class="panel gp"><h2>Try a goal</h2><div class="rowx"><div><span class="sub">${same ? 'Your goal now' : 'If you went for'}</span><div class="big" id="gp-t">${longT(g)}</div></div><button class="ib" data-x="goalback" aria-label="Back to your goal" title="Back to your goal" style="visibility:${same ? 'hidden' : 'visible'}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICO.reset}</svg></button></div>
+    <input type="range" class="sr" id="gp-s" min="0" max="${GMAX - GMIN}" step="${GSTEP}" value="${Math.min(GMAX - GMIN, Math.max(0, GMAX - g))}" aria-label="Goal time" aria-valuetext="${longT(g)}" style="--p:${(GMAX - g) / (GMAX - GMIN) * 100}%"><div class="ends"><span>${longT(GMAX)}</span><span>${longT(GMIN)}</span></div>
+    <p class="fitn" id="gp-n">${r.note} ${r.gap}</p>
+    <div class="pcs"><span></span><span class="h">Now</span><span class="h">With this</span>${b.map((p, i) => `<span>${p[0]}</span><span>${a[i][1]}</span><b data-gp="${i}">${p[1]}</b>`).join('')}</div>
+    <div class="actions"><button class="btn primary" data-x="goalset" id="gp-set" ${same ? 'disabled' : ''}>Make this my goal</button></div><p class="sub">Your hard run paces, test targets and Garmin files change. Easy runs and logged runs stay as they are.</p></div>`;
+}
+function goalLive() {
+  const g = tryGoal, r = goalRead(g), same = g === GOAL, s = $('#gp-s'); if (!s) return;
+  $('#gp-t').textContent = longT(g); $('#gp-t').previousElementSibling.textContent = same ? 'Your goal now' : 'If you went for'; $('#gp-n').textContent = r.note + ' ' + r.gap;
+  goalPaces(g).forEach((p, i) => { document.querySelector('[data-gp="' + i + '"]').textContent = p[1]; });
+  s.style.setProperty('--p', (GMAX - g) / (GMAX - GMIN) * 100 + '%'); s.setAttribute('aria-valuetext', longT(g)); $('#gp-set').disabled = same; document.querySelector('[data-x=goalback]').style.visibility = same ? 'hidden' : 'visible';
+}
+function goalSet() {
+  if (tryGoal === GOAL) return;
+  const ok = APP.setup ? (SETUP ? keep(APP.setup, JSON.stringify({ ...SETUP, goalSec: tryGoal })) : false) : keep(APP.goal, String(tryGoal));
+  if (!ok) { toast('That could not be saved on this device.'); return; }
+  land('paces', 'Your goal is now ' + longT(tryGoal) + '.');
+}
+
+/* a picture of progress */
+let shotURL = '';
+function shareCard() {
+  if (!state.share) return '';
+  let can = false; try { can = !!(navigator.canShare && navigator.canShare({ files: [new File([new Blob(['x'], { type: 'image/png' })], 'x.png', { type: 'image/png' })] })); } catch (e) { can = false; }
+  return `<section class="shp" id="shp"><div style="display:flex;justify-content:space-between;align-items:center"><h2>Your picture</h2>${ib('shut', 'x', 'Close the picture')}</div>${seg('times', [['1', 'With times'], ['0', 'Leave times out']], state.noTimes ? '0' : '1')}<img id="shot" alt="A picture of your progress, ready to share"><div class="actions"><button class="btn primary" data-x="sharego">${ico('share')}${can ? 'Share' : 'Save the picture'}</button></div><p class="sub">Nothing is sent until you choose who to send it to.</p></section>`;
+}
+function drawShot() {
+  const im = $('#shot'); if (!im) return;
+  const logo = new Image(); logo.onload = () => {
+    const c = document.createElement('canvas'), x = c.getContext('2d'), F = getComputedStyle(document.body).fontFamily, D = getComputedStyle($('h2')).fontFamily; c.width = 1080; c.height = 1350;
+    const say = (t, px, py, sz, w, col, al, fam) => { x.font = w + ' ' + sz + 'px ' + (fam || F); x.fillStyle = col; x.textAlign = al || 'left'; x.fillText(t, px, py); };
+    const e = estimate(), t = totals(), days = Math.max(0, Math.round((raceD - today) / DAY_MS)), span = Math.max(BASE - GOAL, GOAL * 0.03), lo = GOAL + span * 1.5, hi = GOAL - span * 0.5, times = !state.noTimes, f = Math.max(0.02, Math.min(1, times ? (lo - e.sec) / (lo - hi) : t.doneReq / Math.max(1, t.req)));
+    x.fillStyle = '#2a1745'; x.fillRect(0, 0, 1080, 1350); x.drawImage(logo, 50, 48, 190, 142.5);
+    let nm = document.querySelector('.hb-top .who b').textContent; x.font = '800 62px ' + D; while (nm.length > 4 && x.measureText(nm).width > 770) nm = nm.slice(0, -2).trim() + '\u2026';
+    say(nm, 262, 122, 62, 800, '#fff', 'left', D); say(days + (days === 1 ? ' day' : ' days') + ' to go', 262, 172, 34, 500, '#c3b5db');
+    const cx = 540, cy = 730, r = 370, a0 = Math.PI, a = a0 + Math.PI * f; x.lineCap = 'round'; x.lineWidth = 44; x.strokeStyle = '#5b4283'; x.beginPath(); x.arc(cx, cy, r, a0, 2 * Math.PI); x.stroke(); x.strokeStyle = '#6fe0cf'; x.beginPath(); x.arc(cx, cy, r, a0, a); x.stroke();
+    const dot = (px, py, R, col) => { x.fillStyle = col; x.beginPath(); x.arc(px, py, R, 0, 7); x.fill(); }, kx = cx + r * Math.cos(a), ky = cy + r * Math.sin(a); dot(kx, ky, 48, '#2a1745'); dot(kx, ky, 40, '#fff6ee'); dot(kx, ky, 17, '#1f8f80');
+    if (times) { say('On track for', cx, 520, 38, 600, '#c3b5db', 'center'); say(hmm(e.sec), cx, 690, 190, 800, '#fff', 'center', D); say('Goal ' + hmm(GOAL), cx, 760, 40, 600, '#6fe0cf', 'center'); }
+    else { say('Key runs done', cx, 520, 38, 600, '#c3b5db', 'center'); say(t.doneReq + ' of ' + t.req, cx, 690, 170, 800, '#fff', 'center', D); }
+    x.fillStyle = '#f5f2f9'; x.beginPath(); x.moveTo(0, 900); x.arcTo(0, 860, 60, 860, 50); x.lineTo(1030, 860); x.arcTo(1080, 860, 1080, 910, 50); x.lineTo(1080, 1350); x.lineTo(0, 1350); x.closePath(); x.fill();
+    const wk = weekOfDate(today), S = [[t.doneReq + ' / ' + t.req, 'key runs'], [String(Math.round(t.miles * (state.unit === 'km' ? KM : 1))), (state.unit === 'km' ? 'km' : 'miles') + ' logged'], [wk + ' / ' + PLAN.weeks.length, 'weeks']];
+    S.forEach((q, i) => { const px = 190 + i * 350; say(q[0], px, 1030, 86, 800, '#201634', 'center', D); say(q[1], px, 1086, 32, 500, '#5c5370', 'center'); });
+    say('Try Onpace free', 72, 1282, 34, 800, '#201634'); say(HOME, 1008, 1282, 31, 600, '#6240bd', 'right');
+    shotURL = c.toDataURL('image/png'); im.src = shotURL;
+  };
+  logo.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="880" height="660" viewBox="4 20 88 66">' + MARK + '</svg>');
+}
+function shareGo() {
+  if (!shotURL) return; const b = atob(shotURL.split(',')[1]), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i);
+  const f = new File([u], 'onpace-progress.png', { type: 'image/png' });
+  let can = false; try { can = !!(navigator.canShare && navigator.canShare({ files: [f] })); } catch (e) { can = false; }
+  if (can) { navigator.share({ files: [f] }).catch((e) => { if (e && e.name !== 'AbortError') toast('Your phone would not open the share list. Press and hold the picture to save it.'); }); return; }
+  const l = document.createElement('a'); l.href = shotURL; l.download = f.name; document.body.appendChild(l); l.click(); l.remove(); toast('Saved the picture. Look in your downloads.');
+}
+function tell() {
+  const u = 'https://' + HOME + '/?setup';
+  if (navigator.share) { navigator.share({ title: 'Onpace', text: 'A running plan built around your race.', url: u }).catch((e) => { if (e && e.name !== 'AbortError') toast('The link is ' + HOME); }); return; }
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(u).then(() => toast('Link copied.'), () => toast('The link is ' + HOME)); else toast('The link is ' + HOME);
+}
+document.addEventListener('input', (e) => { if (e.target.id === 'gp-s') { tryGoal = GMAX - +e.target.value; goalLive(); } });
+let backTo = 'week';
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-x]'); if (!b || b.disabled) return; const a = b.dataset.x, v = b.dataset.v;
+  if (a === 'settings') { backTo = state.tab; state.tab = 'settings'; state.share = false; state.sureClear = false; render(true); }
+  else if (a === 'back') { state.tab = backTo; render(true); }
+  else if (a === 'unit') { state.unit = v === 'km' ? 'km' : 'mi'; keep(APP.unit, state.unit); render(false); }
+  else if (a === 'runs') { state.runs = RUNS[v] ? v : 'three'; keep(APP.runs, state.runs); render(false); }
+  else if (a === 'look') { look = v; keep(APP.look, v); dress(); render(false); }
+  else if (a === 'size') { big = v === '1'; keep(APP.big, v); dress(); render(false); }
+  else if (a === 'replan') { state.tab = 'setup'; render(true); }
+  else if (a === 'save') saveLog();
+  else if (a === 'load') loadLog();
+  else if (a === 'clear' || a === 'clearno') { state.sureClear = a === 'clear'; render(false); }
+  else if (a === 'clearyes') { const ids = Object.keys(state.log); state.log = {}; state.sureClear = false; if (state.backend === 'db') ids.forEach(persist); else lsWrite(); toast('Cleared.'); render(false); }
+  else if (a === 'how') { state.how = !state.how; render(false); }
+  else if (a === 'tell') tell();
+  else if (a === 'goalback') { tryGoal = GOAL; $('#gp-s').value = GMAX - GOAL; goalLive(); }
+  else if (a === 'goalset') goalSet();
+  else if (a === 'share') { state.share = true; if (state.tab === 'settings') state.tab = backTo; render(false); const p = $('#shp'); window.scrollTo(0, p.getBoundingClientRect().top + window.scrollY - 10); }
+  else if (a === 'shut') { state.share = false; render(false); }
+  else if (a === 'times') { state.noTimes = v === '0'; render(false); }
+  else if (a === 'sharego') shareGo();
+});
+setTimeout(() => { let l = null; try { l = JSON.parse(sessionStorage.getItem('onpace-land')); sessionStorage.removeItem('onpace-land'); } catch (e) { l = null; } if (l && state.tab !== 'setup') { state.tab = l[0]; render(true); toast(l[1]); } }, 0);
 
 /* ---------- rendering ---------- */
 const paceWrap = (t) => esc(t).replace(/(\d+:\d\d–\d+:\d\d\/(?:mi|km))/g, '<span class="pace">$1</span>');
@@ -1010,7 +1184,7 @@ function sessionCard(s) {
     ${isSkip(s.id) ? missRow(s) : `<div class="actions">
       <button class="btn ${done ? 'on' : 'primary'}" data-a="toggle" data-id="${s.id}" aria-pressed="${done}">${done ? 'Logged · undo' : 'Log this run'}</button>
       ${done ? `<label class="milesin">Actual <input type="number" inputmode="decimal" step="0.1" min="0" id="m-${s.id}" data-a="miles" data-id="${s.id}" value="${rec && rec.miles != null ? (state.unit === 'km' ? (rec.miles * KM).toFixed(1) : rec.miles) : ''}" placeholder="${dist(s.miles)}"> ${U()}</label>${s.kind === 'test' || s.kind === 'race' ? `<label class="milesin">Time <input type="text" inputmode="numeric" data-tm data-a="time" data-id="${s.id}" value="${rec && rec.time ? esc(rec.time) : ''}" placeholder="0:00:00"></label>` : ''}` : ''}
-      <button class="btn" data-a="dl" data-id="${s.id}" ${state.dl && !done ? '' : 'hidden'}>Garmin file</button>${missRow(s, true)}
+      ${ib('', 'watch', 'Save the Garmin file', `data-a="dl" data-id="${s.id}" ${state.dl && !done ? '' : 'hidden'}`)}${missRow(s, true)}
     </div>${missRow(s)}`}
   </article>`;
 }
@@ -1031,7 +1205,7 @@ function weekView() {
       <span class="mono sub">${dist(wkCore(wk))} ${U()}${extra}</span>
       <span style="display:flex;gap:8px;flex-wrap:wrap">
         ${state.week !== cur ? '<button class="btn" data-a="thisweek">Go to this week</button>' : ''}
-        <button class="btn" data-a="weekdl" ${state.dl ? '' : 'hidden'}>Save week for Garmin</button>
+        <button class="btn" data-a="weekdl" ${state.dl ? '' : 'hidden'}>${ico('watch')}Week to Garmin</button>
       </span>
     </div>
     ${today < startD ? `<p class="weeknote">Your plan starts on ${esc(startD.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }))}. Until then, keep running the way you do now.</p>` : ''}
@@ -1080,13 +1254,8 @@ function planView() {
         <li><span>Started from</span><span class="mono">${hmm(BASE)} on ${dm(pd(SU.created))}</span></li>
         <li><span>Target</span><span class="mono">${hmm(GOAL)}</span></li>
         <li><span>Long run day</span><span class="mono">${SU.longDay === 'Sat' ? 'Saturday' : 'Sunday'}</span></li>
-        <li><span>Units</span><span class="mono">${state.unit === 'km' ? 'Kilometres' : 'Miles'}</span></li>
         <li><span>Watch</span><span class="mono">${SU.watch === 'none' ? 'None' : 'Garmin workout files'}</span></li>
       </ul>
-      <div class="actions"><button class="btn" data-a="setup">Change set-up</button></div>
-      <h2 style="margin-top:8px">Runs a week</h2>
-      <div class="actions">${Object.keys(RUNS).map((k) => `<button class="btn ${state.runs === k ? 'primary' : ''}" data-a="runs" data-r="${k}" aria-pressed="${state.runs === k}">${RUNS[k]}</button>`).join('')}</div>
-      <p class="sub">${RUNS_HELP[state.runs]} The dial, points and key miles follow this choice.</p>
     </div>
     <div class="panel">
       <h2>Progress</h2>
@@ -1139,6 +1308,7 @@ function pacesView() {
     ['Strides', f(P.stride), f(P.stride), '20 seconds, relaxed and tall.'],
   ];
   return `<section style="display:grid;gap:14px">
+    ${goalPanel()}
     <div class="panel">
       <h2>Pace ranges</h2>
       <p class="sub">Minutes per ${state.unit === 'km' ? 'kilometre' : 'mile'}. The second column applies in the Specific phase. Watch alerts use these ranges.</p>
@@ -1170,7 +1340,7 @@ function pacesView() {
 function updateHeader() { const su = state.tab === 'setup'; $('#top').innerHTML = su ? suHead() : gt(hero()); document.querySelector('.tabs').hidden = su && !SETUP; $('#top').classList.toggle('mini', state.tab !== 'week'); }
 function render(scrollTop) {
   applyAdj();
-  $('#main').innerHTML = state.tab === 'setup' ? setupView() : gt(state.tab === 'week' ? weekView() : state.tab === 'plan' ? planView() : pacesView());
+  $('#main').innerHTML = state.tab === 'setup' ? setupView() : gt(shareCard() + (state.tab === 'settings' ? settingsView() : state.tab === 'week' ? weekView() : state.tab === 'plan' ? planView() : pacesView())); drawShot();
   document.querySelectorAll('.tabs button').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === state.tab)));
   if (!state.noHead) updateHeader();
   if (scrollTop) window.scrollTo(0, 0);
@@ -1281,7 +1451,16 @@ initCaps();
 if (!(window.claude && window.claude.use)) {
   state.dl = SU.watch === 'none' ? null : { save: async ({ filename, data }) => { const u = URL.createObjectURL(data); const l = document.createElement('a'); l.href = u; l.download = filename; document.body.appendChild(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); } };
   render(false);
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+  if ('serviceWorker' in navigator) {
+    let had = !!navigator.serviceWorker.controller, due = false, reg = null;
+    const typing = () => { const a = document.activeElement; return !!a && /^(INPUT|SELECT)$/.test(a.tagName) && a.type !== 'range'; };
+    const fresh = () => { if (due && !typing() && state.tab !== 'setup') { due = false; location.reload(); } };
+    /* a newer version loads itself, but never while something is being typed or a plan is being set up */
+    navigator.serviceWorker.addEventListener('controllerchange', () => { if (had) { due = true; fresh(); } had = true; });
+    document.addEventListener('focusout', () => setTimeout(fresh, 400));
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && reg) reg.update().catch(() => {}); });
+    navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then((r) => { reg = r; r.update().catch(() => {}); }).catch(() => {});
+  }
 }
 </script>
 
