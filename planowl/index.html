@@ -238,6 +238,7 @@ label.f input,label.f select{height:44px;border:1px solid var(--edge);border-rad
 .acc{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;border:0;border-top:1px solid var(--line);background:none;text-align:left;cursor:pointer;padding:8px 0}.acc>span{flex:1;min-width:0}.acc strong{display:block;font-size:16px}.acc .ic{width:24px;height:24px;color:var(--blue)}.acc .ic:last-child{width:20px;height:20px;margin-right:12px}.grp{gap:0}.grp>h2{margin-bottom:10px}.grp>.card{border-top:1px solid var(--line);border-radius:0;padding:10px 0 14px;background:none}.grp>:first-child.acc{border-top:0}
 .sw{flex-direction:row;align-items:center;border:0;width:100%;text-align:left;cursor:pointer;padding:12px 16px}.sw>span{flex:1}.sw strong{display:block}.sw i{flex:none;width:52px;height:30px;border-radius:15px;background:#8ba5a2;position:relative}.sw i:after{content:'';position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .15s}.sw[aria-checked=true] i{background:#ff7f5c}.sw[aria-checked=true] i:after{left:25px}
 .kept{display:flex;align-items:center;justify-content:center;gap:6px;font-size:13px;color:var(--mute)}.kept .ic{width:18px;height:18px;color:var(--blue)}a.acc{color:inherit;text-decoration:none}.how{margin:0 0 10px;padding-left:22px;font-size:14px;display:grid;gap:6px}.sure{border-top:1px solid var(--line);padding:12px 0;display:grid;gap:8px}.btn.danger{background:#b3261e;border-color:#b3261e;color:#fff}#app .grp h3{margin:0}.bigger #app{zoom:1.14}.who>*,.g2>*,.seg{min-width:0}.who{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}.g2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}#goal .seg button{padding:0 2px}#coming .row>strong{white-space:normal;flex-shrink:1}
+.nt{min-height:37px;font-size:14px}.nt b{color:var(--ink)}.on{display:flex;align-items:center;gap:12px;font-weight:600}.on span{flex:none}.on select{flex:1;min-width:0}.sl{gap:0}@media (max-width:340px){.mdiff{font-size:13.500px}}
 /* Night owl */
 .night{color-scheme:dark;--ink:#e8f4f2;--mute:#a9c3c0;--line:#2b4c4f;--edge:#4a6d6f;--blue:#7ad3c5;--warn:#ffb57a;--bg:#0b2326;--card:#143437;--rail:#3a5a5d}
 .night .sbar,.night .panel{background:#0c3b3f!important;color:#fff}.night .dark,.night .res,.night .work,.night .rk{background:#071a1c;color:#fff}.night .phero{background:linear-gradient(170deg,#071a1c 40%,#0f3a3d)}.night .wel>.mark{box-shadow:none}
@@ -264,7 +265,7 @@ label.f input,label.f select{height:44px;border:1px solid var(--edge);border-rad
 
 <script id="engine">
 var PL = (function () {
-  var VERSION = '0.21.1';
+  var VERSION = '0.22.0';
   var MAX_LINES = 10, MAX_SCEN = 3, MAX_COSTS = 12;
   var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
@@ -1831,7 +1832,7 @@ if (typeof module !== 'undefined') module.exports = PL;
     return h;
   }
   // The four sliders. All of them work together, on everything or on one group.
-  var mixv = { price: 0, volume: 0, goods: 0, bills: 0, lost: 0, spend: 0 }, mHelp = '', addsOpen = false, SMAX = { price: 30, volume: 50, goods: 30, bills: 50, lost: 30 };
+  var mixv = { price: 0, volume: 0, goods: 0, bills: 0, lost: 0, spend: 0 }, addsOpen = false, SMAX = { price: 30, volume: 50, goods: 30, bills: 50, lost: 30 };
   // Where the sliders are is kept on the device, beside the figures.
   var MKEY = 'profit-levers-mix-1', withCosts = false;
   function comes() { return (S.horizon || []).length && PL.horizon(S.shop, S.horizon).hit !== 0; }
@@ -1848,15 +1849,34 @@ if (typeof module !== 'undefined') module.exports = PL;
   function mt(k) { return k === 'goods' ? 'Pay less for ' + stock() : MT[k]; }
   function slide(k, id, label, v, max) { return '<input type="range" class="sr" id="' + id + '" data-mix="' + k + '" min="0" max="' + max + '" step="' + (max > 40 ? 1 : 0.5) + '" value="' + Math.min(v, max) + '" aria-label="' + label + '" aria-valuetext="' + pn(v) + '" style="--p:' + Math.min(100, v / max * 100) + '%">'; }
   function pbox(k, id, label, v) { return '<span class="pb"><input type="number" inputmode="decimal" enterkeyhint="done" autocomplete="off" id="' + id + '" data-mixn="' + k + '" min="0" max="100" step="0.1" value="' + v + '" aria-label="' + label + '"><i>%</i></span>'; }
-  function lostRow(k) { return '<div class="sub" data-lostrow="' + k + '"' + (lostAt() === k ? '' : ' hidden') + '><div class="row"><span>Sales you could lose</span>' + pbox('lost', 'n-lost-' + k, 'Sales you could lose, per cent', mixv.lost) + '</div>' + slide('lost', 's-lost-' + k, 'Sales you could lose', mixv.lost, SMAX.lost) + '<span class="small" data-room="1">' + mixRead().room + '</span></div>'; }
+  function lostRow(k) { return '<div class="sub" data-lostrow="' + k + '"' + (lostAt() === k ? '' : ' hidden') + '><div class="row"><span>Sales you could lose</span>' + pbox('lost', 'n-lost-' + k, 'Sales you could lose, per cent', mixv.lost) + '</div>' + slide('lost', 's-lost-' + k, 'Sales you could lose', mixv.lost, SMAX.lost) + '<span class="small nt" data-note="lost">' + notes(mixRead()).lost + '</span></div>'; }
   // A good answer says what it is counting on, until the owner puts a figure to it.
   function iff() { return (mixv.price > 0 || mixv.goods > 0) && !(mixv.lost > 0) ? ', if you lose no sales' : (mixv.volume > 0 && !(mixv.spend > 0) ? ', if they cost nothing to win' : ''); }
+  // What each slider means where it is now. Every figure is the same line as in How it adds up, so the two always agree.
+  function notes(o) {
+    var st = {}, N = {}, at = mixAt(), v = mixv, e = eff(), pay = ownPay(), H = S.help && S.help.sales, T = PL.totals(e), b = function (n) { return '<b>' + money(Math.abs(n)) + '</b>'; };
+    o.m.steps.forEach(function (x) { st[x.key] = x.worth; });
+    ['price', 'volume', 'goods', 'bills'].forEach(function (k) {
+      var q = {}, w; q[k] = 1; w = PL.mix(e, q, at).change;
+      if (!(v[k] > 0)) N[k] = w > 0 ? 'Each ' + (w < 1 ? '10' : '1') + '% is worth <b data-worth="1">' + money(w * (w < 1 ? 10 : 1), true) + '</b> a month.' : (k === 'volume' ? 'Each extra sale loses money at today\u2019s prices.' : 'Nothing to change here yet.');
+    });
+    if (v.price > 0) N.price = b(st.price) + ' more a month. A \u00a310 item becomes \u00a3' + (10 * (1 + v.price / 100)).toFixed(2) + '.';
+    if (v.volume > 0) {
+      var n = H && H.orders > 0 && H.spend > 0 && at < 0 && Math.abs(H.orders * H.spend - T.sales) <= Math.max(1, T.sales * 0.01) ? Math.ceil(H.orders * v.volume / 100 - 1e-9) : 0, who = n ? 'About ' + n + ' more ' + qw().ord + '. ' : '';
+      N.volume = st.volume <= 0 ? 'Each extra sale loses money, so this makes it worse.' : who + (v.spend > 0 ? (v.spend < st.volume ? b(st.volume) + ' more a month, less ' + b(v.spend) + ' to win them. ' + b(st.volume - v.spend) + ' left.' : 'They bring in ' + b(st.volume) + ' a month, which does not cover the ' + b(v.spend) + ' it costs to win them.') : b(st.volume) + ' more a month. Worth it if winning them costs less than that.');
+    }
+    if (v.goods > 0) N.goods = b(st.goods) + ' saved a month' + (v.volume > 0 ? ', counting the extra sales' : '') + '. Will it still be as good?';
+    if (v.bills > 0) N.bills = b(st.bills) + ' saved a month. Bills go from ' + money(T.bills) + ' to ' + money(T.bills * (1 - v.bills / 100)) + '.' + (pay ? ' ' + b(pay * v.bills / 100) + ' of that is your own pay.' : ' Is any of it your own pay?');
+    var room = o.m.canLose !== null ? 'You can lose ' + pn(PL.showLose(o.m.canLose)) + ' before you are back where you are now.' : '';
+    N.lost = v.lost > 0 ? 'Losing ' + pn(v.lost) + ' costs ' + b(st.lost || 0) + ' a month. ' + (o.ch < 0 ? 'That is too many. You would be worse off.' : room) : (room || 'How many might you lose?');
+    return N;
+  }
   function mixRead() {   // the figures on the page for where the sliders are now
     var m = PL.mix(S.shop, mixv, mixAt(), incl()), on = mixOn() || !!incl(), ch = Math.round(m.change), g = PL.cleanGoal(S.goal), o = { m: m, on: on, ch: ch };
-    o.diff = !on ? 'Slide to see what changes.' : (ch > 0 ? money(m.change) + ' more a month' + iff() : (ch < 0 ? money(-m.change) + ' less a month' : 'No change'));
-    o.year = on ? 'From ' + money(m.now) + '. ' + money(Math.abs(m.change) * 12) + ' ' + (ch < 0 ? 'less' : 'more') + ' a year.' : '';
+    var best = PL.levers(eff(), 5).list[0].key;
+    o.diff = !on ? { price: 'Prices are', volume: 'Selling more is', goods: 'What you pay for ' + stock() + ' is', bills: 'Your bills are' }[best] + ' worth most. Start there.' : (ch > 0 ? money(m.change) + ' more a month' + iff() : (ch < 0 ? money(-m.change) + ' less a month' : 'No change'));
+    o.year = on ? 'From ' + money(m.now) + '. ' + money(Math.abs(m.change) * 12) + ' ' + (ch < 0 ? 'less' : 'more') + ' a year.' : 'Slide to test a change.';
     if (g.amt > 0) { var gap = Math.round((g.per === 'year' ? g.amt / 12 : g.amt) - m.after); o.goal = gap > 0 ? money(gap) + ' a month short of your target.' : 'Target reached.'; } else o.goal = '';
-    o.room = m.canLose !== null ? 'You can lose ' + pn(PL.showLose(m.canLose)) + ' before you are back where you are now.' : '';
     return o;
   }
   function mixLive() {   // while a slider moves, only the words and numbers change, so the finger keeps hold of it
@@ -1868,7 +1888,7 @@ if (typeof module !== 'undefined') module.exports = PL;
     app.querySelectorAll('[data-mix]').forEach(function (e) { var k = e.dataset.mix, mx = parseFloat(e.max); if (document.activeElement !== e) e.value = Math.min(mixv[k], mx); e.style.setProperty('--p', Math.min(100, mixv[k] / mx * 100) + '%'); e.setAttribute('aria-valuetext', pn(mixv[k])); });
     app.querySelectorAll('[data-mixn]').forEach(function (e) { if (document.activeElement !== e) e.value = e.dataset.mixn === 'spend' ? pf(mixv.spend, '\u00a3') : mixv[e.dataset.mixn]; });
     app.querySelectorAll('[data-lostrow]').forEach(function (e) { e.hidden = lostAt() !== e.dataset.lostrow; });
-    app.querySelectorAll('[data-room]').forEach(function (e) { e.textContent = o.room; });
+    var N = notes(o); app.querySelectorAll('[data-note]').forEach(function (e) { e.innerHTML = N[e.dataset.note]; });
     var sp = document.getElementById('spendrow'); if (sp) sp.hidden = !(mixv.volume > 0);
   }
   // Letting go of a slider refreshes the sum and the picture only. The sliders themselves are never redrawn, so the next touch always lands.
@@ -1894,19 +1914,13 @@ if (typeof module !== 'undefined') module.exports = PL;
     var heroLine = top.key === 'price' ? '<strong>' + money(top.worth) + ' a month</strong> if no customer leaves.' + (lose ? ' You can lose <strong>' + lose + ' of sales</strong> before it stops paying.' : '')
       : top.key === 'volume' ? '<strong>' + money(top.worth) + ' a month</strong>, before what it costs to win those sales.'
       : top.key === 'goods' ? '<strong>' + money(top.worth) + ' a month</strong>, if what you sell stays as good.' : '<strong>' + money(top.worth) + ' a month</strong>.';
-    h += '<div class="card tint"><span class="small" style="font-weight:600">Worth most to you</span><h2 id="biggest" style="font-size:24px;line-height:1.1;font-weight:800">' + LV[top.key].move(5) + '</h2><p id="heroline">' + heroLine + '</p></div>';
-    var HELP = {
-      price: 'Some customers may leave. Set how many below the slider once you raise prices.',
-      volume: 'Winning sales costs time or money. ' + money(W.volume.worth) + ' a month is the most it is worth spending to sell 5% more.',
-      goods: 'A cheaper supply can cost you customers if quality drops.',
-      bills: pay ? money(pay * 0.05) + ' of a 5% cut is your own pay. Without it, ' + money(W.bills.worth - pay * 0.05) + '.' : 'If your own pay is in your bills, part of this is a pay cut.'
-    };
+    var N = notes(o);
     var one = function (k) {
-      return '<div class="sl" data-lever="' + k + '"><div class="row"><div class="slh"><label for="s-' + k + '">' + mt(k) + '</label>' + ib('data-mhelp="' + k + '" aria-expanded="' + (mHelp === k) + '"', 'q', HELP[k], 'qm') + (k === top.key ? '<span class="tagc">Worth most</span>' : '') + '</div>' + pbox(k, 'n-' + k, mt(k) + ', per cent', mixv[k]) + '</div>' +
-        (mHelp === k ? '<span class="small mh" id="mhelp">' + HELP[k] + '</span>' : '') + slide(k, 's-' + k, mt(k), mixv[k], SMAX[k]) + '<span class="small">5% is worth <b data-worth="1">' + money(W[k].worth, true) + '</b> a month' + (mixAt() >= 0 ? ' across everything' : '') + '</span>' +
+      return '<div class="sl" data-lever="' + k + '"><div class="row"><div class="slh"><label for="s-' + k + '">' + mt(k) + '</label>' + (k === top.key ? '<span class="tagc">Worth most</span>' : '') + '</div>' + pbox(k, 'n-' + k, mt(k) + ', per cent', mixv[k]) + '</div>' +
+        slide(k, 's-' + k, mt(k), mixv[k], SMAX[k]) + '<span class="small nt" data-note="' + k + '">' + N[k] + '</span>' +
         (k === 'price' || k === 'goods' ? lostRow(k) : '') + (k === 'volume' ? '<div class="sub" id="spendrow"' + (mixv.volume > 0 ? '' : ' hidden') + '><div class="row"><label for="n-spend">Cost to win them, a month</label>' + nin('id="n-spend" data-mixn="spend"', mixv.spend, '\u00a3') + '</div></div>' : '') + '</div>';
     };
-    if (PL.split(S.shop, 'lines')) h += '<label class="f">On which products<select data-teston="1"><option value="-1">Everything you sell</option>' + S.shop.lines.map(function (x, k) { return '<option value="' + k + '"' + (k === mixAt() ? ' selected' : '') + '>' + esc(x.name === PL.REST.lines ? 'Not listed yet' : x.name) + '</option>'; }).join('') + '</select></label>';
+    if (PL.split(S.shop, 'lines')) h += '<label class="on"><span>Test on</span><select data-teston="1"><option value="-1">Everything you sell</option>' + S.shop.lines.map(function (x, k) { return '<option value="' + k + '"' + (k === mixAt() ? ' selected' : '') + '>' + esc(x.name === PL.REST.lines ? 'Not listed yet' : x.name) + '</option>'; }).join('') + '</select></label>';
     h += '<div class="card"><h2>Bring in more</h2>' + one('price') + one('volume') + '</div><div class="card"><h2>Spend less</h2>' + one('goods') + one('bills') + '</div>';
     h += '<div id="addsbox"' + (o.on ? '' : ' hidden') + '>' + (!o.on ? '' : '<div class="card" id="adds"><div class="row"><strong>How it adds up</strong>' + ib('data-act="adds" aria-expanded="' + addsOpen + '"', addsOpen ? 'x' : 'plus', addsOpen ? 'Close' : 'Show how it adds up') + '</div>' + (addsOpen ? wrow('You make now', money(o.m.now)) + o.m.steps.map(function (x) { return wrow(sayMix(x.key), '<span data-step="' + x.key + '" class="' + cls(x.worth) + '">' + money(x.worth, true) + '</span>'); }).join('') + '<hr class="cut">' + wrow('<strong>You would make</strong>', money(o.m.after)) + '<span class="small">In this order. Before tax. Rounded to the pound.</span>' : '') + prem('nest', 'Save this and compare plans') + '</div>') + '</div>';
     // what the picture shows
@@ -2181,7 +2195,6 @@ if (typeof module !== 'undefined') module.exports = PL;
     else if (a === 'opendisc') discOpen = true;
     else if (a === 'shutdisc') discOpen = false;
     else if (a === 'adds') addsOpen = !addsOpen;
-    else if (b.dataset.mhelp) mHelp = mHelp === b.dataset.mhelp ? '' : b.dataset.mhelp;
     else if (b.dataset.goalset) { mixReset(); testOn = -1; setMix(b.dataset.goalset, parseFloat(b.dataset.v)); }
     else if (b.dataset.prem) { view = 'prem'; draw(); var pz = document.getElementById('prem' + b.dataset.prem); if (pz) window.scrollTo(0, pz.getBoundingClientRect().top + window.scrollY - 80); return; }
     else if (a === 'asktop') { var az = document.getElementById('ask'); window.scrollTo(0, az.getBoundingClientRect().top + window.scrollY - 80); return; }
