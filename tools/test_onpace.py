@@ -87,7 +87,7 @@ with sync_playwright() as pw:
                     if m['h'] not in([],[52]) or m['r']>1 or m['fs']>1 or m['ls']>1 or m['off']>1 or m['wide']>w or m['small'] or c: bad.append((k,m,c))
                     if k==0 and not have: p.select_option('#su-pick',index=8)
                     if k==1: p.fill('#su-ntime','15800'); p.fill('#su-weekly','12'); p.press('#su-weekly','Tab'); p.click('[data-dstep="1"][data-for=su-longest]')
-                    if k==2: ok(p.get_attribute('#su-goal','placeholder') in p.inner_text('#su-sum') or have,f'S2 the target box shows the suggestion {w}')
+                    if k==2: ok(p.get_attribute('#su-goal','placeholder') in p.inner_text('#su-sum') or have,f'S2 the target box shows the suggestion {w}'); ok(have or (p.evaluate("gapTxt(7080,6720,13.109,false)")=='6:00 quicker, or about 27 seconds a mile.' and re.search(r'\d+:\d\d quicker, or about \d+ seconds a mile\.',p.inner_text('#su-sum')) and p.locator('#su-sum svg').count()==0),f'S9 what the target means, in words {w}',p.inner_text('#su-sum'))
                     if k<3: p.click('.sunav [data-check]')
                 ok(not bad and len(nx)==1 if not have else not bad,f'S1 set-up {w} {"with a plan" if have else "first time"} text {big}: fields match, names under dots, Next stays put',(bad,nx))
     for w in (390,320):

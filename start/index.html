@@ -298,7 +298,7 @@ details ol { margin: 0 0 4px; padding-left: 20px; display: grid; gap: 6px; font-
 .su .q > label > select:focus-visible, .su .two > label > input:focus-visible, .su .tm:focus-within, .su .dst:focus-within { outline: 2px solid var(--accent); outline-offset: 1px; border-color: var(--accent); }
 .su .inl { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0; border-bottom: 2px solid var(--line); } .su .inl button { font-size: 16px; min-height: 48px; margin-bottom: -2px; text-align: center; }
 .su .rows button { min-height: 60px; } .su .rows button:first-child { border-top: 1px solid var(--line); }
-.nowgo { grid-template-columns: minmax(0, 1fr) 64px minmax(0, 1fr); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 14px 0; } .nowgo > div:last-child { text-align: right; } .nowgo small { white-space: nowrap; }
+.nowgo { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; border-top: 1px solid var(--line); padding: 14px 0 6px; } .nowgap { margin: 0; padding-bottom: 14px; border-bottom: 1px solid var(--line); } .nowgo small { white-space: nowrap; }
 .sunav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 4; display: flex; justify-content: space-between; align-items: center; padding: 6px max(16px, calc(50vw - 304px)) calc(6px + env(safe-area-inset-bottom, 0px)); min-height: 62px; background: var(--bg); border-top: 1px solid var(--line); } .has-tabs .sunav { bottom: calc(56px + env(safe-area-inset-bottom, 0px)); padding-bottom: 6px; } .has-tabs .su { padding-bottom: 60px; } .sunav .btn { margin: 0; font-size: 16px; } .sunav .btn.primary { font-size: 20px; } .sunav .go { display: flex; gap: 22px; align-items: center; }
 .su #su-err { color: var(--bad) !important; } .su #su-small:empty { display: none; }
 @media (max-width: 340px) { .su .two { gap: 8px; } .su .dst { grid-template-columns: 38px minmax(0, 1fr) 38px; } .su .two.day { grid-template-columns: minmax(0, 132px) minmax(0, 1fr); } .suhb .hb-top .who { gap: 6px; } .suhb .hb-top .who svg { width: 48px; height: 48px; } .suhb .hb-top .who b { font-size: 17px; } .bigger .suhb .hb-top .who b { font-size: 15px; } .bigger .suhb .hb-top .who svg { width: 40px; height: 40px; } .suhb .hb-top { gap: 2px; } .lane .stepnames button { font-size: 12px; } }
@@ -862,12 +862,16 @@ function suBad(n) {
   if (n === 1 && !(toSec(g('su-ntime')) >= 600)) return 'Enter a time for where you are now, like 25:30 or 1:52:00.';
   return '';
 }
+function gapTxt(base, t, mi, km) {
+  const d = Math.round(base) - t, per = Math.round(Math.abs(d) / mi / (km ? KM : 1)); if (Math.abs(d) < 5) return 'The same as you run now.';
+  return mmss(Math.abs(d)) + (d > 0 ? ' quicker' : ' slower') + (per ? ', or about ' + per + (per === 1 ? ' second' : ' seconds') + (km ? ' a kilometre.' : ' a mile.') : '.');
+}
 function suSum() {
   const g = (id) => document.getElementById(id).value, box = document.getElementById('su-sum'); if (!box) return;
   const now = toSec(g('su-ntime')), R = RACES[g('su-race')] || RACES.half; const hint = document.getElementById('su-hint'), gl = document.getElementById('su-goal'); if (!(now >= 600)) { hint.textContent = ''; gl.placeholder = '0:00:00'; box.innerHTML = '<p class="sub">Put in your time on the step before and your suggested target shows here.</p>'; return; }
   const base = riegel(now, DISTS[g('su-ndist')][1], R.mi), sug = Math.round(base * 0.95 / 30) * 30, typed = g('su-mode') === 'fit' ? 0 : toSec(g('su-goal')), t = typed || sug, km = g('su-unit') === 'km', pace = (x) => mmss(Math.round(x / R.mi / (km ? KM : 1))) + (km ? '/km' : '/mi');
   gl.placeholder = longT(sug); hint.textContent = typed ? '' : 'Leave it blank to go with ' + longT(sug) + '.';
-  box.innerHTML = `<div class="nowgo"><div><small>You now, over ${R.name === 'Half marathon' ? 'a half' : R.name}</small><b>${raceClock(Math.round(base))}</b><small>${pace(base)}</small></div><svg viewBox="0 0 80 40" aria-hidden="true"><path d="M4 32 C28 32 40 8 76 8"/><circle cx="4" cy="32" r="3.5"/><circle cx="76" cy="8" r="3.5"/></svg><div><small>${typed ? 'Your target' : 'Suggested target'}</small><b class="y">${raceClock(t)}</b><small>${pace(t)}</small></div></div>`;
+  box.innerHTML = `<div class="nowgo"><div><small>You now, over ${R.name === 'Half marathon' ? 'a half' : R.name}</small><b>${raceClock(Math.round(base))}</b><small>${pace(base)}</small></div><div><small>${typed ? 'Your target' : 'Suggested target'}</small><b class="y">${raceClock(t)}</b><small>${pace(t)}</small></div></div><p class="sub nowgap">${gapTxt(base, t, R.mi, km)}</p>`;
 }
 document.addEventListener('click', (e) => {
   const b = e.target.closest('[data-set],[data-sstep],[data-dstep]'); if (!b || b.disabled) return;
@@ -1038,7 +1042,7 @@ function missClick(a, el) {
 }
 
 /* ---------- Onpace 2.0: mark, symbols, settings, goal slider, share picture ---------- */
-const VERSION = '2.2.1', APP = { id: 'start', log: LS_KEY, unit: 'onpace-start-unit', runs: 'onpace-start-runs', look: 'onpace-start-look', big: 'onpace-start-big', setup: SETUP_KEY }, HOME = 'lumleymot.github.io/onpace/start';
+const VERSION = '2.2.2', APP = { id: 'start', log: LS_KEY, unit: 'onpace-start-unit', runs: 'onpace-start-runs', look: 'onpace-start-look', big: 'onpace-start-big', setup: SETUP_KEY }, HOME = 'lumleymot.github.io/onpace/start';
 const MARK = `<path d="M11.8 73.6A37 37 0 1 1 84.1 73.6" fill="none" stroke="#5b4283" stroke-width="7" stroke-linecap="round"/><path d="M11.8 73.6A37 37 0 0 1 70.7 36.8" fill="none" stroke="#6fe0cf" stroke-width="7" stroke-linecap="round"/><circle cx="70.8" cy="36.8" r="8" fill="#fff6ee"/><circle cx="70.8" cy="36.8" r="3.4" fill="#1f8f80"/><g transform="translate(11.5 21.1) scale(.76)"><path d="M12 74V61C12 39 28 22 48 22S84 39 84 61V74Q84 77.5 80.5 77.5H15.5Q12 77.5 12 74Z" fill="#b94a30"/><path d="M39.5 26.5H56.5L61.5 39L48 47L34.5 39Z" fill="#ffb08c"/><path d="M34 28.5L29.5 40.5L18 44C21 37 27 31.5 34 28.5ZM62 28.5L66.5 40.5L78 44C75 37 69 31.5 62 28.5Z" fill="#f0835d"/><path d="M16.5 48.5L28 45L31 58L27 73.5H16V63C16 58 15.7 52.5 16.5 48.5ZM79.5 48.5L68 45L65 58L69 73.5H80V63C80 58 80.3 52.5 79.5 48.5Z" fill="#ffb08c"/><path d="M48 42C61 42 69 50 69 60.5C69 71 61 77.5 48 77.5S27 71 27 60.5C27 50 35 42 48 42Z" fill="#c8f25c"/><path d="M21 77.5C15.5 77.5 14 72.5 17.5 70C21 67.7 26.5 68.5 28.5 72C30 75 28.5 77.5 25.5 77.5ZM75 77.5C80.5 77.5 82 72.5 78.5 70C75 67.7 69.5 68.5 67.5 72C66 75 67.5 77.5 70.5 77.5Z" fill="#8cba36"/><circle cx="38" cy="59.5" r="10.4" fill="#fff6ee"/><circle cx="58" cy="59.5" r="10.4" fill="#fff6ee"/><circle cx="38.6" cy="59.5" r="4.8" fill="#2a1745"/><circle cx="57.4" cy="59.5" r="4.8" fill="#2a1745"/><path d="M44.3 71.5Q48 74.5 51.7 71.5" fill="none" stroke="#2a1745" stroke-width="2.3" stroke-linecap="round"/></g>`;
 const TORT = MARK.slice(MARK.indexOf('<g transform'));
 const mark = () => '<svg viewBox="4 20 88 66" aria-hidden="true">' + MARK + '</svg>';
