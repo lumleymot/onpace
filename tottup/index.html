@@ -202,6 +202,14 @@ label.f input,label.f select{height:44px;border:1px solid var(--edge);border-rad
 .cut{border:0;border-top:1px solid var(--line);width:100%;margin:4px 0}.det{display:flex;flex-direction:column;gap:6px;border-left:3px solid var(--line);padding-left:12px}.det .lnk{min-height:36px}.qf input[readonly],.line input[readonly]{background:#f3f4f6;border-color:var(--line)}
 .inhelp .line{background:#fff}.inhelp .chips .btn{background:#fff}.gl.neg{color:var(--warn)}.tabs.t3 button{font-size:12px;padding:0 2px}
 .who{flex-wrap:wrap}.cbar{display:flex;align-items:flex-end;gap:4px;height:74px}.cbar i{flex:1;background:var(--blue);border-radius:3px 3px 0 0;display:block}.cbar i.neg{background:var(--warn);border-radius:0 0 3px 3px}
+.btn .ic{width:20px;height:20px;margin-right:8px;flex:none}#sharepic{width:100%;border-radius:12px;display:block;aspect-ratio:4/5;background:#14213d}
+.pv{display:block;width:100%;height:auto}.pv.ring{height:84px;width:auto;max-width:100%;align-self:center}
+#app h3{font-size:17px;font-weight:800;margin:0;line-height:1.25;display:flex;gap:8px;align-items:center}#app h3 .ic{width:22px;height:22px;flex:none}.ps{font-size:14px;margin:0;color:var(--mute)}
+.phero{padding:20px 16px;gap:12px;background:linear-gradient(170deg,#14213d 40%,#24407c)}.phero h2{font-size:28px;font-weight:800;margin:0;line-height:1.12;color:#fff}.phero p,.phero .ps{color:#dbe5ff}.phero .pv{margin:6px 0}
+.ptwo{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}.pt{border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:8px}.pt .pv:not(.ring){height:84px}.pt h3{align-items:flex-start!important;font-size:16px!important}.pt .ps{color:#374151}
+.pt.warm{background:#fff4ec}.pt.warm .ic{color:#b3440c}.pt.blue{background:#e8efff}.pt.blue .ic{color:#1d4ed8}.pt.green{background:#e3f4f1}.pt.green .ic{color:#0f766e}.pt.lilac{background:#f1edff}.pt.lilac .ic{color:#6d28d9}
+.climb{display:flex;align-items:flex-end;gap:4px;justify-content:space-between}.climb div{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;font-weight:600;text-align:center;min-width:0}.climb div span{min-height:34px}.climb b{padding-bottom:52px;color:var(--mute)}.climb i{width:100%;border-radius:8px 8px 0 0;background:var(--blue);color:#fff;display:grid;place-items:center}.climb i .ic{width:24px;height:24px}.climb i.tot{background:var(--ink)}
+.ways{display:grid;grid-template-columns:1fr 1fr 1fr}.ways>div{display:flex;flex-direction:column;align-items:center;gap:6px;border-left:1px solid var(--line)}.ways>div:first-child{border-left:0}.ways .ic{width:30px;height:30px;color:var(--blue)}.pays{display:flex;align-items:flex-end;gap:3px;height:38px}.pays i{display:block;flex:none;width:9px;background:#f47230;border-radius:2px 2px 0 0}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#14213d">
@@ -220,7 +228,7 @@ label.f input,label.f select{height:44px;border:1px solid var(--edge);border-rad
 
 <script id="engine">
 var PL = (function () {
-  var VERSION = '0.16.1';
+  var VERSION = '0.17.0';
   var MAX_LINES = 10, MAX_SCEN = 3, MAX_COSTS = 12;
   var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
@@ -758,6 +766,13 @@ if (typeof module !== 'undefined') module.exports = PL;
     shield: '<path d="M12 3l8 3v6c0 4.5-3.2 7.8-8 9-4.8-1.2-8-4.5-8-9V6l8-3zM8.5 12l2.5 2.5 4.5-5"/>',
     table: '<path d="M3 5h18v14H3zM3 10h18M3 15h18M9 5v14"/>',
     line: '<path d="M3 17l5-5 4 3 8-9M3 21h18"/>',
+    share: '<path d="M12 15V3M8 7l4-4 4 4M5 12v8h14v-8"/>',
+    sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>',
+    tag: '<path d="M3 12V4h8l10 10-8 8L3 12z"/><circle cx="7.5" cy="8.5" r="1.3"/>',
+    machine: '<path d="M4 20h16M6 20V9h12v11M9 9V4h6v5M10 13h4M10 16h4"/>',
+    key: '<circle cx="8" cy="8" r="4.5"/><path d="M11.5 11.5L20 20M16 16l3-3"/>',
+    bank: '<path d="M3 9l9-6 9 6H3zM5 9v9M10 9v9M14 9v9M19 9v9M3 21h18"/>',
+    coins: '<circle cx="8.5" cy="9" r="5.5"/><path d="M13 5.2a5.5 5.5 0 11-1 13.3 5.5 5.5 0 01-3-1.6"/>',
     lever: '<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/>'
   };
   function ico(n, cl) { return '<svg class="ic' + (cl ? ' ' + cl : '') + '" viewBox="0 0 24 24" aria-hidden="true">' + (IC[n] || '') + '</svg>'; }
@@ -1636,10 +1651,57 @@ if (typeof module !== 'undefined') module.exports = PL;
     } else h += '<span class="small">Put in what is in the bank to see the 12 months.</span>';
     return h + '<button class="btn line full noprint" data-act="shutcash">Close</button></div>';
   }
+  /* Each thing Premium would do gets its own small picture. The pictures are drawn to show the idea and hold no figures. */
   function premView() {
-    var L = [['Full cash flow', 'Money owed to you, bills you pay later, VAT dates and one-off costs, month by month.'], ['Busy and quiet seasons', 'A normal month hides December and August.'], ['Targets by month and by product group', 'Track how you are doing against your target, and what is behind it.'], ['Several changes at once', 'A price rise, a new machine and a rent rise in one plan.'], ['Loan, lease or pay in full', 'Side by side, with deposits and tax relief.'], ['VAT and tax', 'What you keep after both.'], ['A pack for your accountant or bank', 'Your plan and the workings, ready to send.']];
-    return '<h2 style="font-size:24px;font-weight:800">Premium</h2><div class="card" id="prem"><span class="pill">Not available yet</span><p>The free version answers one question at a time, for a normal month. These are the things it leaves out, and they can change the answer.</p>' + L.map(function (x) { return '<div class="line" style="gap:2px"><strong>' + x[0] + '</strong><span class="small">' + x[1] + '</span></div>'; }).join('') +
-      (CONTACT ? '<a class="btn pri full" id="premask" href="' + CONTACT + '" style="text-decoration:none">Tell me when it is ready</a>' : '') + '<span class="small">Everything in the free version stays free.</span></div>';
+    var B = '#7fb0ff', O = '#f47230', bars = [30, 34, 26, 18, 10, -12, -20, -6, 14, 24, 38, 58];
+    var cash = '<svg viewBox="0 0 320 120" class="pv" aria-hidden="true"><path d="M0 80H320" stroke="#5b78b3" stroke-width="1.5" stroke-dasharray="3 5"/>' + bars.map(function (v, k) { return '<rect x="' + (4 + k * 26.5) + '" y="' + (v > 0 ? 80 - v : 80) + '" width="18" height="' + Math.abs(v) + '" rx="4" fill="' + (v > 0 ? B : O) + '"/>'; }).join('') + '</svg>';
+    var wave = '<svg viewBox="0 0 140 70" class="pv" aria-hidden="true"><path d="M0 46C18 46 22 58 38 58S58 30 76 30 92 48 104 44 124 8 140 6V70H0z" fill="#fde3d3"/><path d="M0 46C18 46 22 58 38 58S58 30 76 30 92 48 104 44 124 8 140 6" fill="none" stroke="' + O + '" stroke-width="3" stroke-linecap="round"/></svg>';
+    var ring = '<svg viewBox="0 0 80 80" class="pv ring" aria-hidden="true"><circle cx="40" cy="40" r="30" fill="none" stroke="#c9d8fb" stroke-width="9"/><circle cx="40" cy="40" r="30" fill="none" stroke="#1d4ed8" stroke-width="9" stroke-linecap="round" pathLength="100" stroke-dasharray="68 100" transform="rotate(-90 40 40)"/><circle cx="40" cy="40" r="14" fill="none" stroke="#1d4ed8" stroke-width="3"/><circle cx="40" cy="40" r="4" fill="' + O + '"/></svg>';
+    var split = '<svg viewBox="0 0 140 56" class="pv" aria-hidden="true"><rect x="0" y="14" width="74" height="28" rx="6" fill="#0f766e"/><rect x="78" y="14" width="34" height="28" rx="6" fill="#8fcfc6"/><rect x="116" y="14" width="24" height="28" rx="6" fill="' + O + '"/></svg>';
+    var pack = '<svg viewBox="0 0 120 84" class="pv ring" aria-hidden="true"><rect x="40" y="6" width="54" height="70" rx="5" fill="#ddd6fe" transform="rotate(9 67 41)"/><rect x="26" y="8" width="54" height="70" rx="5" fill="#fff" stroke="#6d28d9" stroke-width="2.5"/><path d="M35 22h26M35 31h36" stroke="#6d28d9" stroke-width="3" stroke-linecap="round"/><rect x="36" y="54" width="7" height="14" fill="#6d28d9"/><rect x="47" y="46" width="7" height="22" fill="#6d28d9"/><rect x="58" y="40" width="7" height="28" fill="' + O + '"/></svg>';
+    var climb = [['tag', 'Price rise', 34], ['machine', 'New machine', 62], ['key', 'Rent rise', 48]];
+    return '<div class="card dark phero" id="prem"><span class="pill">Not available yet</span><h2>See past a normal month</h2><p>The free version answers one question at a time. Premium would put the whole year together.</p>' + cash + '<h3>Full cash flow</h3><p class="ps">Money owed to you, bills you pay later, VAT dates and one-off costs, month by month. Orange is where it runs short.</p></div>' +
+      '<div class="ptwo"><div class="pt warm">' + wave + '<h3>' + ico('sun') + 'Busy and quiet seasons</h3><p class="ps">A normal month hides December and August.</p></div>' +
+      '<div class="pt blue">' + ring + '<h3>' + ico('answer') + 'Targets by month</h3><p class="ps">And by product group, with what is behind a miss.</p></div></div>' +
+      '<div class="card" id="premmany"><h3>' + ico('steps') + 'Several changes at once</h3><p class="ps">A price rise, a new machine and a rent rise in one plan.</p><div class="climb">' + climb.map(function (c, k) { return '<div><i style="height:' + c[2] + 'px' + (k === 2 ? ';background:' + O : '') + '">' + ico(c[0]) + '</i><span>' + c[1] + '</span></div>'; }).join('<b>+</b>') + '<b>=</b><div><i class="tot" style="height:80px">' + ico('table') + '</i><span>One plan</span></div></div></div>' +
+      '<div class="card" id="premways"><h3>' + ico('coins') + 'Loan, lease or pay in full</h3><p class="ps">Side by side, with deposits and tax relief.</p><div class="ways">' + [['bank', 'Loan', [9, 9, 9, 9, 9, 9]], ['key', 'Lease', [6, 6, 6, 6, 6, 6]], ['cash', 'In full', [36, 0, 0, 0, 0, 0]]].map(function (w) { return '<div>' + ico(w[0]) + '<strong>' + w[1] + '</strong><span class="pays">' + w[2].map(function (x) { return '<i style="height:' + Math.max(2, x) + 'px"></i>'; }).join('') + '</span></div>'; }).join('') + '</div></div>' +
+      '<div class="ptwo"><div class="pt green">' + split + '<h3>' + ico('bank') + 'VAT and tax</h3><p class="ps">What you keep after both.</p></div>' +
+      '<div class="pt lilac">' + pack + '<h3>' + ico('table') + 'A pack for your bank</h3><p class="ps">Or your accountant. Your plan and the workings, ready to send.</p></div></div>' +
+      (CONTACT ? '<a class="btn pri full" id="premask" href="' + CONTACT + '" style="text-decoration:none">Tell me when it is ready</a>' : '') + '<p class="foot">The pictures show the idea, not your figures. Everything in the free version stays free.</p>';
+  }
+  /* ---------- share a picture of the answer ---------- */
+  var shareOn = false, sharePounds = true, toShare = false, shot = null, shotURL = '';
+  function shareBox() {
+    if (!shareOn) return '<button class="btn line full noprint" data-act="shareopen" id="shareopen">' + ico('share') + 'Share this as a picture</button>';
+    var can = canShareFile();
+    return '<div class="card noprint" id="sharebox"><div class="row"><strong style="font-size:16px">Your picture</strong><button class="lnk" data-act="shareshut">Close</button></div><div class="seg"><button data-sharefig="1" class="' + (sharePounds ? 'on' : '') + '" aria-pressed="' + sharePounds + '">With pounds</button><button data-sharefig="0" class="' + (sharePounds ? '' : 'on') + '" aria-pressed="' + !sharePounds + '">Leave pounds out</button></div>' +
+      '<img id="sharepic" alt="A picture of your answer, ready to share">' + '<button class="btn pri full" data-act="sharego">' + ico('share') + (can ? 'Share' : 'Save the picture') + '</button><span class="small">Nothing is sent until you choose who to send it to.</span></div>';
+  }
+  function canShareFile() { try { return !inClaude && !!(navigator.canShare && navigator.canShare({ files: [new File([new Blob(['x'], { type: 'image/png' })], 'x.png', { type: 'image/png' })] })); } catch (e) { return false; } }
+  function drawShot() {
+    var img = document.getElementById('sharepic'); if (!img || !shot) return;
+    var W0 = 1080, c = document.createElement('canvas'), x = c.getContext('2d'), F = getComputedStyle(document.body).fontFamily, pad = 72, y;
+    function font(sz, w) { x.font = (w || 400) + ' ' + sz + 'px ' + F; }
+    function rows(t, w) { var out = [], l = ''; t.split(' ').forEach(function (q) { var n = l ? l + ' ' + q : q; if (x.measureText(n).width > w && l) { out.push(l); l = q; } else l = n; }); if (l) out.push(l); return out; }
+    function rr(a, b, w, h, r, f) { x.fillStyle = f; x.beginPath(); r = Math.min(r, w / 2, h / 2); x.moveTo(a + r, b); x.arcTo(a + w, b, a + w, b + h, r); x.arcTo(a + w, b + h, a, b + h, r); x.arcTo(a, b + h, a, b, r); x.arcTo(a, b, a + w, b, r); x.closePath(); x.fill(); }
+    function mk(a, b, z) { var k = z / 96; [[26, 52, '#7fb0ff'], [46, 26, '#f47230'], [66, 40, '#7fb0ff']].forEach(function (m) { rr(a + m[0] * k, b + 20 * k, 4 * k, 56 * k, 2 * k, '#5b78b3'); rr(a + (m[0] - 7) * k, b + m[1] * k, 18 * k, 12 * k, 4 * k, m[2]); }); }
+    function put(t, sz, w, col, lh) { font(sz, w); x.fillStyle = col; rows(t, W0 - pad * 2).forEach(function (l) { x.fillText(l, pad, y); y += lh; }); }
+    var H = 1350; c.width = W0; c.height = H; x.textBaseline = 'alphabetic';
+    x.fillStyle = '#14213d'; x.fillRect(0, 0, W0, H);
+    mk(pad - 34, 44, 150); font(46, 800); x.fillStyle = '#fff'; var nm = shot.name; while (nm.length > 4 && x.measureText(nm).width > W0 - 290) nm = nm.slice(0, -2).trim() + '\u2026'; x.fillText(nm, 212, shot.sample ? 118 : 135); if (shot.sample) { font(30); x.fillStyle = '#c7d2fe'; x.fillText('Sample figures', 212, 162); }
+    y = 290; put(shot.top, 34, 600, '#c7d2fe', 44); y += 44; put(shot.head, 78, 800, '#fff', 86); y += 0; put(sharePounds ? shot.line : shot.plain, 38, 400, '#e5ecff', 52);
+    var by = Math.max(y + 24, 660); rr(0, by, W0, H - by + 60, 44, '#f4f5f7'); y = by + 74; put('Four changes, each of 5%', 36, 700, '#14213d', 50); y += 16;
+    var gap = Math.min(118, (H - 120 - y) / 4), mx = shot.bars[0].v;
+    shot.bars.forEach(function (b) { font(34, 600); x.fillStyle = '#14213d'; x.fillText(b.t, pad, y + 20); if (sharePounds) { font(36, 800); x.textAlign = 'right'; x.fillText(money(b.v, true), W0 - pad, y + 20); x.textAlign = 'left'; } rr(pad, y + 38, W0 - pad * 2, 24, 8, '#dfe4ec'); if (b.v > 0 && mx > 0) rr(pad, y + 38, Math.max(10, (W0 - pad * 2) * b.v / mx), 24, 8, b.k === shot.key ? '#f47230' : '#1d4ed8'); y += gap; });
+    font(27); x.fillStyle = '#4b5563'; x.fillText((sharePounds ? 'A month, if' : 'If') + ' nothing else changes. A planning aid, not advice.', pad, H - 48); font(27, 700); x.textAlign = 'right'; x.fillText('Tottup', W0 - pad, H - 48); x.textAlign = 'left';
+    shotURL = c.toDataURL('image/png'); img.src = shotURL;
+  }
+  function shotFile() { var b = atob(shotURL.split(',')[1]), a = new Uint8Array(b.length); for (var k = 0; k < b.length; k++) a[k] = b.charCodeAt(k); return new Blob([a], { type: 'image/png' }); }
+  function shareGo() {
+    var blob = shotFile(), fname = (shot.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'my-business') + '-changes.png';
+    if (canShareFile()) { navigator.share({ files: [new File([blob], fname, { type: 'image/png' })] }).catch(function (e) { if (e && e.name !== 'AbortError') { note = { text: 'Your phone would not open the share list. Press and hold the picture to save it.' }; draw(); } }); return; }
+    if (inClaude) { if (!saver) { note = { text: 'Press and hold the picture to save it.' }; draw(); return; } saver.save({ filename: fname, data: blob }).then(function () { note = { text: 'Saved as ' + fname + '.' }; draw(); }, function () { note = { text: 'The picture was not saved.' }; draw(); }); return; }
+    var a = document.createElement('a'); a.href = shotURL; a.download = fname; document.body.appendChild(a); a.click(); a.remove(); note = { text: 'Saved as ' + fname + '. Look in your downloads.' }; draw();
   }
   function powered() { return '<div class="pow">Powered by ' + mark() + '<b>Tottup</b></div>'; }
   function numbersView() {
@@ -1679,8 +1741,13 @@ if (typeof module !== 'undefined') module.exports = PL;
       : top.key === 'volume' ? '<strong>' + money(top.worth) + ' a month</strong>, before what it costs to win those sales.'
       : top.key === 'goods' ? '<strong>' + money(top.worth) + ' a month</strong>, if what you sell stays as good.' : '<strong>' + money(top.worth) + ' a month</strong>.';
     h += '<div class="card dark"><span class="small" style="font-weight:600">Worth most to you</span><h2 id="biggest" style="font-size:34px;line-height:1.08;font-weight:800">' + LV[top.key].move(5) + '</h2><p style="font-size:16px" id="heroline">' + heroLine + '</p></div>';
+    var bare = function (z) { return z.replace(/<[^>]*>/g, ''); };
+    shot = { name: S.shop.name.replace(/ \(sample[^)]*\)/i, '') || 'My business', sample: !!S.shop.sample, key: top.key, top: 'Worth most to us', head: LV[top.key].move(5), line: bare(heroLine), plain: top.key === 'price' && lose ? 'We can lose ' + lose + ' of sales before it stops paying.' : 'The biggest of the four, if nothing else changes.', bars: [] };
+    shot.line = shot.line.replace('You can lose', 'We can lose');
+    if (view !== 'test') h += shareBox();
     h += '<div><strong>Four changes, each of 5%</strong><br><span class="small">What each is worth a month if nothing else changes.</span></div>';
     var TT = { price: 'Raise prices by 5%', volume: 'Sell 5% more', bills: 'Cut your bills by 5%', goods: 'Pay 5% less for what you sell' };
+    shot.bars = L.list.map(function (l) { return { k: l.key, t: TT[l.key], v: l.worth }; });
     L.list.forEach(function (l, i) {
       var open = view === 'test' && test && test.key === l.key;
       var c = l.key === 'price' ? 'The catch: some customers leave.' + (l.canLose !== null && l.canLose !== undefined ? ' You can lose ' + pn(PL.showLose(l.canLose)) + ' of sales before it stops paying.' : '')
@@ -1699,7 +1766,9 @@ if (typeof module !== 'undefined') module.exports = PL;
           '<div class="res"><span>' + lead + '</span><strong id="tverdict">' + (ch > 0 ? money(r.change) + ' more a month' : (ch < 0 ? money(-r.change) + ' less a month' : 'No change to what you make')) + '</strong>' + (beside ? '<span id="tbeside">' + beside + '</span>' : '') + '<span id="tyear">That is ' + money(Math.abs(r.change) * 12) + ' ' + (ch < 0 ? 'less' : 'more') + ' a year.</span></div>';
         if ((l.key === 'price' || l.key === 'goods') && r.canLose !== null && r.canLose > 0) h += '<span class="small" id="tlose">You can lose ' + pn(PL.showLose(r.canLose)) + ' of ' + (gi >= 0 ? 'those' : '') + (gi >= 0 ? ' ' : '') + 'sales before it stops paying.</span>';
         if (l.key === 'volume' && test.risk > 0) h += '<span class="small" id="tneed">' + (isFinite(r.need) ? 'It pays for that spend at ' + pn(PL.showNeed(r.need)) + ' more sales.' : 'No amount of extra sales pays for this.') + '</span>';
-        h += '<button class="btn line full" data-act="backlevers">Close</button></div>';
+        shot.key = l.key; shot.top = 'We tested this' + (gi >= 0 ? ' on ' + (S.shop.lines[gi].name === PL.REST.lines ? 'products not listed yet' : S.shop.lines[gi].name) : ''); shot.head = LV[l.key].move(pn(test.pct).replace('%', ''));
+        shot.line = lead + ', ' + (ch > 0 ? money(r.change) + ' more a month.' : (ch < 0 ? money(-r.change) + ' less a month.' : 'no change to what we make.')); shot.plain = (l.key === 'volume' && test.risk > 0 ? 'After what it costs to win them' : lead) + ', ' + (ch > 0 ? 'we make more.' : (ch < 0 ? 'we make less.' : 'no change to what we make.'));
+        h += shareBox() + '<button class="btn line full" data-act="backlevers">Close test</button></div>';
       } else h += '<button class="btn line full noprint" data-test="' + l.key + '">Test this</button>';
       h += '</div>';
     });
@@ -1715,8 +1784,8 @@ if (typeof module !== 'undefined') module.exports = PL;
     return h + '<p class="foot">This shows what each change is worth. It does not tell you what to do.</p>';
   }
   function saveView() {
-    return '<h2 style="font-size:24px;font-weight:800">Save and print</h2>' + saveCard().replace(/<button class="btn" data-act="clear"[^>]*>[^<]*<\/button>/, '') +
-      '<div class="card noprint"><strong>Print</strong><span class="small">Prints your four changes, with the numbers behind them.</span><button class="btn line full" data-act="print">Print</button></div>' +
+    return '<h2 style="font-size:24px;font-weight:800">Save</h2>' + saveCard().replace(/<button class="btn" data-act="clear"[^>]*>[^<]*<\/button>/, '') +
+      (blank ? '' : '<div class="card"><strong>Share your answer</strong><span class="small">A picture of your four changes, or of the one you are testing.</span><button class="btn line full" data-act="shareopen">' + ico('share') + 'Share a picture</button></div>') +
       (S.shop.sample ? '' : '<button class="clr noprint" data-act="clear">Clear my figures and start again</button>');
   }
   function simple() {
@@ -1743,7 +1812,7 @@ if (typeof module !== 'undefined') module.exports = PL;
   }
   function render() {
     persist(); if (!FULL) keepPart();
-    if (!FULL) { app.innerHTML = simple(); var oc = app.querySelector('.chg.open, #inhelp'); if (oc && oc.scrollIntoView) oc.scrollIntoView({ block: 'nearest' }); return; }
+    if (!FULL) { app.innerHTML = simple(); drawShot(); if (toShare) { toShare = false; var sb = document.getElementById('sharebox'); if (sb) setTimeout(function () { window.scrollTo(0, sb.getBoundingClientRect().top + window.scrollY - 84); }, 0); } var oc = app.querySelector('.chg.open, #inhelp'); if (oc && oc.scrollIntoView && !shareOn) oc.scrollIntoView({ block: 'nearest' }); return; }
     if (view === 'about' || view === 'horizon' || view === 'start' || view === 'levers' || view === 'test' || view === 'help' || view === 'more') {
       app.innerHTML = (view === 'about' ? aboutView() : view === 'horizon' ? horizonView() : view === 'start' ? startView() : (view === 'levers' ? leversView() : (view === 'help' ? helpView() : (view === 'more' ? moreView() : testView())))) + (view === 'start' || (view === 'levers' && !storeOK && !S.shop.sample) ? saveCard() : '') + tabs() + '<p class="foot wide">A planning aid, not advice. Your numbers stay on this device. Version ' + PL.VERSION + '.</p>';
       return;
@@ -1933,6 +2002,10 @@ if (typeof module !== 'undefined') module.exports = PL;
     else if (a === 'openbuy') buyOpen = true;
     else if (a === 'shutbuy') buyOpen = false;
     else if (b.dataset.buyloan) { S.buy = PL.cleanBuy(S.buy); S.buy.loan = b.dataset.buyloan === '1'; }
+    else if (a === 'shareopen') { shareOn = true; if (view === 'more') { view = 'levers'; test = null; toShare = true; } }
+    else if (a === 'shareshut') shareOn = false;
+    else if (b.dataset.sharefig) sharePounds = b.dataset.sharefig === '1';
+    else if (a === 'sharego') { shareGo(); return; }
     else if (a === 'tabprem') { if (view === 'start' || view === 'help' || view === 'horizon') commitNums(); view = 'prem'; window.scrollTo(0, 0); }
     else if (a === 'golevers') {
       var q = ['q-sales', 'q-goods', 'q-bills'].map(function (id) { return rd(document.getElementById(id).value); }), t0 = PL.totals(S.shop);
