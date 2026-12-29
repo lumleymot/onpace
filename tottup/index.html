@@ -210,7 +210,7 @@ label.f input,label.f select{height:44px;border:1px solid var(--edge);border-rad
 
 <script id="engine">
 var PL = (function () {
-  var VERSION = '0.15.0';
+  var VERSION = '0.15.1';
   var MAX_LINES = 10, MAX_SCEN = 3, MAX_COSTS = 12;
   var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
@@ -1217,7 +1217,7 @@ if (typeof module !== 'undefined') module.exports = PL;
   }
   function hf(label, path, v, kind) { return '<label class="f">' + label + nin('data-hin="' + path + '"', v, kind) + '</label>'; }
   function helpView() {
-    var H = hp(), t = PL.totals(S.shop), Q = qw(), h = lite(['start', 'Back']) + trail(2);
+    var H = hp(), t = { sales: FULL ? PL.totals(S.shop).sales : helpSales() }, Q = qw(), h = lite(['start', 'Back']) + trail(2);
     if (helpKind === 'bills') {
       var b = PL.billsHelp(H.bills), parts = [[b.wages, 'wages'], [b.own, 'your pay'], [b.other, 'other bills']].filter(function (x) { return x[0] > 0; });
       h += '<h2 style="font-size:24px;font-weight:800">Your monthly bills</h2><span class="small">Fill in what applies. Leave the rest at nil.</span>';
@@ -1239,14 +1239,14 @@ if (typeof module !== 'undefined') module.exports = PL;
       h += '<h2 style="font-size:24px;font-weight:800">What the things you sell cost you</h2><span class="small">' + Q.goods + ', for a month of sales.</span>';
       h += '<div class="card">' + seg('gmode', [['share', 'As a share of sales'], ['each', 'One at a time']], H.goods.mode) +
         (each ? '<div class="g2">' + hf(Q.each, 'goods.each', H.goods.each, '\u00a3') + hf(Q.orders, 'sales.orders', orders, '#') + '</div>'
-          : hf('Pence out of every \u00a31 you take that go on ' + Q.stock, 'goods.pence', H.goods.pence, '%') + '<span class="small">You take ' + money(t.sales) + ' a month.</span>') + '</div>';
+          : hf('Pence out of every \u00a31 you take that go on ' + Q.stock, 'goods.pence', H.goods.pence, '%') + '<span class="small" id="h-takes">' + (t.sales > 0 ? 'You take ' + money(t.sales) + ' a month.' : 'Put in what comes in first. This is a share of it.') + '</span>') + '</div>';
       h += useCard('Cost of what you sell', gv, gv > 0 ? (each ? pf(H.goods.each, '\u00a3') + ' \u00d7 ' + pf(orders, '#') + ' ' + Q.ord : H.goods.pence + 'p \u00d7 ' + money(t.sales)) : '');
     }
     return h;
   }
   function useCard(label, v, working) {
     return '<div class="card" style="background:#e8efff">' + wrow(label, '<strong id="h-total">' + money(v) + '</strong>') + (working ? '<span class="small">' + working + '</span>' : '') +
-      '<button class="btn pri noprint" data-act="usehelp" style="min-height:52px;font-size:16px"' + (v > 0 || helpKind !== 'sales' ? '' : ' disabled') + '>Use ' + money(v) + '</button></div>';
+      '<button class="btn pri noprint" data-act="usehelp" style="min-height:52px;font-size:16px"' + (v > 0 || (helpKind !== 'sales' && !(helpKind === 'goods' && blank)) ? '' : ' disabled') + '>Use ' + money(v) + '</button></div>';
   }
   function moreView() {
     return lite(null) + '<h2 style="font-size:24px;font-weight:800">Save and print</h2>' + saveCard() + '<div class="card noprint"><strong>Print</strong><span class="small">Prints the screen you were last on, with its working.</span><button class="btn" data-act="print" style="align-self:flex-start">Print</button></div>';
@@ -1429,6 +1429,11 @@ if (typeof module !== 'undefined') module.exports = PL;
 
   // ---- The shipped tool: three tabs, one page each. Helpers, coming costs and tests open in place. ----
   var blank = false, SEEN = 'profit-levers-seen-1';
+  // Before what comes in is known, the other two boxes and the helper entries are held here, so nothing is borrowed from the sample shop.
+  var part = {}, PKEY = 'profit-levers-part-1';
+  function keepPart() { try { if (blank && (part.goods !== undefined || part.bills !== undefined || S.help)) localStorage.setItem(PKEY, JSON.stringify({ part: part, help: S.help || null })); else localStorage.removeItem(PKEY); } catch (err) { /* nothing to keep it in */ } }
+  function readPart() { try { var o = JSON.parse(localStorage.getItem(PKEY) || 'null'); if (!o) return; ['goods', 'bills'].forEach(function (k) { var v = (o.part || {})[k]; if (typeof v === 'number' && isFinite(v) && v >= 0) part[k] = Math.min(v, 1e9); }); if (o.help) S.help = PL.cleanHelp(o.help); } catch (err) { /* a damaged copy is ignored */ } }
+  function helpSales() { return blank ? 0 : PL.totals(S.shop).sales; }
   function seen(v) { try { if (v) localStorage.setItem(SEEN, v); return localStorage.getItem(SEEN); } catch (err) { return v || null; } }
   function sbar() {
     var own = !S.shop.sample || pendName;
@@ -1440,7 +1445,7 @@ if (typeof module !== 'undefined') module.exports = PL;
       return '<button data-act="' + (t[0] === 'more' ? 'tabmore' : t[3]) + '" data-tab="' + t[0] + '"' + (t[0] === on ? ' class="on" aria-current="page"' : '') + '>' + ico(t[2]) + '<span>' + t[1] + '</span></button>'; }).join('') + '</nav>';
   }
   function ownPay() {   // the owner's own pay, where the bills helper holds it and still adds up to the bills
-    var H = S.help && S.help.bills; if (!H || !(H.own > 0)) return 0;
+    var H = S.help && S.help.bills; if (blank || !H || !(H.own > 0)) return 0;
     return Math.abs(PL.billsHelp(H).total - PL.totals(S.shop).bills) <= 1 ? H.own : 0;
   }
   function leftCard(id) {
@@ -1455,9 +1460,10 @@ if (typeof module !== 'undefined') module.exports = PL;
       '<span class="small">No sign-up. Your figures stay on this device. A planning aid, not advice.</span></div>';
   }
   function numBox(id, kind, label, hint, v, next) {
-    var open = view === 'help' && helpKind === kind, body = '';
+    var open = view === 'help' && helpKind === kind, body = '', none = blank && part[kind] === undefined;
+    if (blank && !none) v = Math.round(part[kind]);
     if (open) { body = helpView(); body = '<div class="inhelp" id="inhelp">' + body.slice(body.indexOf('</ol>') + 5) + '<button class="btn full" data-act="start">Close without using it</button></div>'; }
-    return '<label class="qf"><b>' + label + ' (\u00a3)</b><span class="small">' + hint + '</span>' + nin('id="' + id + '"', blank ? '' : v, '\u00a3', next).replace('value="\u00a30"', blank ? 'value=""' : 'value="\u00a30"') + '</label>' +
+    return '<label class="qf"><b>' + label + ' (\u00a3)</b><span class="small">' + hint + '</span>' + nin('id="' + id + '"', none ? '' : v, '\u00a3', next).replace('value="\u00a30"', none ? 'value=""' : 'value="\u00a30"') + '</label>' +
       (open ? body : '<button class="btn line full noprint" data-help="' + kind + '">Help me work it out</button>');
   }
   function numbersView() {
@@ -1542,16 +1548,17 @@ if (typeof module !== 'undefined') module.exports = PL;
   }
   function commitNums() {   // the three boxes become the business, as soon as what comes in is a number above nil
     var q = ['q-sales', 'q-goods', 'q-bills'].map(function (id) { var el = document.getElementById(id); return el ? rd(el.value) : NaN; });
-    if (!(q[0] > 0)) return false; if (!(q[1] >= 0)) q[1] = 0; if (!(q[2] >= 0)) q[2] = 0;
+    if (!(q[0] > 0)) { if (blank && document.getElementById('q-goods')) { part = {}; if (q[1] >= 0) part.goods = q[1]; if (q[2] >= 0) part.bills = q[2]; } return false; }
+    if (!(q[1] >= 0)) q[1] = 0; if (!(q[2] >= 0)) q[2] = 0;
     var t0 = PL.totals(S.shop);
     if (blank || q[0] !== Math.round(t0.sales) || q[1] !== Math.round(t0.goods + t0.sell) || q[2] !== Math.round(t0.bills)) {
       var scaled = S.shop.sample ? null : PL.scaleShop(S.shop, q[0], q[1], q[2]);
       if (scaled) { S.shop = scaled; S = PL.clean(S); } else { S = quick(q, false); more = {}; }
     }
-    blank = false; seen('own'); return true;
+    blank = false; part = {}; seen('own'); return true;
   }
   function render() {
-    persist();
+    persist(); if (!FULL) keepPart();
     if (!FULL) { app.innerHTML = simple(); var oc = app.querySelector('.chg.open, #inhelp'); if (oc && oc.scrollIntoView) oc.scrollIntoView({ block: 'nearest' }); return; }
     if (view === 'about' || view === 'horizon' || view === 'start' || view === 'levers' || view === 'test' || view === 'help' || view === 'more') {
       app.innerHTML = (view === 'about' ? aboutView() : view === 'horizon' ? horizonView() : view === 'start' ? startView() : (view === 'levers' ? leversView() : (view === 'help' ? helpView() : (view === 'more' ? moreView() : testView())))) + (view === 'start' || (view === 'levers' && !storeOK && !S.shop.sample) ? saveCard() : '') + tabs() + '<p class="foot wide">A planning aid, not advice. Your numbers stay on this device. Version ' + PL.VERSION + '.</p>';
@@ -1682,7 +1689,7 @@ if (typeof module !== 'undefined') module.exports = PL;
     else if (b.dataset.test) { test = { key: b.dataset.test, pct: lp, risk: b.dataset.test === 'price' ? 3 : 0 }; view = 'test'; if (FULL) window.scrollTo(0, 0); }
     else if (b.dataset.dp) dp = parseInt(b.dataset.dp, 10) || 20;
     else if (b.dataset.t) setTest(b.dataset.t, (b.dataset.t === 'pct' ? test.pct : test.risk) + parseFloat(b.dataset.d) * (b.dataset.t === 'risk' && test.key === 'volume' ? 50 : 1));
-    else if (a === 'wown' || a === 'wsample') { blank = a === 'wown'; seen(a === 'wown' ? 'own' : 'sample'); view = 'start'; window.scrollTo(0, 0); }
+    else if (a === 'wown' || a === 'wsample') { blank = a === 'wown'; part = {}; seen(a === 'wown' ? 'own' : 'sample'); view = 'start'; window.scrollTo(0, 0); }
     else if (a === 'start' || a === 'home' && false) { if (!FULL && view === 'start') commitNums(); view = 'start'; if (FULL) window.scrollTo(0, 0); }
     else if (a === 'home' || a === 'backlevers') { if (!FULL && (view === 'start' || view === 'help' || view === 'horizon')) commitNums(); var wasTest = view === 'test'; view = 'levers'; if (FULL || !wasTest) window.scrollTo(0, 0); }
     else if (a === 'plan' || a === 'tabplan') { view = 'main'; window.scrollTo(0, 0); }
@@ -1694,10 +1701,14 @@ if (typeof module !== 'undefined') module.exports = PL;
     else if (a === 'tabmore') { if (!FULL && (view === 'start' || view === 'help' || view === 'horizon')) commitNums(); view = 'more'; window.scrollTo(0, 0); }
     else if (a === 'usehelp') {
       var H = hp(), t1 = PL.totals(S.shop), q1 = [t1.sales, t1.goods + t1.sell, t1.bills], hi = { sales: 0, goods: 1, bills: 2 }[helpKind];
-      var val = helpKind === 'bills' ? PL.billsHelp(H.bills).total : (helpKind === 'sales' ? PL.salesHelp(H.sales) : PL.goodsHelp(H.goods, t1.sales, H.sales.orders));
+      var val = helpKind === 'bills' ? PL.billsHelp(H.bills).total : (helpKind === 'sales' ? PL.salesHelp(H.sales) : PL.goodsHelp(H.goods, FULL ? t1.sales : helpSales(), H.sales.orders));
       q1[hi] = Math.round(val * 100) / 100;
       keep(['What you take is', 'The cost of what you sell is', 'Your monthly bills are'][hi] + ' set to ' + money(val) + '.');
-      S = quick(q1, !!S.shop.quick);
+      if (blank) {   // the owner is filling in from nothing
+        if (helpKind === 'sales') { S = quick([q1[0], part.goods || 0, part.bills || 0], false); blank = false; part = {}; seen('own'); }
+        else part[helpKind] = q1[hi];
+      }
+      else S = quick(q1, !!S.shop.quick);
       more = {}; view = 'start'; window.scrollTo(0, 0);
     }
     else if (a === 'addplan') {
@@ -1723,7 +1734,7 @@ if (typeof module !== 'undefined') module.exports = PL;
           if (scaled) { keep(S.shop.lines.length > 1 || S.shop.costs.length > 1 ? 'Your numbers are in. Your products and costs were scaled to match.' : 'Your numbers are in.'); S.shop = scaled; S = PL.clean(S); }
           else { keep('Your numbers are in.'); S = quick(q, false); more = {}; }
         }
-        blank = false; view = focus() === 'costs' ? 'horizon' : 'levers'; window.scrollTo(0, 0);
+        blank = false; part = {}; view = focus() === 'costs' ? 'horizon' : 'levers'; window.scrollTo(0, 0);
       }
     }
     else if (b.dataset.sel !== undefined) S.sel = parseInt(b.dataset.sel, 10);
@@ -1756,7 +1767,7 @@ if (typeof module !== 'undefined') module.exports = PL;
     else if (a === 'try') setLever('disc', parseFloat(b.dataset.val));
     else if (a === 'addline') { S.shop.lines.push({ name: 'New ' + words().item, price: 10, cost: 5, units: 100 }); S.shop.sample = false; S.shop.example = false; }
     else if (a === 'sample') { keep('Reset to the sample ' + PL.TYPES[S.shop.type].label.toLowerCase() + '.'); S = PL.template(S.shop.type); more = {}; view = 'main'; window.scrollTo(0, 0); }
-    else if (a === 'clear') { keep('Your figures are cleared from this device.'); pendName = ''; S = PL.sampleState(); more = {}; back = false; view = 'start'; if (!FULL) { blank = true; note = null; undoState = null; } window.scrollTo(0, 0); }
+    else if (a === 'clear') { keep('Your figures are cleared from this device.'); pendName = ''; S = PL.sampleState(); more = {}; back = false; view = 'start'; if (!FULL) { blank = true; part = {}; note = null; undoState = null; } window.scrollTo(0, 0); }
     else if (a === 'save') return save();
     else if (a === 'load') return file.click();
     else if (a === 'print') { if (inClaude) { note = { text: 'Printing is not available here.' }; draw(); return; } if (!FULL) { view = 'levers'; draw(); } try { window.print(); } catch (err) { note = { text: 'Printing is not available here.' }; } if (!FULL) { view = 'more'; } draw(); return; }
@@ -1842,7 +1853,7 @@ if (typeof module !== 'undefined') module.exports = PL;
 
   restore();
   if (back && view === 'about') view = 'start';
-  if (!FULL && view === 'about' && seen()) { view = 'start'; blank = S.shop.sample && seen() === 'own'; }
+  if (!FULL && view === 'about' && seen()) { view = 'start'; blank = S.shop.sample && seen() === 'own'; if (blank) readPart(); }
   // Inside the Claude app a new version reloads the page. What was on screen is handed across and put back.
   var hot = window.claude && window.claude.hot;
   function boot(d) {
