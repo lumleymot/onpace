@@ -14,7 +14,7 @@ with sync_playwright() as pw:
     for f in ('index.html','start/index.html'): open(old+'/'+f.replace('/','_'),'w').write(subprocess.run(['git','-C',R,'show',base+':'+f],capture_output=True,text=True).stdout)
     def new(own,w=390,seed=None,path=None,scheme='light',init=TX):
         c=b.new_context(viewport={'width':w,'height':844},color_scheme=scheme,accept_downloads=True,has_touch=True); p=c.new_page(); p.on('pageerror',lambda e:er.append(str(e))); p.add_init_script(init)
-        u='http://on.test/'; body=open(path or R+('/index.html' if own else '/start/index.html')).read(); p.route('**/*',lambda r:r.fulfill(body=body,content_type='text/html') if r.request.url.startswith(u) else r.abort()); p.goto(u)
+        u='http://on.test/'; body=open(path or R+('/index.html' if own else '/start/index.html')).read(); p.route('**/*',lambda r:r.fulfill(path=R+'/lib/'+r.request.url.split('/lib/')[1]) if r.request.url.startswith(u+'lib/') else r.fulfill(body=body,content_type='text/html') if r.request.url.startswith(u) else r.abort()); p.goto(u)
         if seed is not None: p.evaluate('s=>{for(const k in s)localStorage.setItem(k,typeof s[k]==="string"?s[k]:JSON.stringify(s[k]))}',seed); p.goto(u)
         p.wait_for_timeout(150); return p
     T=lambda p,s:p.inner_text(s)
