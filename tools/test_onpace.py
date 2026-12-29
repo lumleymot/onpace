@@ -71,4 +71,24 @@ with sync_playwright() as pw:
                     ok(not bad,f'{n} G {w} {sch} text {size}: readable and fits',bad)
     # the shared copy from nothing, and with no race
     p=new(False); ok(p.locator('.su').count()==1 and p.locator('.tabs').is_hidden() and p.locator('.hb-top .who svg').count()==1,'H1 a first visit opens on set-up with the logo'); p.click('[data-set=su-mode][data-v=time]'); p.click('[data-check]'); p.click('[data-set=su-ndist][data-v=fivek]'); p.fill('#su-ntime','2530'); p.click('[data-check]'); p.click('[data-check]'); p.click('[data-a=build]'); p.wait_for_timeout(400); ok(p.locator('.card').count()>=3,'H2 and builds a plan'); p.click('[data-tab=paces]'); ok('Goal pace' in T(p,'.gp') and 'Race pace' not in T(p,'#main'),'H3 with no race it says goal pace, not race pace'); g=p.evaluate('GOAL'); slide(p,g-60); ok(T(p,'#gp-t')==p.evaluate(f'longT({g}-60)'),'H4 the slider works there too'); p.click('[data-x=settings]'); p.click('[data-x=replan]'); ok(p.locator('.su').count()==1 and p.locator('.tabs').is_visible(),'H5 Change your plan opens set-up, with the tabs to get back')
+    # set-up: every field the same, every name under its dot, Next in one place
+    for w in (390,320):
+        for have in (False,True):
+            for big in ('0','1'):
+                p=new(False,w,{'onpace-start-big':big,**(seed(False) if have else {})}); 
+                if have: p.click('[data-x=settings]'); p.click('[data-x=replan]')
+                nx=set(); bad=[]
+                for k in range(4):
+                    m=p.evaluate("""()=>{const z=document.documentElement.classList.contains('bigger')?1.12:1,v=e=>e.offsetParent,R=e=>e.getBoundingClientRect();const F=[...document.querySelectorAll('.su select,.su .two>label>input,.su .tm,.su .dst')].filter(e=>v(e)&&!e.classList.contains('hid'));
+                    const names=[...document.querySelectorAll('.stepnames button')].map(e=>R(e)),dots=[42.5,127.5,212.5,297.5].map(x=>{const s=R(document.querySelector('.climb svg'));return s.x+s.width*x/340});
+                    const L=[...document.querySelectorAll('.su .fld>label,.su .q>label,.su .two>label')].filter(v);const n=R([...document.querySelectorAll('.sunav .btn')].pop());
+                    return {h:[...new Set(F.map(e=>Math.round(R(e).height/z)))],r:[...new Set(F.map(e=>getComputedStyle(e).borderRadius+getComputedStyle(e).borderColor))].length,fs:[...new Set([...document.querySelectorAll('.su input:not(.hid),.su select:not(.hid)')].filter(v).map(e=>getComputedStyle(e).fontSize+getComputedStyle(e).fontFamily.slice(0,9)))].length,ls:[...new Set(L.map(e=>getComputedStyle(e).fontSize))].length,off:Math.max(...names.map((r,i)=>Math.abs(r.x+r.width/2-dots[i]))),next:[Math.round(n.right),Math.round(n.y)].join(),left:[...new Set(F.concat([...document.querySelectorAll('.su .q>b')].filter(v)).map(e=>Math.round(R(e).x)))].length,wide:Math.ceil(Math.max(...[...document.querySelectorAll('.su *,.suhb *,.sunav *')].filter(e=>v(e)&&!e.classList.contains('hid')&&!e.closest('svg')).map(e=>R(e).right)))+(document.querySelector('.suhb .who b').scrollWidth>document.querySelector('.suhb .who b').clientWidth?999:0),small:[...document.querySelectorAll('.su button,.sunav button,.suhb button')].filter(e=>v(e)&&(R(e).height<43||R(e).width<36)).map(e=>e.textContent)}}""")
+                    nx.add(m['next']); c=p.evaluate(CON)
+                    if m['h'] not in([],[52]) or m['r']>1 or m['fs']>1 or m['ls']>1 or m['off']>1 or m['wide']>w or m['small'] or c: bad.append((k,m,c))
+                    if k==0 and not have: p.select_option('#su-pick',index=8)
+                    if k==1: p.fill('#su-ntime','15800'); p.fill('#su-weekly','12'); p.press('#su-weekly','Tab'); p.click('[data-dstep="1"][data-for=su-longest]')
+                    if k==2: ok(p.get_attribute('#su-goal','placeholder') in p.inner_text('#su-sum') or have,f'S2 the target box shows the suggestion {w}')
+                    if k<3: p.click('.sunav [data-check]')
+                ok(not bad and len(nx)==1 if not have else not bad,f'S1 set-up {w} {"with a plan" if have else "first time"} text {big}: fields match, names under dots, Next stays put',(bad,nx))
+    p=new(False); p.click('.sunav [data-check]'); e=p.locator('#su-err'); ok(e.is_visible() and e.bounding_box()['y']<760,'S3 a missing answer shows above the buttons',e.bounding_box())
     ok(not er,'Z1 no page errors',er[:3]); b.close()

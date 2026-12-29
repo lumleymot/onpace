@@ -45,6 +45,7 @@ html, body { overflow-x: clip; } #main { touch-action: pan-y pinch-zoom; }
   --muted: #5c5370;
   --line: #d8cfe5;
   --rail: #d3c8e3;
+  --line-2: #b9abcf;
   --accent: #45c9b6;
   --accent-ink: #0e2b28;
   --blue: #6240bd;
@@ -62,14 +63,14 @@ html, body { overflow-x: clip; } #main { touch-action: pan-y pinch-zoom; }
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #180d2a; --surface: #25163d; --surface-2: #35224f; --ink: #f3edfb; --muted: #b6a9cc; --line: #3d2b5b; --rail: #4d3a6e;
+    --bg: #180d2a; --surface: #25163d; --surface-2: #35224f; --ink: #f3edfb; --muted: #b6a9cc; --line: #3d2b5b; --rail: #4d3a6e; --line-2: #6a5590;
     --accent: #6fe0cf; --accent-ink: #0e2b28; --blue: #b79bff;
     --c-easy: #6fe0cf; --c-quality: #ffab88; --c-long: #b79bff; --c-parkrun: #b6a9cc; --c-test: #ff9ccb; --c-race: #f3edfb; --ok: #b4e04e; --bad: #ff9d92;
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
-  --bg: #180d2a; --surface: #25163d; --surface-2: #35224f; --ink: #f3edfb; --muted: #b6a9cc; --line: #3d2b5b; --rail: #4d3a6e;
+  --bg: #180d2a; --surface: #25163d; --surface-2: #35224f; --ink: #f3edfb; --muted: #b6a9cc; --line: #3d2b5b; --rail: #4d3a6e; --line-2: #6a5590;
     --accent: #6fe0cf; --accent-ink: #0e2b28; --blue: #b79bff;
     --c-easy: #6fe0cf; --c-quality: #ffab88; --c-long: #b79bff; --c-parkrun: #b6a9cc; --c-test: #ff9ccb; --c-race: #f3edfb; --ok: #b4e04e; --bad: #ff9d92;
   color-scheme: dark;
@@ -222,7 +223,7 @@ details ol { margin: 0 0 4px; padding-left: 20px; display: grid; gap: 6px; font-
 .btn.primary, .btn.accent { background: none; color: var(--ink); font-weight: 700; text-decoration-thickness: 3px; text-decoration-color: var(--accent); }
 .btn.on, .card.done .btn.on { background: none; color: var(--ok); font-weight: 700; text-decoration: none; }
 .iconbtn { border: 0; background: none; font-size: 26px; }
-.milesin input { background: var(--bg); }
+.milesin input { background: var(--surface); border-color: var(--line-2); font-size: 16px; }
 @keyframes lhp-pop { 0% { transform: scale(1); } 35% { transform: scale(1.18); } 100% { transform: scale(1); } }
 @keyframes lhp-ring { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--ok) 55%, transparent); } 100% { box-shadow: 0 0 0 14px transparent; } }
 @keyframes lhp-glow { 0% { color: #6fe0cf; } 100% { color: inherit; } }
@@ -244,7 +245,7 @@ details ol { margin: 0 0 4px; padding-left: 20px; display: grid; gap: 6px; font-
 .stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .card .actions { gap: 4px; } .actions + .actions { margin-top: -6px; }
 /* Onpace 2.0 */
-.top, .hb { grid-template-columns: minmax(0, 1fr); } .hb-top { min-width: 0; text-transform: none; letter-spacing: 0; font-size: 13px; align-items: center; } .hb-top .who { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; } .hb-top .who svg { width: 56px; height: 56px; flex: none; margin: -6px 0 -6px -8px; } .hb-top .who div { min-width: 0; } .hb-top .who b { display: block; font-family: var(--f-display); font-weight: 800; font-size: 24px; line-height: 1.05; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .hb-top .who span { color: #c3b5db; font-weight: 500; }
+.top, .hb { grid-template-columns: minmax(0, 1fr); } .hb { padding-inline: 16px; } .hb-top .ib:last-child { margin-right: -10px; } .hb-top { min-width: 0; text-transform: none; letter-spacing: 0; font-size: 13px; align-items: center; } .hb-top .who { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; } .hb-top .who svg { width: 56px; height: 56px; flex: none; margin: -6px 0 -6px -8px; } .hb-top .who div { min-width: 0; } .hb-top .who b { display: block; font-family: var(--f-display); font-weight: 800; font-size: 24px; line-height: 1.2; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .hb-top .who span { color: #c3b5db; font-weight: 500; }
 .ib { width: 44px; height: 44px; flex: none; border: 0; border-radius: 12px; background: none; color: var(--ink); display: inline-grid; place-items: center; padding: 0; } .ib[hidden] { display: none; } .ib svg, .ico { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; display: block; flex: none; } .hb .ib { color: #6fe0cf; } .ib:hover { background: color-mix(in srgb, var(--accent) 18%, transparent); } .card .ib { color: var(--muted); }
 .card .actions { align-items: center; } .btn .ico { display: inline-block; vertical-align: -5px; margin-right: 6px; width: 20px; height: 20px; }
 .seg { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0; border-bottom: 2px solid var(--line); } .seg button { border: 0; border-bottom: 3px solid transparent; margin-bottom: -2px; background: none; color: var(--muted); font-weight: 600; font-size: 15px; min-height: 48px; padding: 0 4px; } .seg button[aria-pressed="true"] { color: var(--ink); border-bottom-color: var(--accent); font-weight: 700; } .seg.col { grid-auto-flow: row; }
@@ -663,7 +664,7 @@ function missClick(a, el) {
 }
 
 /* ---------- Onpace 2.0: mark, symbols, settings, goal slider, share picture ---------- */
-const VERSION = '2.0.0', APP = { id: 'leeds', log: LS_KEY, unit: 'lhp-unit', runs: 'lhp-runs', look: 'lhp-look', big: 'lhp-big', goal: 'lhp-goal' }, HOME = 'lumleymot.github.io/onpace/start';
+const VERSION = '2.1.0', APP = { id: 'leeds', log: LS_KEY, unit: 'lhp-unit', runs: 'lhp-runs', look: 'lhp-look', big: 'lhp-big', goal: 'lhp-goal' }, HOME = 'lumleymot.github.io/onpace/start';
 const MARK = `<path d="M11.8 73.6A37 37 0 1 1 84.1 73.6" fill="none" stroke="#5b4283" stroke-width="7" stroke-linecap="round"/><path d="M11.8 73.6A37 37 0 0 1 70.7 36.8" fill="none" stroke="#6fe0cf" stroke-width="7" stroke-linecap="round"/><circle cx="70.8" cy="36.8" r="8" fill="#fff6ee"/><circle cx="70.8" cy="36.8" r="3.4" fill="#1f8f80"/><g transform="translate(11.5 21.1) scale(.76)"><path d="M12 74V61C12 39 28 22 48 22S84 39 84 61V74Q84 77.5 80.5 77.5H15.5Q12 77.5 12 74Z" fill="#b94a30"/><path d="M39.5 26.5H56.5L61.5 39L48 47L34.5 39Z" fill="#ffb08c"/><path d="M34 28.5L29.5 40.5L18 44C21 37 27 31.5 34 28.5ZM62 28.5L66.5 40.5L78 44C75 37 69 31.5 62 28.5Z" fill="#f0835d"/><path d="M16.5 48.5L28 45L31 58L27 73.5H16V63C16 58 15.7 52.5 16.5 48.5ZM79.5 48.5L68 45L65 58L69 73.5H80V63C80 58 80.3 52.5 79.5 48.5Z" fill="#ffb08c"/><path d="M48 42C61 42 69 50 69 60.5C69 71 61 77.5 48 77.5S27 71 27 60.5C27 50 35 42 48 42Z" fill="#c8f25c"/><path d="M21 77.5C15.5 77.5 14 72.5 17.5 70C21 67.7 26.5 68.5 28.5 72C30 75 28.5 77.5 25.5 77.5ZM75 77.5C80.5 77.5 82 72.5 78.5 70C75 67.7 69.5 68.5 67.5 72C66 75 67.5 77.5 70.5 77.5Z" fill="#8cba36"/><circle cx="38" cy="59.5" r="10.4" fill="#fff6ee"/><circle cx="58" cy="59.5" r="10.4" fill="#fff6ee"/><circle cx="38.6" cy="59.5" r="4.8" fill="#2a1745"/><circle cx="57.4" cy="59.5" r="4.8" fill="#2a1745"/><path d="M44.3 71.5Q48 74.5 51.7 71.5" fill="none" stroke="#2a1745" stroke-width="2.3" stroke-linecap="round"/></g>`;
 const mark = () => '<svg viewBox="4 20 88 66" aria-hidden="true">' + MARK + '</svg>';
 const ICO = {
