@@ -14,11 +14,14 @@
 .note.clash { color: var(--ink); font-weight: 600; }
 /* week arrows and swipe */
 .weeknav .iconbtn { width: 64px; min-width: 64px; height: 60px; min-height: 60px; font-size: 46px; line-height: 1; }
-#main { overflow-x: clip; touch-action: pan-y pinch-zoom; }
-@media (prefers-reduced-motion: no-preference) {
-  .from-r { animation: wk-r .2s ease-out; } .from-l { animation: wk-l .2s ease-out; }
-  @keyframes wk-r { from { transform: translateX(36px); opacity: .3; } } @keyframes wk-l { from { transform: translateX(-36px); opacity: .3; } }
-}
+html, body { overflow-x: clip; } #main { touch-action: pan-y pinch-zoom; }
+.sessions-wrap { will-change: transform; }
+.wkbar { position: fixed; left: 0; right: 0; top: 0; z-index: 6; background: var(--bg); border-bottom: 1px solid var(--line); padding-top: env(safe-area-inset-top, 0px); transform: translateY(-110%); visibility: hidden; transition: transform .2s ease-out, visibility 0s .2s; }
+.wkbar.show { transform: none; visibility: visible; transition: transform .2s ease-out; }
+.wkbar .in { max-width: 640px; margin: 0 auto; display: grid; grid-template-columns: 56px 1fr 56px; align-items: center; min-height: 44px; }
+.wkbar .t { text-align: center; font-size: 13px; color: var(--muted); } .wkbar .t b { color: var(--ink); font-size: 14px; margin-right: 6px; }
+.wkbar button { min-height: 44px; border: 0; background: none; color: var(--ink); font-size: 28px; line-height: 1; padding: 0; } .wkbar button:disabled { opacity: .3; }
+@media (prefers-reduced-motion: reduce) { .wkbar, .wkbar.show { transition: none; } }
 </style><meta name="theme-color" content="#0a1428">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -241,6 +244,7 @@ details ol { margin: 0 0 4px; padding-left: 20px; display: grid; gap: 6px; font-
   <header class="top" id="top"></header>
   <main id="main"></main>
 </div>
+<div class="wkbar" id="wkbar" aria-label="Week shown"><div class="in"><button data-a="prev" aria-label="Previous week">&#8249;</button><span class="t"></span><button data-a="next" aria-label="Next week">&#8250;</button></div></div>
 <nav class="tabs" aria-label="Sections"><div class="in" role="tablist">
   <button role="tab" data-tab="week" aria-selected="true">Week</button>
   <button role="tab" data-tab="plan" aria-selected="false">Plan</button>
@@ -1089,31 +1093,65 @@ function render(scrollTop) {
   applyAdj();
   $('#main').innerHTML = state.tab === 'setup' ? setupView() : gt(state.tab === 'week' ? weekView() : state.tab === 'plan' ? planView() : pacesView());
   document.querySelectorAll('.tabs button').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === state.tab)));
-  updateHeader();
+  if (!state.noHead) updateHeader();
   if (scrollTop) window.scrollTo(0, 0);
+  weekBar();
   if (state.tab !== 'setup') state.sure = false;
 }
 
 /* ---------- moving between weeks ---------- */
-function goWeek(step) {
-  const n = Math.min(PLAN.weeks.length, Math.max(1, state.week + step));
-  if (n === state.week) { toast(step < 0 ? 'This is the first week.' : 'This is the last week.'); return; }
-  state.week = n; state.panel = null; render(false);
-  const wrap = $('.sessions-wrap'); if (!wrap) return;
-  if (wrap.getBoundingClientRect().top < 0) window.scrollTo(0, wrap.getBoundingClientRect().top + window.scrollY - 8);
-  wrap.classList.add(step > 0 ? 'from-r' : 'from-l');
+const calm = () => !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+const wrapEl = () => (state.tab === 'week' ? $('.sessions-wrap') : null);
+const slide = (el, from, to, ms, ease) => { if (calm() || !el || !el.animate) return Promise.resolve();
+  return el.animate([{ transform: 'translateX(' + from + 'px)', opacity: 1 - Math.min(0.75, Math.abs(from) / 420) }, { transform: 'translateX(' + to + 'px)', opacity: 1 - Math.min(0.75, Math.abs(to) / 420) }], { duration: ms, easing: ease, fill: 'forwards' }).finished.catch(() => {}); };
+let turning = false;
+async function goWeek(step, from) {
+  if (turning) return; const x = from || 0, el = wrapEl(), n = state.week + step;
+  if (n < 1 || n > PLAN.weeks.length) { toast(step < 0 ? 'This is the first week.' : 'This is the last week.'); if (x) settle(x); return; }
+  turning = true;
+  try {
+    const w = window.innerWidth, out = x ? -step * w : -step * 70;
+    await slide(el, x, out, x ? Math.max(90, 200 * (1 - Math.abs(x) / w)) : 90, 'ease-out');
+    state.week = n; state.panel = null; state.noHead = true; render(false); state.noHead = false;
+    const nw = wrapEl();
+    if (nw && nw.getBoundingClientRect().top < 0) window.scrollTo(0, nw.getBoundingClientRect().top + window.scrollY - 8);
+    weekBar();
+    await slide(nw, step * (x ? 120 : 70), 0, 220, 'cubic-bezier(.2,.8,.2,1)');
+    if (nw && nw.getAnimations) nw.getAnimations().forEach((a) => a.cancel());
+  } finally { state.noHead = false; turning = false; }
 }
+async function settle(x) { const el = wrapEl(); if (!el) return; el.style.transform = ''; el.style.opacity = ''; await slide(el, x, 0, 220, 'cubic-bezier(.2,.8,.2,1)'); if (el.getAnimations) el.getAnimations().forEach((a) => a.cancel()); }
 let sw = null;
 const swMain = document.getElementById('main');
 swMain.addEventListener('touchstart', (e) => {
-  const t = e.touches[0], edge = 24;
-  sw = state.tab === 'week' && e.touches.length === 1 && t.clientX > edge && t.clientX < window.innerWidth - edge && !e.target.closest('input, select') ? { x: t.clientX, y: t.clientY, at: Date.now() } : null;
+  const t = e.touches[0], edge = 24; if (e.touches.length > 1) { if (sw && sw.on) settle(sw.dx); sw = null; return; }
+  sw = !turning && wrapEl() && t.clientX > edge && t.clientX < window.innerWidth - edge && !e.target.closest('input, select') ? { x: t.clientX, y: t.clientY, dx: 0, on: false, px: t.clientX, pt: e.timeStamp, v: 0 } : null;
 }, { passive: true });
-swMain.addEventListener('touchcancel', () => { sw = null; });
+swMain.addEventListener('touchmove', (e) => {
+  if (!sw) return; const t = e.touches[0], dx = t.clientX - sw.x, dy = t.clientY - sw.y;
+  if (!sw.on) { if (Math.abs(dy) > 12 && Math.abs(dy) >= Math.abs(dx)) { sw = null; return; } if (Math.abs(dx) < 10 || Math.abs(dx) < 1.5 * Math.abs(dy)) return; sw.on = true; sw.x += dx > 0 ? 10 : -10; }
+  const raw = t.clientX - sw.x, end = (raw > 0 && state.week <= 1) || (raw < 0 && state.week >= PLAN.weeks.length), dtm = e.timeStamp - sw.pt;
+  if (dtm > 0) { sw.v = 0.6 * (t.clientX - sw.px) / dtm + 0.4 * sw.v; sw.px = t.clientX; sw.pt = e.timeStamp; }
+  sw.dx = end ? raw * 0.25 : raw; const el = wrapEl(); if (!el) { sw = null; return; }
+  if (!calm()) { el.style.transform = 'translateX(' + sw.dx + 'px)'; el.style.opacity = String(1 - Math.min(0.75, Math.abs(sw.dx) / 420)); }
+}, { passive: true });
+swMain.addEventListener('touchcancel', () => { if (sw && sw.on) settle(sw.dx); sw = null; });
 swMain.addEventListener('touchend', (e) => {
-  if (!sw) return; const t = e.changedTouches[0], dx = t.clientX - sw.x, dy = t.clientY - sw.y, quick = Date.now() - sw.at < 800; sw = null;
-  if (quick && Math.abs(dx) > 60 && Math.abs(dx) > 2 * Math.abs(dy)) goWeek(dx < 0 ? 1 : -1);
+  if (!sw) return; const s = sw; sw = null; if (!s.on) return;
+  const v = e.timeStamp - s.pt > 80 ? 0 : s.v, far = Math.abs(s.dx) > window.innerWidth * 0.28, flick = Math.abs(s.dx) > 30 && Math.abs(v) > 0.35 && v * s.dx > 0, end = (s.dx > 0 && state.week <= 1) || (s.dx < 0 && state.week >= PLAN.weeks.length);
+  if (end) { settle(s.dx); if (Math.abs(s.dx) > 15) toast(s.dx > 0 ? 'This is the first week.' : 'This is the last week.'); return; }
+  if (far || flick) goWeek(s.dx < 0 ? 1 : -1, s.dx); else settle(s.dx);
 }, { passive: true });
+/* the slim bar that keeps the week in view */
+function weekBar() {
+  const bar = $('#wkbar'), nav = state.tab === 'week' ? $('.weeknav') : null, show = !!nav && nav.getBoundingClientRect().bottom < 6;
+  if (show) { const wk = PLAN.weeks[state.week - 1], a = pd(wk.start), b = pd(plusD(wk.start, 6)); const t = 'Week ' + wk.n + '|' + (a.getMonth() === b.getMonth() ? a.getDate() + '–' + dm(b) : dm(a) + ' – ' + dm(b)) + (wk.n === weekOfDate(today) && today >= startD ? ' · this week' : '');
+    if (bar.dataset.t !== t) { bar.dataset.t = t; const p = t.split('|'); bar.querySelector('.t').innerHTML = '<b>' + esc(p[0]) + '</b> ' + esc(p[1]); }
+    bar.querySelector('[data-a=prev]').disabled = wk.n <= 1; bar.querySelector('[data-a=next]').disabled = wk.n >= PLAN.weeks.length; }
+  bar.classList.toggle('show', show); bar.inert = !show;
+}
+let barT = false;
+window.addEventListener('scroll', () => { if (barT) return; barT = true; requestAnimationFrame(() => { barT = false; weekBar(); }); }, { passive: true });
 
 /* ---------- events ---------- */
 document.addEventListener('click', (e) => {
