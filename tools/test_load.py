@@ -39,5 +39,6 @@ with sync_playwright() as pw:
     for own in (True,False):
         for w,sch,bg in ((390,'light',False),(390,'dark',False),(320,'light',False),(320,'light',True)):
             p=new(own,day='2027-01-13' if not own else '2027-01-13',w=w,scheme=sch,big=bg); lg(p,'r03-tue'); p.click('#s-r03-tue [data-v=hard]'); x=p.evaluate(CON); ok(not x,f'E {"own" if own else "shared"} {w} {sch}{" large" if bg else ""} fits',x)
+            h=p.locator('.who span').first.bounding_box()['height']; ok(h<(42 if bg else 26),f'F {"own" if own else "shared"} {w} {sch}{" large" if bg else ""} the line under the race name fits',h)
             if SHOT: p.evaluate('scrollTo(0,0)'); p.wait_for_timeout(200); p.screenshot(path=f'{SHOT}/{"o" if own else "s"}{w}{sch}{"b" if bg else ""}.png',full_page=True)
     ok(not er,'Z1 no page errors',er[:3]); b.close()
