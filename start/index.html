@@ -28,8 +28,8 @@ html, body { overflow-x: clip; } #main { touch-action: pan-y pinch-zoom; }
 <style>.sbtint{position:fixed;top:0;left:0;right:0;height:12px;z-index:9;pointer-events:none;background-color:#2a1745;-webkit-background-clip:text;background-clip:text}@media print{.sbtint{display:none}}</style>
 <meta name="apple-mobile-web-app-title" content="SteadyAway">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icon-180.png">
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png?v=2">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=2">
 </head><body>
 <title>SteadyAway</title>
 <link rel="preload" href="lib/public-sans.woff2" as="font" type="font/woff2" crossorigin>
@@ -37,7 +37,7 @@ html, body { overflow-x: clip; } #main { touch-action: pan-y pinch-zoom; }
 <style>
 /* Layout: one narrow column, big countdown on top, three tabs pinned to the bottom (Week, Plan, Paces). */
 :root {
-  --bg: #f5f2f9;
+  --bg: #f5f2f9; --glass: rgba(255, 255, 255, .92); --glass-bg: rgba(245, 242, 249, .92);
   --surface: #ffffff;
   --surface-2: #e7e0f1;
   --ink: #201634;
@@ -65,14 +65,14 @@ html, body { overflow-x: clip; } #main { touch-action: pan-y pinch-zoom; }
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #180d2a; --surface: #25163d; --surface-2: #35224f; --ink: #f3edfb; --muted: #b6a9cc; --line: #3d2b5b; --rail: #4d3a6e; --line-2: #6a5590;
+    --bg: #180d2a; --glass: rgba(37, 22, 61, .92); --glass-bg: rgba(24, 13, 42, .92); --surface: #25163d; --surface-2: #35224f; --ink: #f3edfb; --muted: #b6a9cc; --line: #3d2b5b; --rail: #4d3a6e; --line-2: #6a5590;
     --accent: #6fe0cf; --accent-ink: #0e2b28; --now: #ff9a73; --now-ink: #2a1204; --cut: #6b54a0; --blue: #b79bff;
     --c-easy: #6fe0cf; --c-quality: #ffcf70; --c-long: #b79bff; --c-parkrun: #b6a9cc; --c-test: #ff9ccb; --c-race: #f3edfb; --ok: #b4e04e; --bad: #ff9d92;
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
-  --bg: #180d2a; --surface: #25163d; --surface-2: #35224f; --ink: #f3edfb; --muted: #b6a9cc; --line: #3d2b5b; --rail: #4d3a6e; --line-2: #6a5590;
+  --bg: #180d2a; --glass: rgba(37, 22, 61, .92); --glass-bg: rgba(24, 13, 42, .92); --surface: #25163d; --surface-2: #35224f; --ink: #f3edfb; --muted: #b6a9cc; --line: #3d2b5b; --rail: #4d3a6e; --line-2: #6a5590;
     --accent: #6fe0cf; --accent-ink: #0e2b28; --now: #ff9a73; --now-ink: #2a1204; --cut: #6b54a0; --blue: #b79bff;
     --c-easy: #6fe0cf; --c-quality: #ffcf70; --c-long: #b79bff; --c-parkrun: #b6a9cc; --c-test: #ff9ccb; --c-race: #f3edfb; --ok: #b4e04e; --bad: #ff9d92;
   color-scheme: dark;
@@ -310,6 +310,10 @@ details ol { margin: 0 0 4px; padding-left: 20px; display: grid; gap: 6px; font-
 /* 2.5: how it felt, pause */
 .feel { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; font-size: 14px; color: var(--ink-2, var(--muted)); } .feel span { flex: 1 0 100%; } .feel button { min-height: 44px; border: 0; border-bottom: 3px solid var(--line); background: none; color: var(--ink); font: inherit; font-weight: 500; padding: 0 2px; cursor: pointer; } .feel button[aria-pressed="true"] { border-bottom-color: var(--accent); font-weight: 700; } .srow.pz { border-top: 1px solid var(--line); }
 .hb-top .who span .tg { display: inline; font-style: normal; font-size: inherit; color: inherit; } @media (max-width: 345px) { .hb-top .who span .tg { display: none; } }
+/* 2.7: depth on the dial and slider, frosted bars where the page scrolls behind them */
+.sr::-webkit-slider-runnable-track { box-shadow: inset 0 1px 2px rgba(32, 16, 54, .28); } .sr::-moz-range-track { box-shadow: inset 0 1px 2px rgba(32, 16, 54, .28); } .sr::-webkit-slider-thumb { box-shadow: 0 3px 8px rgba(32, 16, 54, .4), 0 1px 2px rgba(32, 16, 54, .3); } .sr::-moz-range-thumb { box-shadow: 0 3px 8px rgba(32, 16, 54, .4), 0 1px 2px rgba(32, 16, 54, .3); }
+@supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) { .tabs { background: var(--glass); -webkit-backdrop-filter: blur(18px) saturate(1.4); backdrop-filter: blur(18px) saturate(1.4); } .wkbar { background: var(--glass-bg); -webkit-backdrop-filter: blur(18px) saturate(1.4); backdrop-filter: blur(18px) saturate(1.4); } }
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) { .tabs { background: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none; } .wkbar { background: var(--bg); -webkit-backdrop-filter: none; backdrop-filter: none; } }
 </style>
 
 <!-- iPhone reads the status bar colour from this strip. It paints nothing itself. -->
@@ -694,10 +698,11 @@ function hero() {
     <div class="hb-top"><div class="who">${mark()}<div><b>${esc(SU.raceName || RACES[SU.race].name)}</b><span>SteadyAway · ${days} ${days === 1 ? 'day' : 'days'}<i class="tg"> to go</i></span></div></div>${ib('share', 'share', 'Share your progress')}${state.tab === 'settings' ? ib('back', 'x', 'Close settings') : ib('settings', 'gear', 'Settings')}</div>
     <div class="dial">
       <svg viewBox="0 0 340 196" role="img" aria-label="On track for ${hmm(e.sec)} against a goal of ${hmm(GOAL)}">${ticks}
-        <path d="M40 176 A130 130 0 0 1 300 176" fill="none" stroke="#4a3370" stroke-width="10" stroke-linecap="round"/>
-        <path d="M40 176 A130 130 0 0 1 ${k[0]} ${k[1]}" fill="none" stroke="#6fe0cf" stroke-width="10" stroke-linecap="round"/>
+        <defs><linearGradient id="dg" x1="40" y1="176" x2="${k[0]}" y2="${Math.min(170, k[1])}" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#3cb8a8"/><stop offset="1" stop-color="#8ff2e2"/></linearGradient><radialGradient id="dw"><stop offset="0" stop-color="#6fe0cf" stop-opacity=".5"/><stop offset="1" stop-color="#6fe0cf" stop-opacity="0"/></radialGradient><filter id="ds" x="-50%" y="-50%" width="200%" height="220%"><feDropShadow dx="0" dy="2" stdDeviation="2.2" flood-color="#12071f" flood-opacity=".65"/></filter></defs>
+        <path d="M40 176 A130 130 0 0 1 300 176" fill="none" stroke="#1d0f33" stroke-width="11.500" stroke-linecap="round"/><path d="M40 177.200 A130 130 0 0 1 300 177.200" fill="none" stroke="#523a7b" stroke-width="9" stroke-linecap="round"/>
+        <path d="M40 176 A130 130 0 0 1 ${k[0]} ${k[1]}" fill="none" stroke="url(#dg)" stroke-width="10" stroke-linecap="round"/>
         <circle cx="${g[0]}" cy="${g[1]}" r="7" fill="#2a1745" stroke="#fff6ee" stroke-width="2.5"/>
-        <circle cx="${k[0]}" cy="${k[1]}" r="12.5" fill="#2a1745"/><circle cx="${k[0]}" cy="${k[1]}" r="10" fill="#fff6ee"/><circle cx="${k[0]}" cy="${k[1]}" r="4.2" fill="#1f8f80"/>
+        <circle cx="${k[0]}" cy="${k[1]}" r="24" fill="url(#dw)"/><circle cx="${k[0]}" cy="${k[1]}" r="10.500" fill="#fff6ee" filter="url(#ds)"/><circle cx="${k[0]}" cy="${k[1]}" r="4.2" fill="#1f8f80"/>
       </svg>
       <div class="dial-c"><span>On track for</span><b>${hmm(e.sec)}</b></div>
       <span class="dl l">${hmm(lo)}</span><span class="dl r">${hmm(hi)}</span><span class="dl g">goal ${hmm(GOAL)}</span>
@@ -1103,7 +1108,7 @@ function missClick(a, el) {
 }
 
 /* ---------- SteadyAway 2.0: mark, symbols, settings, goal slider, share picture ---------- */
-const VERSION = '2.6.1', APP = { id: 'start', log: LS_KEY, unit: 'onpace-start-unit', runs: 'onpace-start-runs', look: 'onpace-start-look', big: 'onpace-start-big', setup: SETUP_KEY }, HOME = 'lumleymot.github.io/onpace/start';
+const VERSION = '2.7.0', APP = { id: 'start', log: LS_KEY, unit: 'onpace-start-unit', runs: 'onpace-start-runs', look: 'onpace-start-look', big: 'onpace-start-big', setup: SETUP_KEY }, HOME = 'lumleymot.github.io/onpace/start';
 const MARK = `<path d="M11.8 73.6A37 37 0 1 1 84.1 73.6" fill="none" stroke="#5b4283" stroke-width="7" stroke-linecap="round"/><path d="M11.8 73.6A37 37 0 0 1 70.7 36.8" fill="none" stroke="#6fe0cf" stroke-width="7" stroke-linecap="round"/><circle cx="70.8" cy="36.8" r="8" fill="#fff6ee"/><circle cx="70.8" cy="36.8" r="3.4" fill="#1f8f80"/><g transform="translate(11.5 21.1) scale(.76)"><path d="M12 74V61C12 39 28 22 48 22S84 39 84 61V74Q84 77.5 80.5 77.5H15.5Q12 77.5 12 74Z" fill="#b94a30"/><path d="M39.5 26.5H56.5L61.5 39L48 47L34.5 39Z" fill="#ffb08c"/><path d="M34 28.5L29.5 40.5L18 44C21 37 27 31.5 34 28.5ZM62 28.5L66.5 40.5L78 44C75 37 69 31.5 62 28.5Z" fill="#f0835d"/><path d="M16.5 48.5L28 45L31 58L27 73.5H16V63C16 58 15.7 52.5 16.5 48.5ZM79.5 48.5L68 45L65 58L69 73.5H80V63C80 58 80.3 52.5 79.5 48.5Z" fill="#ffb08c"/><path d="M48 42C61 42 69 50 69 60.5C69 71 61 77.5 48 77.5S27 71 27 60.5C27 50 35 42 48 42Z" fill="#c8f25c"/><path d="M21 77.5C15.5 77.5 14 72.5 17.5 70C21 67.7 26.5 68.5 28.5 72C30 75 28.5 77.5 25.5 77.5ZM75 77.5C80.5 77.5 82 72.5 78.5 70C75 67.7 69.5 68.5 67.5 72C66 75 67.5 77.5 70.5 77.5Z" fill="#8cba36"/><circle cx="38" cy="59.5" r="10.4" fill="#fff6ee"/><circle cx="58" cy="59.5" r="10.4" fill="#fff6ee"/><circle cx="38.6" cy="59.5" r="4.8" fill="#2a1745"/><circle cx="57.4" cy="59.5" r="4.8" fill="#2a1745"/><path d="M44.3 71.5Q48 74.5 51.7 71.5" fill="none" stroke="#2a1745" stroke-width="2.3" stroke-linecap="round"/></g>`;
 const mark = () => '<svg viewBox="4 20 88 66" aria-hidden="true">' + MARK + '</svg>';
 const ICO = {
@@ -1214,8 +1219,8 @@ function drawShot() {
     x.fillStyle = '#2a1745'; x.fillRect(0, 0, 1080, 1350); x.drawImage(logo, 50, 48, 190, 142.5);
     let nm = document.querySelector('.hb-top .who b').textContent; x.font = '800 62px ' + D; while (nm.length > 4 && x.measureText(nm).width > 770) nm = nm.slice(0, -2).trim() + '\u2026';
     say(nm, 262, 122, 62, 800, '#fff', 'left', D); say(days + (days === 1 ? ' day' : ' days') + ' to go', 262, 172, 34, 500, '#c3b5db');
-    const cx = 540, cy = 730, r = 370, a0 = Math.PI, a = a0 + Math.PI * f; x.lineCap = 'round'; x.lineWidth = 44; x.strokeStyle = '#5b4283'; x.beginPath(); x.arc(cx, cy, r, a0, 2 * Math.PI); x.stroke(); x.strokeStyle = '#6fe0cf'; x.beginPath(); x.arc(cx, cy, r, a0, a); x.stroke();
-    const dot = (px, py, R, col) => { x.fillStyle = col; x.beginPath(); x.arc(px, py, R, 0, 7); x.fill(); }, kx = cx + r * Math.cos(a), ky = cy + r * Math.sin(a); dot(kx, ky, 48, '#2a1745'); dot(kx, ky, 40, '#fff6ee'); dot(kx, ky, 17, '#1f8f80');
+    const cx = 540, cy = 730, r = 370, a0 = Math.PI, a = a0 + Math.PI * f, kx0 = cx + r * Math.cos(a), ky0 = Math.min(cy - 1, cy + r * Math.sin(a)); x.lineCap = 'round'; x.lineWidth = 44; x.strokeStyle = '#5b4283'; x.beginPath(); x.arc(cx, cy, r, a0, 2 * Math.PI); x.stroke(); const mg = x.createLinearGradient(cx - r, cy, kx0, ky0); mg.addColorStop(0, '#3cb8a8'); mg.addColorStop(1, '#8ff2e2'); x.strokeStyle = mg; x.beginPath(); x.arc(cx, cy, r, a0, a); x.stroke();
+    const dot = (px, py, R, col) => { x.fillStyle = col; x.beginPath(); x.arc(px, py, R, 0, 7); x.fill(); }, kx = cx + r * Math.cos(a), ky = cy + r * Math.sin(a); x.save(); x.shadowColor = 'rgba(18,7,31,.65)'; x.shadowBlur = 22; x.shadowOffsetY = 8; dot(kx, ky, 41, '#fff6ee'); x.restore(); dot(kx, ky, 17, '#1f8f80');
     if (times) { say('On track for', cx, 520, 38, 600, '#c3b5db', 'center'); say(hmm(e.sec), cx, 690, 190, 800, '#fff', 'center', D); say('Goal ' + hmm(GOAL), cx, 760, 40, 600, '#6fe0cf', 'center'); }
     else { say('Key runs done', cx, 520, 38, 600, '#c3b5db', 'center'); say(t.doneReq + ' of ' + t.req, cx, 690, 170, 800, '#fff', 'center', D); }
     x.fillStyle = '#f5f2f9'; x.beginPath(); x.moveTo(0, 900); x.arcTo(0, 860, 60, 860, 50); x.lineTo(1030, 860); x.arcTo(1080, 860, 1080, 910, 50); x.lineTo(1080, 1350); x.lineTo(0, 1350); x.closePath(); x.fill();
