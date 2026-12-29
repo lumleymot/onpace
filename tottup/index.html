@@ -197,6 +197,11 @@ label.f input,label.f select{height:44px;border:1px solid var(--edge);border-rad
   .scroll{overflow:visible}
 }
 #disc .row{flex-wrap:wrap;gap:8px 12px}#disc .row strong{flex:1 0 auto!important}.card>.pill{align-self:flex-start}.btn.full{display:flex;align-items:center;justify-content:center}#coming .row{margin-bottom:-8px}
+.sbar{position:sticky;top:0;z-index:7}.sbar .ini{flex:none;width:40px;height:40px;border-radius:12px;background:#fff;color:#14213d;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px}.sbar>div{min-width:0}.sbar #sbname{display:block;color:#fff;font-size:20px;font-weight:800;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pow{display:flex;align-items:center;justify-content:center;gap:6px;font-size:13px;color:var(--mute);padding:6px 0 2px}.pow .ic{width:22px;height:22px}.pow b{color:var(--ink)}
+.cut{border:0;border-top:1px solid var(--line);width:100%;margin:4px 0}.det{display:flex;flex-direction:column;gap:6px;border-left:3px solid var(--line);padding-left:12px}.det .lnk{min-height:36px}.qf input[readonly],.line input[readonly]{background:#f3f4f6;border-color:var(--line)}
+.inhelp .line{background:#fff}.inhelp .chips .btn{background:#fff}.gl.neg{color:var(--warn)}.tabs.t3 button{font-size:12px;padding:0 2px}
+.who{flex-wrap:wrap}.cbar{display:flex;align-items:flex-end;gap:4px;height:74px}.cbar i{flex:1;background:var(--blue);border-radius:3px 3px 0 0;display:block}.cbar i.neg{background:var(--warn);border-radius:0 0 3px 3px}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#14213d">
@@ -215,7 +220,7 @@ label.f input,label.f select{height:44px;border:1px solid var(--edge);border-rad
 
 <script id="engine">
 var PL = (function () {
-  var VERSION = '0.15.2';
+  var VERSION = '0.16.0';
   var MAX_LINES = 10, MAX_SCEN = 3, MAX_COSTS = 12;
   var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
@@ -304,7 +309,9 @@ var PL = (function () {
     });
     out.shop.costs = (Array.isArray(s.costs) ? s.costs : [{ name: 'Fixed costs', kind: 'fixed', amount: s.fixed }]).slice(0, MAX_COSTS).map(function (c, i) {
       var kind = c && (c.kind === 'pct' || c.kind === 'order') ? c.kind : 'fixed';
-      return { name: String((c && c.name) || 'Cost ' + (i + 1)).slice(0, 40), kind: kind, amount: num(c && c.amount, 0, kind === 'pct' ? 100 : 1e9, 0) };
+      var o = { name: String((c && c.name) || 'Cost ' + (i + 1)).slice(0, 40), kind: kind, amount: num(c && c.amount, 0, kind === 'pct' ? 100 : 1e9, 0) };
+      if (kind === 'fixed' && c && c.eq) { o.eq = { price: num(c.eq.price, 0, 1e9, 0), years: num(c.eq.years, 0.5, 40, 4) }; o.amount = spread(o.eq.price, o.eq.years); }
+      return o;
     });
     out.shop.perOrder = num(s.perOrder, 0.1, 1000, 1); out.shop.cash = num(s.cash, -1e9, 1e9, 0);
     out.shop.custDays = num(s.custDays, 0, 180, 0); out.shop.suppDays = num(s.suppDays, 0, 180, 0);
@@ -320,7 +327,7 @@ var PL = (function () {
       out.scenarios.push({ name: String(sc.name || 'Scenario ' + (i + 1)).slice(0, 30), lv: cleanLv(lv, false), over: o, off: off });
     });
     out.sel = Math.round(num(raw.sel, -1, out.scenarios.length - 1, out.scenarios.length ? 0 : -1));
-    out.focus = FOCUS[raw.focus] ? raw.focus : 'both'; out.help = cleanHelp(raw.help); out.horizon = cleanHorizon(raw.horizon);
+    out.focus = FOCUS[raw.focus] ? raw.focus : 'both'; out.help = cleanHelp(raw.help); out.horizon = cleanHorizon(raw.horizon); if (raw.buy) out.buy = cleanBuy(raw.buy); if (raw.goal) out.goal = cleanGoal(raw.goal); if (raw.bank) out.bank = cleanBank(raw.bank); if (/^(target|buy|cash|see)$/.test(raw.aim)) out.aim = raw.aim;
     return out;
   }
   function cleanLv(lv, lineOnly) {
@@ -553,6 +560,56 @@ var PL = (function () {
       sales: { orders: hv(sl.orders), spend: hv(sl.spend) }, goods: { mode: g.mode === 'each' ? 'each' : 'share', pence: num(g.pence, 0, 100, 0), each: hv(g.each) } };
   }
   // Costs the owner knows are coming. bills is pounds more a month. goods is a percentage rise in what the things sold cost. from is the month it starts, 1 to 12.
+  // Buying a piece of equipment. The loan is for the whole price, repaid in equal months, at a twelfth of the yearly rate.
+  function cleanBuy(b) {
+    b = b || {};
+    return { name: String(b.name || '').slice(0, 40), cost: num(b.cost, 0, 1e9, 0), extra: num(b.extra, 0, 1e9, 0), years: num(b.years, 0.5, 40, 4), loan: b.loan === true, rate: num(b.rate, 0, 100, 10), term: num(b.term, 0.5, 30, 3) };
+  }
+  function buy(raw) {
+    var b = cleanBuy(raw), life = Math.round(b.years * 12), n = Math.max(1, Math.round(b.term * 12)), i = b.rate / 1200;
+    var pay = b.loan ? (i > 0 ? b.cost * i / (1 - Math.pow(1 + i, -n)) : b.cost / n) : 0, total = b.loan ? pay * n : b.cost;
+    return { life: life, n: n, pay: pay, interest: total - b.cost, total: total, months: b.extra > 0 ? total / b.extra : Infinity, gain: b.extra * life - total, need: total / life, during: b.extra - pay };
+  }
+  // A profit the owner wants to make, by the month or by the year, and what each change alone would have to be to reach it.
+  function cleanGoal(g) { g = g || {}; return { amt: num(g.amt, 0, 1e9, 0), per: g.per === 'year' ? 'year' : 'month' }; }
+  function goal(shop, raw) {
+    var g = cleanGoal(raw), t = totals(shop), want = g.per === 'year' ? g.amt / 12 : g.amt, gap = want - t.profit;
+    function of(b) { return gap > 0 && b > 0 ? gap / b : (gap > 0 ? Infinity : 0); }
+    return { want: want, gap: gap, now: t.profit, price: of(t.sales * (1 - t.rate)), volume: of(t.left), goods: of(t.goods), bills: of(t.bills) };
+  }
+  // Money in the bank over 12 months, every month a normal one. Equipment already bought is spread in the bills but costs no cash now, so it is added back.
+  function cleanBank(b) { b = b || {}; return { open: num(b.open, -1e9, 1e9, 0), set: b.set === true, buy: b.buy === true }; }
+  function bank(shop, list, rawBank, rawBuy) {
+    var k = cleanBank(rawBank), t = totals(shop), z = horizon(shop, list), eq = 0, bal = k.open, out = [], low = { m: 0, bal: bal }, dry = 0;
+    (shop.costs || []).forEach(function (c) { if (c.eq) eq += c.amount; });
+    var b = cleanBuy(rawBuy), B = k.buy && b.cost > 0 ? buy(b) : null;
+    for (var m = 1; m <= 12; m++) {
+      bal += t.profit + eq - z.months[m - 1].hit;
+      if (B) { if (m <= B.life) bal += b.extra; if (b.loan) { if (m <= B.n) bal -= B.pay; } else if (m === 1) bal -= b.cost; }
+      out.push(bal); if (bal < low.bal) low = { m: m, bal: bal }; if (!dry && bal < -0.5) dry = m;
+    }
+    return { open: k.open, months: out, low: low, dry: dry, end: bal };
+  }
+  // Equipment as a monthly cost: the price spread evenly over the years it lasts.
+  function spread(price, years) { return price / (years * 12); }
+  // The detail behind the three totals. Every group is one row of monthly sales and cost. Fees and costs per order go into the groups.
+  var REST = { lines: 'Everything you sell', costs: 'Monthly bills' };
+  function plain(shop) {
+    var co = costOf(shop), out = JSON.parse(JSON.stringify(shop));
+    out.lines = shop.lines.map(function (l) { var rev = l.price * l.units; return { name: l.name, price: rev, cost: l.cost * l.units + rev * co.rate + l.units * co.unit, units: 1 }; });
+    out.costs = (out.costs || []).filter(function (c) { return c.kind !== 'pct' && c.kind !== 'order'; });
+    return out;
+  }
+  function split(shop, key) { var a = shop[key] || []; return a.length > 1 || (a.length === 1 && a[0].name !== REST[key]); }
+  // What a named row takes on comes out of the row for what is not listed yet, until that is used up.
+  function takeRest(shop, key, field, by) {
+    var a = shop[key]; if (!(by > 0)) return;
+    for (var i = 0; i < a.length; i++) if (a[i].name === REST[key]) {
+      a[i][field] = Math.max(0, a[i][field] - by);
+      if (a.length > 1 && (key === 'costs' ? a[i].amount < 0.5 : a[i].price < 0.5 && a[i].cost < 0.5)) a.splice(i, 1);
+      return;
+    }
+  }
   var MAX_HZ = 8;
   function cleanHorizon(raw) {
     return (Array.isArray(raw) ? raw : []).slice(0, MAX_HZ).map(function (c) {
@@ -669,7 +726,7 @@ var PL = (function () {
     return out;
   }
 
-  return { VERSION: VERSION, MAX_LINES: MAX_LINES, MAX_SCEN: MAX_SCEN, MAX_COSTS: MAX_COSTS, TYPES: TYPES, costOf: costOf, template: template, build: build, preset: preset, defaultPicks: defaultPicks, MONTHS: MONTHS, monthName: monthName, lineLevers: lineLevers, dropLine: dropLine, sampleState: sampleState, blankLevers: blankLevers, clean: clean, month: month, year: year, breakeven: breakeven, discountThatPays: discountThatPays, MAX_HZ: MAX_HZ, cleanHorizon: cleanHorizon, horizon: horizon, showTenth: showTenth, scaleShop: scaleShop, discountNeed: discountNeed, UPLIFT: UPLIFT, billsHelp: billsHelp, salesHelp: salesHelp, goodsHelp: goodsHelp, cleanHelp: cleanHelp, focusList: focusList, planSteps: planSteps, totals: totals, levers: levers, testLever: testLever, picture: picture, quickShop: quickShop, priceRise: priceRise, priceToCover: priceToCover, earns: earns, showNeed: showNeed, showLose: showLose, walk: walk, cash: cash, range: range, checks: checks, monthsOn: monthsOn };
+  return { VERSION: VERSION, cleanBuy: cleanBuy, buy: buy, cleanGoal: cleanGoal, goal: goal, cleanBank: cleanBank, bank: bank, spread: spread, REST: REST, plain: plain, split: split, takeRest: takeRest, MAX_LINES: MAX_LINES, MAX_SCEN: MAX_SCEN, MAX_COSTS: MAX_COSTS, TYPES: TYPES, costOf: costOf, template: template, build: build, preset: preset, defaultPicks: defaultPicks, MONTHS: MONTHS, monthName: monthName, lineLevers: lineLevers, dropLine: dropLine, sampleState: sampleState, blankLevers: blankLevers, clean: clean, month: month, year: year, breakeven: breakeven, discountThatPays: discountThatPays, MAX_HZ: MAX_HZ, cleanHorizon: cleanHorizon, horizon: horizon, showTenth: showTenth, scaleShop: scaleShop, discountNeed: discountNeed, UPLIFT: UPLIFT, billsHelp: billsHelp, salesHelp: salesHelp, goodsHelp: goodsHelp, cleanHelp: cleanHelp, focusList: focusList, planSteps: planSteps, totals: totals, levers: levers, testLever: testLever, picture: picture, quickShop: quickShop, priceRise: priceRise, priceToCover: priceToCover, earns: earns, showNeed: showNeed, showLose: showLose, walk: walk, cash: cash, range: range, checks: checks, monthsOn: monthsOn };
 })();
 if (typeof module !== 'undefined') module.exports = PL;
 </script>
@@ -1167,7 +1224,7 @@ if (typeof module !== 'undefined') module.exports = PL;
     return '<input ' + attrs + ' type="' + (f ? 'text' : 'number') + '" inputmode="decimal" autocomplete="off" enterkeyhint="' + (hint || 'done') + '"' + (kind === '\u00a3' ? ' class="wide-in"' : '') + ' value="' + (f ? pf(v, kind) : v) + '">';
   }
 
-  IC.tplan = '<path d="M4 19h16M7 16V9M12 16V5M17 16v-4"/>'; IC.tbiz = '<path d="M4 10l8-6 8 6v10H4z"/><path d="M10 20v-6h4v6"/>'; IC.tmore = '<circle cx="6" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="18" cy="12" r="1.4"/>';
+  IC.tprem = '<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/>'; IC.tplan = '<path d="M4 19h16M7 16V9M12 16V5M17 16v-4"/>'; IC.tbiz = '<path d="M4 10l8-6 8 6v10H4z"/><path d="M10 20v-6h4v6"/>'; IC.tmore = '<circle cx="6" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="18" cy="12" r="1.4"/>';
   IC.maker = '<path d="M14 4l6 6-3 3-6-6zM12.5 8.5L4 17v3h3l8.5-8.5"/>';
   var helpKind = 'bills', pendName = '', staffOpen = false;
   function qw() { return (PL.TYPES[S.shop.type] || PL.TYPES.shop).q; }
@@ -1175,7 +1232,7 @@ if (typeof module !== 'undefined') module.exports = PL;
   function quick(q, keepPlan) {
     var sh = PL.quickShop(q[0], q[1], q[2]); sh.type = S.shop.type;
     if (!S.shop.sample && S.shop.name) sh.name = S.shop.name; else if (pendName) sh.name = pendName;
-    return { app: 'Profit Levers', schema: 1, shop: sh, scenarios: keepPlan ? S.scenarios : [], sel: keepPlan ? S.sel : -1, focus: focus(), help: hp(), horizon: S.horizon || [] };
+    return { app: 'Profit Levers', schema: 1, shop: sh, scenarios: keepPlan ? S.scenarios : [], sel: keepPlan ? S.sel : -1, focus: focus(), help: hp(), horizon: S.horizon || [], buy: S.buy, goal: S.goal, bank: S.bank, aim: S.aim };
   }
   function hp() { if (!S.help || !S.help.bills) S.help = PL.cleanHelp(S.help); return S.help; }
   function focus() { return S.focus === 'sales' || S.focus === 'costs' ? S.focus : 'both'; }
@@ -1442,45 +1499,157 @@ if (typeof module !== 'undefined') module.exports = PL;
   function seen(v) { try { if (v) localStorage.setItem(SEEN, v); return localStorage.getItem(SEEN); } catch (err) { return v || null; } }
   function sbar() {
     var own = !S.shop.sample || pendName;
-    return '<div class="sbar">' + ico('logo') + '<div><b>Tottup</b><span id="sbname">' + (own ? esc(S.shop.name) : (blank ? 'Your business' : 'Sample figures')) + '</span></div></div>';
+    var nm = own ? S.shop.name : (blank ? 'Your business' : S.shop.name.replace(/ \(sample .*\)$/, ''));
+    return '<div class="sbar"><span class="ini" aria-hidden="true">' + esc((nm.replace(/^(the|my) /i, '').match(/[a-z0-9]/i) || ['?'])[0].toUpperCase()) + '</span><div><b id="sbname">' + esc(nm) + '</b>' + (!own && !blank ? '<span>Sample figures</span>' : '') + '</div></div>';
   }
   function tabs3() {
-    var on = view === 'levers' || view === 'test' ? 'levers' : (view === 'more' ? 'more' : 'shop');
-    return '<nav class="tabs t3 noprint" aria-label="Sections">' + [['shop', 'My numbers', 'tbiz', 'start'], ['levers', 'Changes', 'logo', 'home'], ['more', 'Save', 'tmore', 'tmore0']].map(function (t) {
+    var on = view === 'levers' || view === 'test' ? 'levers' : (view === 'more' ? 'more' : (view === 'prem' ? 'prem' : 'shop'));
+    return '<nav class="tabs t3 noprint" aria-label="Sections">' + [['shop', 'My numbers', 'tbiz', 'start'], ['levers', 'Changes', 'logo', 'home'], ['more', 'Save', 'tmore', 'tmore0'], ['prem', 'Premium', 'tprem', 'tabprem']].map(function (t) {
       return '<button data-act="' + (t[0] === 'more' ? 'tabmore' : t[3]) + '" data-tab="' + t[0] + '"' + (t[0] === on ? ' class="on" aria-current="page"' : '') + '>' + ico(t[2]) + '<span>' + t[1] + '</span></button>'; }).join('') + '</nav>';
   }
   function ownPay() {   // the owner's own pay, where the bills helper holds it and still adds up to the bills
-    var H = S.help && S.help.bills; if (blank || !H || !(H.own > 0)) return 0;
+    var H = S.help && S.help.bills; if (blank) return 0;
+    var row = S.shop.sample ? null : (S.shop.costs || []).filter(function (c) { return c.name === 'Your own pay' && c.kind === 'fixed'; })[0]; if (row) return row.amount;
+    if (!H || !(H.own > 0)) return 0;
     return Math.abs(PL.billsHelp(H).total - PL.totals(S.shop).bills) <= 1 ? H.own : 0;
   }
   function leftCard(id) {
-    var t = PL.totals(S.shop), pay = ownPay();
-    return '<div class="card tint" id="' + id + '">' + wrow('<strong>' + (id === 'today' ? 'You make' : 'What is left') + (pay ? ', after your own pay' : '') + '</strong>', '<span id="' + id + 'v" class="' + (blank ? '' : cls(t.profit)) + '">' + (blank ? '\u2013' : money(t.profit) + (id === 'today' ? ' a month' : '')) + '</span>') +
-      '<span class="small" id="' + id + 'w">' + (blank ? 'What comes in, less what it costs, less your bills.' : money(t.sales) + ' less ' + money(t.goods + t.sell) + ' less ' + money(t.bills) + '. Before tax.' + (pay ? '' : ' If your own pay is not in your bills, it comes out of this.')) + '</span></div>';
+    var t = PL.totals(S.shop), pay = ownPay(), blank0 = blank || !(t.sales > 0);
+    return '<div class="card tint" id="' + id + '">' + wrow('<strong>' + (id === 'today' ? 'You make' : 'What is left') + (pay ? ', after your own pay' : '') + '</strong>', '<span id="' + id + 'v" class="' + (blank0 ? '' : cls(t.profit)) + '">' + (blank0 ? '\u2013' : money(t.profit) + (id === 'today' ? ' a month' : '')) + '</span>') +
+      '<span class="small" id="' + id + 'w">' + (blank0 ? 'What comes in, less what it costs, less your bills.' : money(t.sales) + ' less ' + money(t.goods + t.sell) + ' less ' + money(t.bills) + '. Before tax.' + (pay ? '' : ' If your own pay is not in your bills, it comes out of this.')) + '</span></div>';
   }
   function welcomeView() {
     return '<div class="wel">' + ico('logo') + '<h2 class="hero1" style="margin:0">See which change would grow your profit most</h2><div class="ticks" id="explain">' +
       ['Put in a normal month: what comes in, what it costs you and your bills.', 'See four changes ranked by what each is worth to you.', 'Test a change before you make it.'].map(function (x) { return '<div>' + ico('tick') + '<span>' + x + '</span></div>'; }).join('') + '</div>' +
       '<button class="btn pri full" data-act="wown" style="min-height:52px;font-size:16px">Start with my numbers</button><button class="btn line full" data-act="wsample">Look at a sample first</button>' +
-      '<span class="small">No sign-up. Your figures stay on this device. A planning aid, not advice.</span></div>';
+      '<span class="small">No sign-up. Your figures stay on this device. A planning aid, not advice.</span>' + powered() + '</div>';
   }
   function numBox(id, kind, label, hint, v, next) {
-    var open = view === 'help' && helpKind === kind, body = '', none = blank && part[kind] === undefined;
+    var locked = !S.shop.sample && !blank && PL.split(S.shop, kind === 'bills' ? 'costs' : 'lines');
+    var open = view === 'help' && helpKind === kind && !locked, body = '', none = (blank && part[kind] === undefined) || (!blank && kind === 'sales' && v === 0);
     if (blank && !none) v = Math.round(part[kind]);
     if (open) { body = helpView(); body = '<div class="inhelp" id="inhelp">' + body.slice(body.indexOf('</ol>') + 5) + '<button class="btn full" data-act="start">Close without using it</button></div>'; }
-    return '<label class="qf"><b>' + label + ' (\u00a3)</b><span class="small">' + hint + '</span>' + nin('id="' + id + '"', none ? '' : v, '\u00a3', next).replace('value="\u00a30"', none ? 'value=""' : 'value="\u00a30"') + '</label>' +
-      (open ? body : '<button class="btn line full noprint" data-help="' + kind + '">Help me work it out</button>');
+    return '<label class="qf"><b>' + label + ' (\u00a3)</b><span class="small">' + hint + '</span>' + nin('id="' + id + '"' + (locked ? ' readonly' : ''), none ? '' : v, '\u00a3', next).replace('value="\u00a30"', none ? 'value=""' : 'value="\u00a30"') + '</label>' +
+      (locked ? '<span class="small">Added up from your ' + (kind === 'bills' ? 'list' : 'groups') + '.</span>' : open ? body : '<button class="btn line full noprint" data-help="' + kind + '">Help me work it out</button>');
   }
+  // ---- Product groups and separate bills, opened under the boxes when wanted ----
+  var detOpen = { lines: false, costs: false }, buyOpen = false, testOn = -1, CONTACT = '';
+  var BILLS = ['Rent and rates', 'Wages', 'Your own pay', 'Energy and water', 'Insurance', 'Loan repayments', 'Equipment', 'Something else'];
+  function own() {   // the first edit makes the figures the owner's, in plain monthly rows
+    if (blank) { S = quick([0, part.goods || 0, part.bills || 0], false); blank = false; part = {}; seen('own'); }
+    var was = S.shop.sample; S.shop = PL.plain(S.shop);
+    if (was) { S.shop.name = pendName || 'My business'; S.shop.sample = false; S.scenarios = []; S.sel = -1; seen('own'); }
+    S.shop.example = false; S.shop.quick = true;
+  }
+  function applyTotals(q) {   // a typed total replaces its own figures only, and never a list
+    if (S.shop.sample) { S = quick(q, false); return; }
+    var t = PL.totals(S.shop), sh;
+    if ((q[0] !== Math.round(t.sales) || q[1] !== Math.round(t.goods + t.sell)) && !PL.split(S.shop, 'lines')) { S.shop = sh = PL.plain(S.shop); sh.lines = [{ name: PL.REST.lines, price: q[0], cost: q[1], units: 1 }]; }
+    if (q[2] !== Math.round(t.bills) && !PL.split(S.shop, 'costs')) { S.shop = sh = PL.plain(S.shop); sh.costs = q[2] > 0 ? [{ name: PL.REST.costs, kind: 'fixed', amount: q[2] }] : []; }
+  }
+  function fromHelper() {   // where the bills came from the helper, the list starts with the same parts
+    var c = S.shop.costs; if (S.shop.sample || c.length !== 1 || c[0].name !== PL.REST.costs || !S.help) return;
+    var H = S.help.bills, R = PL.billsHelp(H); if (!(R.total > 0) || Math.abs(R.total - c[0].amount) > 1) return;
+    S.shop.costs = [['Rent and rates', H.rent], ['Wages', R.wages], ['Your own pay', R.own], ['Energy and water', H.energy], ['Insurance', H.insurance], ['Something else', H.other]].filter(function (x) { return x[1] > 0; }).map(function (x) { return { name: x[0], kind: 'fixed', amount: x[1] }; });
+  }
+  function rowName(attr, i, name, rest) {
+    return rest ? '<strong style="flex:1;align-self:center">Not listed yet</strong>' : '<label class="f" style="flex:1">Name<input autocomplete="off" enterkeyhint="done" data-' + attr + '="' + i + '" data-k="name" maxlength="40" value="' + esc(name) + '"></label>';
+  }
+  function groupsCard() {
+    var P = PL.plain(S.shop), on = PL.split(S.shop, 'lines'), h;
+    if (!detOpen.lines) {
+      if (blank || !on) return '<button class="lnk noprint" data-act="opengroups">Split by product group</button>';
+      return '<div class="det" id="groups">' + P.lines.map(function (l) { return wrow(esc(l.name === PL.REST.lines ? 'Not listed yet' : l.name), '<span class="' + cls(l.price - l.cost) + '">' + money(l.price - l.cost) + ' left</span>'); }).join('') + '<button class="lnk noprint" data-act="opengroups">Change product groups</button></div>';
+    }
+    h = '<div class="inhelp" id="groups"><h2>Product groups</h2><span class="small">Put similar things together. A few big groups tell you more than a long list.</span>';
+    P.lines.forEach(function (l, i) {
+      var rest = l.name === PL.REST.lines, left = l.price - l.cost;
+      h += '<div class="line"><div class="row">' + rowName('g', i, l.name, rest) + (P.lines.length > 1 && !rest ? '<button class="btn" data-grm="' + i + '" aria-label="Remove ' + esc(l.name) + '" style="align-self:flex-end">Remove</button>' : '') + '</div>' +
+        '<div class="g2"><label class="f">Sales a month' + nin('data-g="' + i + '" data-k="price"' + (rest ? ' readonly' : ''), l.price, '\u00a3') + '</label><label class="f">What they cost you' + nin('data-g="' + i + '" data-k="cost"' + (rest ? ' readonly' : ''), l.cost, '\u00a3') + '</label></div>' +
+        (rest ? '<span class="small">This comes down as you fill in groups.</span>' : '<span class="small gl ' + (left < 0 ? 'neg' : '') + '">' + (l.price > 0 ? (left < 0 ? 'Loses ' + money(-left) + ' a month before any bills.' : 'Leaves ' + money(left) + ', ' + Math.round(left / l.price * 100) + 'p in every \u00a31.') : 'Put in what it sells.') + '</span>') + '</div>';
+    });
+    if (P.lines.length < PL.MAX_LINES) h += '<button class="btn line full" data-act="addgroup">Add a group</button>';
+    return h + '<button class="btn pri full" data-act="shutgroups">Done</button></div>';
+  }
+  function billsCard() {
+    var P = PL.plain(S.shop), on = PL.split(S.shop, 'costs'), h;
+    if (!detOpen.costs) {
+      if (blank || !on) return '<button class="lnk noprint" data-act="openbills">List each bill, and any equipment</button>';
+      return '<div class="det" id="bills">' + P.costs.map(function (c) { return wrow(esc(c.name === PL.REST.costs ? 'Not listed yet' : c.name), money(c.amount)); }).join('') + '<button class="lnk noprint" data-act="openbills">Change bills and equipment</button></div>';
+    }
+    h = '<div class="inhelp" id="bills"><h2>Bills and equipment</h2><span class="small">Tap to add one. Remove any that do not apply.</span>';
+    P.costs.forEach(function (c, i) {
+      var rest = c.name === PL.REST.costs;
+      h += '<div class="line"><div class="row">' + rowName('b', i, c.name, rest) + (rest ? '<strong>' + money(c.amount) + '</strong>' : '<button class="btn" data-brm="' + i + '" aria-label="Remove ' + esc(c.name) + '" style="align-self:flex-end">Remove</button>') + '</div>';
+      if (rest) h += '<span class="small">This comes down as you list bills. Equipment is added on top.</span>';
+      else if (c.eq) h += '<div class="g2"><label class="f">What it cost' + nin('data-b="' + i + '" data-k="eprice"', c.eq.price, '\u00a3') + '</label><label class="f">Years it lasts' + nin('data-b="' + i + '" data-k="years" min="0.5" max="40" step="0.5"', c.eq.years, 'y') + '</label></div><span class="small">' + money(c.amount) + ' a month, spread evenly over ' + c.eq.years + (c.eq.years === 1 ? ' year.' : ' years.') + '</span>';
+      else h += '<label class="f">A month' + nin('data-b="' + i + '" data-k="amount"', c.amount, '\u00a3') + '</label>';
+      h += '</div>';
+    });
+    if (P.costs.length < PL.MAX_COSTS) h += '<div class="chips">' + BILLS.filter(function (x) { return x === 'Equipment' || x === 'Something else' || !P.costs.some(function (c) { return c.name === x; }); }).map(function (x) { return '<button class="btn" data-badd="' + x + '">' + x + '</button>'; }).join('') + '</div>';
+    return h + '<button class="btn pri full" data-act="shutbills">Done</button></div>';
+  }
+  function buyCard() {
+    var b = PL.cleanBuy(S.buy), h = '<div class="card" id="buy"><strong style="font-size:16px">Thinking of buying something?</strong>';
+    if (!buyOpen) return h + '<span class="small">A machine, a van, a new oven. See how long it takes to pay for itself.</span><button class="btn line full noprint" data-act="openbuy">Work it out</button></div>';
+    var f = function (k, label, v, kind, x) { return '<label class="f">' + label + nin('data-buy="' + k + '"' + (x || ''), v, kind) + '</label>'; };
+    h += '<label class="f">What is it<input autocomplete="off" enterkeyhint="done" data-buy="name" maxlength="40" placeholder="Optional" value="' + esc(b.name) + '"></label><div class="g2">' + f('cost', 'What it costs', b.cost, '\u00a3') + f('years', 'Years it will last', b.years, 'y', ' min="0.5" max="40" step="0.5"') + '</div>' +
+      f('extra', 'Extra profit it brings a month', b.extra, '\u00a3') + '<span class="small">Count what is left after stock and running costs. Money it saves you counts too.</span>' +
+      '<div class="seg" role="group" aria-label="How you would pay"><button data-buyloan="0" aria-pressed="' + !b.loan + '"' + (b.loan ? '' : ' class="on"') + '>Pay in full</button><button data-buyloan="1" aria-pressed="' + b.loan + '"' + (b.loan ? ' class="on"' : '') + '>Take a loan</button></div>';
+    if (b.loan) h += '<div class="g2">' + f('rate', 'Interest a year (%)', b.rate, '%', ' min="0" max="100" step="0.1"') + f('term', 'Years to repay', b.term, 'y', ' min="0.5" max="30" step="0.5"') + '</div>';
+    if (b.cost > 0 && b.extra > 0) {
+      var r = PL.buy(b), m = Math.ceil(r.months - 1e-9), y = Math.floor(m / 12), mo = m % 12, late = r.months > r.life + 1e-9, yrs = b.years + (b.years === 1 ? ' year' : ' years');
+      var span = (y ? y + (y === 1 ? ' year' : ' years') : '') + (y && mo ? ' and ' : '') + (mo ? mo + (mo === 1 ? ' month' : ' months') : '');
+      h += '<div class="res" id="buyres"><span>' + (late ? 'It does not pay for itself' : 'It pays for itself in') + '</span><strong id="buyback">' + (late ? 'Not in the ' + yrs + ' it lasts' : span) + '</strong><span id="buygain">' + (Math.round(r.gain) === 0 ? 'Over ' + yrs + ' it comes out even.' : 'Over ' + yrs + ' you end up ' + money(Math.abs(r.gain)) + (r.gain > 0 ? ' better off.' : ' worse off.')) + '</span></div>' +
+        (b.loan ? '<span class="small" id="buyloan">Repayments of ' + money(r.pay) + ' a month for ' + r.n + ' months. Interest adds ' + money(r.interest) + '. While you repay, it ' + (r.during >= 0 ? 'leaves you ' + money(r.during) + ' a month up.' : 'costs you ' + money(-r.during) + ' a month more than it brings in.') + '</span>' : '') +
+        '<span class="small" id="buyneed">It needs to bring in at least ' + money(Math.ceil(r.need - 1e-9)) + ' a month to pay its way. Before tax.</span>';
+    } else h += '<span class="small" id="buywait">Put in what it costs and what it brings in.</span>';
+    return h + '<button class="btn line full noprint" data-act="shutbuy">Close</button></div>';
+  }
+  var AIMS = [['see', 'See where I stand'], ['target', 'Reach a profit target'], ['buy', 'Decide on buying something'], ['cash', 'Check my cash will last']], goalOpen = false, cashOpen = false;
+  function aim() { return S.aim || 'see'; }
+  function goalCard() {
+    var g = PL.cleanGoal(S.goal), open = goalOpen || g.amt > 0 || aim() === 'target';
+    return '<div class="card" id="goal"><strong>Profit you want to make</strong>' + (open ? '<div class="g2" style="align-items:stretch">' + '<label class="f">Your target' + nin('data-goal="amt"', g.amt, '\u00a3') + '</label><div class="seg" style="align-self:end" role="group" aria-label="Target by"><button data-per="month"' + (g.per === 'month' ? ' class="on"' : '') + ' aria-pressed="' + (g.per === 'month') + '">A month</button><button data-per="year"' + (g.per === 'year' ? ' class="on"' : '') + ' aria-pressed="' + (g.per === 'year') + '">A year</button></div></div>' + (g.amt > 0 ? '<span class="small" id="goalalt">That is ' + (g.per === 'year' ? money(g.amt / 12) + ' a month.' : money(g.amt * 12) + ' a year.') + ' Before tax.</span>' : '<span class="small">Before tax. If your own pay is not in your bills, include it here.</span>')
+      : '<span class="small">By the month or the year. You can skip this.</span><button class="lnk noprint" data-act="opengoal">Set a target</button>') + '</div>';
+  }
+  function goalRead() {
+    var g = PL.cleanGoal(S.goal); if (!(g.amt > 0)) return '';
+    var r = PL.goal(S.shop, g), per = g.per === 'year' ? ' a year' : ' a month', x = g.per === 'year' ? 12 : 1, gap = Math.round(r.gap * x), h = '<div class="card" id="goalread"><div class="row"><strong style="font-size:16px">Your target</strong><strong style="white-space:nowrap">' + money(g.amt) + per + '</strong></div><div class="trk"><i style="width:' + Math.max(0, Math.min(100, r.now / r.want * 100)) + '%"></i></div>';
+    if (gap <= 0) return h + '<p id="goalgap"><strong>You are there.</strong> You make ' + money(r.now * x) + per + (gap < 0 ? ', ' + money(-gap) + ' over.' : '.') + '</p></div>';
+    h += '<p id="goalgap">You make ' + money(r.now * x) + per + '. <strong>' + money(gap) + ' to find.</strong></p><span class="small">Any one of these would do it, if nothing else changes.</span>';
+    [['price', 'Raise prices by'], ['volume', 'Sell this much more'], ['goods', 'Pay less for what you sell'], ['bills', 'Cut your bills by']].forEach(function (c) { var v = r[c[0]], no = !isFinite(v) || ((c[0] === 'goods' || c[0] === 'bills') && v > 1); h += wrow(c[1], '<span data-goalneed="' + c[0] + '">' + (no ? 'Not enough alone' : p1(PL.showTenth(v))) + '</span>'); });
+    return h + '</div>';
+  }
+  function cashCardLite() {
+    var k = PL.cleanBank(S.bank), b = PL.cleanBuy(S.buy), h = '<div class="card" id="cashlite"><strong style="font-size:16px">Will your cash last?</strong>';
+    if (!cashOpen) return h + '<span class="small">What could be in the bank over the next 12 months.</span><button class="btn line full noprint" data-act="opencash">Work it out</button></div>';
+    h += '<label class="f">In the bank today' + nin('data-bank="open"', k.set ? k.open : '', '\u00a3') + '</label><label style="display:flex;align-items:center;gap:8px;font-size:14px;min-height:44px"><input type="checkbox" data-bank="over"' + (k.open < 0 ? ' checked' : '') + ' style="width:22px;height:22px"> I am overdrawn by this much</label>';
+    if (b.cost > 0) h += '<label style="display:flex;align-items:center;gap:8px;font-size:14px;min-height:44px"><input type="checkbox" data-bank="buy"' + (k.buy ? ' checked' : '') + ' style="width:22px;height:22px"> Include ' + esc(b.name || 'what you are thinking of buying') + ', ' + money(b.cost) + (b.loan ? ' on a loan' : '') + '</label>';
+    if (k.set) {
+      var r = PL.bank(S.shop, S.horizon, k, S.buy), mx = Math.max.apply(null, r.months.map(Math.abs).concat([1])), now = new Date().getMonth(), mn = function (m) { return PL.MONTHS[(now + m) % 12]; }, neg = r.months.some(function (x) { return x < 0; });
+      h += '<div class="res"><span>' + (r.open < 0 ? 'You start overdrawn' : r.dry ? 'On these figures it runs out in' : 'It lasts the 12 months') + '</span><strong id="cashdry">' + (r.open < 0 ? (r.end >= 0 ? 'Back above nil by ' + mn(r.months.findIndex(function (x) { return x >= 0; }) + 1) : 'Still overdrawn in a year') : r.dry ? mn(r.dry) : money(r.end) + ' in a year') + '</strong><span id="cashlow">Lowest point: ' + money(r.low.bal) + (r.low.m ? ', in ' + mn(r.low.m) : ', today') + '.</span></div>' +
+        '<div class="cbar" role="img" aria-label="Money in the bank each month, from ' + money(r.months[0]) + ' to ' + money(r.end) + '">' + r.months.map(function (x) { return '<i class="' + (x < 0 ? 'neg' : '') + '" style="height:' + Math.max(2, Math.abs(x) / mx * (neg ? 36 : 72)) + 'px;' + (neg ? (x < 0 ? 'margin-bottom:' + (36 - Math.max(2, Math.abs(x) / mx * 36)) + 'px' : 'margin-bottom:36px') : '') + '"></i>'; }).join('') + '</div><div class="row small"><span>' + mn(1).slice(0, 3) + ' ' + money(r.months[0]) + '</span><span>' + mn(12).slice(0, 3) + ' ' + money(r.end) + '</span></div>' +
+        '<span class="small">Every month is a normal month, paid on the spot, with the costs you know are coming. No tax or VAT.' + (ownPay() ? '' : ' If you draw your own pay on top of your bills, your cash will be lower.') + '</span>';
+    } else h += '<span class="small">Put in what is in the bank to see the 12 months.</span>';
+    return h + '<button class="btn line full noprint" data-act="shutcash">Close</button></div>';
+  }
+  function premView() {
+    var L = [['Full cash flow', 'Money owed to you, bills you pay later, VAT dates and one-off costs, month by month.'], ['Busy and quiet seasons', 'A normal month hides December and August.'], ['Targets by month and by product group', 'Track how you are doing against your target, and what is behind it.'], ['Several changes at once', 'A price rise, a new machine and a rent rise in one plan.'], ['Loan, lease or pay in full', 'Side by side, with deposits and tax relief.'], ['VAT and tax', 'What you keep after both.'], ['A pack for your accountant or bank', 'Your plan and the workings, ready to send.']];
+    return '<h2 style="font-size:24px;font-weight:800">Premium</h2><div class="card" id="prem"><span class="pill">Not available yet</span><p>The free version answers one question at a time, for a normal month. These are the things it leaves out, and they can change the answer.</p>' + L.map(function (x) { return '<div class="line" style="gap:2px"><strong>' + x[0] + '</strong><span class="small">' + x[1] + '</span></div>'; }).join('') +
+      (CONTACT ? '<a class="btn pri full" id="premask" href="' + CONTACT + '" style="text-decoration:none">Tell me when it is ready</a>' : '') + '<span class="small">Everything in the free version stays free.</span></div>';
+  }
+  function powered() { return '<div class="pow">Powered by ' + ico('logo') + '<b>Tottup</b></div>'; }
   function numbersView() {
     var t = PL.totals(S.shop), Q = qw(), T = PL.TYPES, pay = ownPay(), list = S.horizon || [], h = '';
     if (note && !note.undo) h += '<div class="card caution noprint" role="status"><div class="row"><span>' + esc(note.text) + '</span><button class="btn" data-act="note">OK</button></div></div>';
     h += '<div class="card who"><label class="f">Business name<input id="a-name" data-about="name" autocomplete="off" enterkeyhint="done" maxlength="60" placeholder="Optional" value="' + esc(S.shop.sample ? pendName : S.shop.name) + '"></label>' +
-      '<label class="f">What you do<select id="kind" data-kindsel="1">' + Object.keys(T).map(function (k) { return '<option value="' + k + '"' + (k === S.shop.type ? ' selected' : '') + '>' + T[k].label + '</option>'; }).join('') + '</select></label></div>';
+      '<label class="f">What you do<select id="kind" data-kindsel="1">' + Object.keys(T).map(function (k) { return '<option value="' + k + '"' + (k === S.shop.type ? ' selected' : '') + '>' + T[k].label + '</option>'; }).join('') + '</select></label><label class="f" style="grid-column:1/-1;flex:1 0 100%">What do you want to do first?<select id="aim" data-aim="1">' + AIMS.map(function (x) { return '<option value="' + x[0] + '"' + (x[0] === aim() ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('') + '</select></label></div>';
     h += '<div class="card"><h2 style="font-size:17px">A normal month</h2><span class="small">Round figures are fine. Leave VAT out.</span>' +
       (S.shop.sample && !blank ? '<span class="pill">Sample figures. Type over them with yours.</span>' : '') +
-      numBox('q-sales', 'sales', 'What comes in', Q.sales, Math.round(t.sales), 'next') + numBox('q-goods', 'goods', Q.goodsLabel, Q.goods, Math.round(t.goods + t.sell), 'next') + numBox('q-bills', 'bills', 'Your monthly bills', Q.bills, Math.round(t.bills), 'go') +
+      numBox('q-sales', 'sales', 'What comes in', Q.sales, Math.round(t.sales), 'next') + numBox('q-goods', 'goods', Q.goodsLabel, Q.goods, Math.round(t.goods + t.sell), 'next') + groupsCard() + '<hr class="cut">' + numBox('q-bills', 'bills', 'Your monthly bills', Q.bills, Math.round(t.bills), 'go') + billsCard() +
       (pay ? '<span class="small" id="payline">Your own pay, ' + money(pay) + ' a month, is in these bills.</span>' : '') + '</div>';
-    h += leftCard('left');
+    h += leftCard('left') + goalCard();
     h += '<div class="card" id="coming"><div class="row"><strong>Costs you know are coming</strong>' + (view === 'horizon' ? '' : '<button class="lnk noprint" data-act="horizon" style="align-self:center">' + (list.length ? 'Change' : 'Add one') + '</button>') + '</div>';
     if (view === 'horizon') {
       list.forEach(function (c, i) {
@@ -1494,14 +1663,15 @@ if (typeof module !== 'undefined') module.exports = PL;
       var R = PL.horizon(S.shop, list);
       h += '<span id="hzline">' + list.length + (list.length === 1 ? ' cost' : ' costs') + ', ' + (R.hit >= 0 ? money(R.hit) + ' more' : money(-R.hit) + ' less') + ' a month by ' + PL.monthName(S.shop, 12) + '.</span>';
     } else h += '<span class="small">A rent rise, a supplier price rise. You can skip this.</span>';
-    h += '</div><button class="btn pri full" data-act="golevers" style="min-height:52px;font-size:16px">See what each change is worth</button>';
+    h += '</div><button class="btn pri full" data-act="golevers" style="min-height:52px;font-size:16px">' + { see: 'See what each change is worth', target: 'See what gets you to your target', buy: 'See if it pays for itself', cash: 'See if your cash lasts' }[aim()] + '</button>';
     return h;
   }
   function changesView() {
-    if (blank) return '<div class="card" id="nonums"><strong>Your numbers come first</strong><p>Put in a normal month and the four changes appear here.</p><button class="btn pri full" data-act="start">Go to My numbers</button></div>';
+    if (blank || !(PL.totals(S.shop).sales > 0)) return '<div class="card" id="nonums"><strong>Your numbers come first</strong><p>Put in a normal month and the four changes appear here.</p><button class="btn pri full" data-act="start">Go to My numbers</button></div>';
     var L = PL.levers(S.shop, 5), t = L.t, top = L.list[0], pay = ownPay(), list = S.horizon || [], h = leftCard('today'), mx = L.list[0].worth;
     if (list.length) { var R = PL.horizon(S.shop, list); if (R.hit !== 0) h = h.slice(0, -6) + wrow('After the costs you know are coming, by ' + PL.monthName(S.shop, 12), '<span id="lvhz" class="' + cls(R.profit - t.profit) + '">' + money(R.profit) + '</span>') + '</div>'; }
     if (Math.round(t.profit) < 0) h += '<div class="card caution"><p><strong>You are losing ' + money(-t.profit) + ' a month as it stands.</strong> Each change below shows how much of that it would win back.</p></div>';
+    h += goalRead() + (aim() === 'buy' ? buyCard() : aim() === 'cash' ? cashCardLite() : '');
     var lose = top.canLose !== null && top.canLose !== undefined ? pn(PL.showLose(top.canLose)) : null;
     var heroLine = top.key === 'price' ? '<strong>' + money(top.worth) + ' a month</strong> if no customer leaves.' + (lose ? ' You can lose <strong>' + lose + ' of sales</strong> before it stops paying.' : '')
       : top.key === 'volume' ? '<strong>' + money(top.worth) + ' a month</strong>, before what it costs to win those sales.'
@@ -1519,16 +1689,23 @@ if (typeof module !== 'undefined') module.exports = PL;
         '<div class="trk"' + tipAttr(TT[l.key] + ': ' + money(l.worth, true) + ' a month') + '><i style="width:' + (mx > 0 ? l.worth / mx * 100 : 0) + '%"></i></div><span class="small">' + c + '</span>';
       if (open) {
         var v = LV[l.key], r = PL.testLever(S.shop, l.key, test.pct, test.risk), ch = Math.round(r.change), base = PL.testLever(S.shop, l.key, test.pct, 0);
+        var grp = l.key !== 'bills' && PL.split(S.shop, 'lines'), gi = grp && testOn >= 0 && testOn < S.shop.lines.length ? testOn : -1;
+        if (gi >= 0) { var one = PL.plain(S.shop); one.lines = [one.lines[gi]]; r = PL.testLever(one, l.key, test.pct, test.risk); ch = Math.round(r.change); base = PL.testLever(one, l.key, test.pct, 0); }
         var lead = l.key === 'bills' ? 'If you manage it' : (l.key === 'volume' ? (test.risk > 0 ? 'After ' + money(test.risk) + ' a month to win them' : 'If they cost nothing to win') : (test.risk > 0 ? 'With ' + pn(test.risk) + ' of sales lost' : 'If no customer leaves'));
         var beside = l.key !== 'bills' && test.risk > 0 ? money(base.change) + (l.key === 'volume' ? ' before that spend.' : ' if no customer leaves.') : '';
-        h += '<div id="testbox" style="border-top:1px solid var(--line);padding-top:10px;display:flex;flex-direction:column;gap:10px">' + stepRow(v.a, 'pct', test.pct, '%') + (v.b ? stepRow(v.b, 'risk', test.risk, v.bu) : '') +
+        h += '<div id="testbox" style="border-top:1px solid var(--line);padding-top:10px;display:flex;flex-direction:column;gap:10px">' + (grp ? '<label class="f">On which products<select data-teston="1"><option value="-1">Everything you sell</option>' + S.shop.lines.map(function (x, k) { return '<option value="' + k + '"' + (k === gi ? ' selected' : '') + '>' + esc(x.name === PL.REST.lines ? 'Not listed yet' : x.name) + '</option>'; }).join('') + '</select></label>' : '') + stepRow(v.a, 'pct', test.pct, '%') + (v.b ? stepRow(v.b, 'risk', test.risk, v.bu) : '') +
           '<div class="res"><span>' + lead + '</span><strong id="tverdict">' + (ch > 0 ? money(r.change) + ' more a month' : (ch < 0 ? money(-r.change) + ' less a month' : 'No change to what you make')) + '</strong>' + (beside ? '<span id="tbeside">' + beside + '</span>' : '') + '<span id="tyear">That is ' + money(Math.abs(r.change) * 12) + ' ' + (ch < 0 ? 'less' : 'more') + ' a year.</span></div>';
-        if ((l.key === 'price' || l.key === 'goods') && r.canLose !== null && r.canLose > 0) h += '<span class="small" id="tlose">You can lose ' + pn(PL.showLose(r.canLose)) + ' of sales before it stops paying.</span>';
+        if ((l.key === 'price' || l.key === 'goods') && r.canLose !== null && r.canLose > 0) h += '<span class="small" id="tlose">You can lose ' + pn(PL.showLose(r.canLose)) + ' of ' + (gi >= 0 ? 'those' : '') + (gi >= 0 ? ' ' : '') + 'sales before it stops paying.</span>';
         if (l.key === 'volume' && test.risk > 0) h += '<span class="small" id="tneed">' + (isFinite(r.need) ? 'It pays for that spend at ' + pn(PL.showNeed(r.need)) + ' more sales.' : 'No amount of extra sales pays for this.') + '</span>';
         h += '<button class="btn line full" data-act="backlevers">Close</button></div>';
       } else h += '<button class="btn line full noprint" data-test="' + l.key + '">Test this</button>';
       h += '</div>';
     });
+    if (PL.split(S.shop, 'lines')) {
+      var gs = PL.plain(S.shop).lines.filter(function (x) { return x.price > 0; }).map(function (x) { return { n: x.name === PL.REST.lines ? 'Not listed yet' : x.name, l: x.price - x.cost, p: Math.round((x.price - x.cost) / x.price * 100) }; }).sort(function (a, b) { return b.l - a.l; }), gm = Math.max.apply(null, gs.map(function (x) { return Math.abs(x.l); }).concat([1]));
+      if (gs.length > 1) h += '<div class="card" id="bygroup"><strong style="font-size:16px">What each group leaves</strong><span class="small">A month, before your bills.</span>' + gs.map(function (x) { return '<div><div class="row"><span>' + esc(x.n) + '</span><strong class="' + cls(x.l) + '" style="white-space:nowrap">' + money(x.l) + '</strong></div><div class="trk"><i style="width:' + Math.abs(x.l) / gm * 100 + '%' + (x.l < 0 ? ';background:var(--warn)' : '') + '"></i></div><span class="small">' + (x.p < 0 ? 'Loses ' + -x.p : x.p) + 'p in every \u00a31 sold.</span></div>'; }).join('') + '</div>';
+    }
+    h += (aim() === 'buy' ? '' : buyCard()) + (aim() === 'cash' ? '' : cashCardLite());
     var dn = PL.discountNeed(S.shop, dp / 100), dnp = PL.showNeed(dn), exact = isFinite(dn) ? Math.round(dn * 1000) / 10 : 0;
     h += '<div class="card" id="disc"><div class="row"><strong style="flex:1">Thinking of a discount?</strong><span style="display:flex;gap:6px;flex-shrink:0">' + [10, 20, 30].map(function (p) { return '<button class="pc' + (p === dp ? ' on' : '') + '" data-dp="' + p + '" aria-pressed="' + (p === dp) + '">' + p + '%</button>'; }).join('') + '</span></div>' +
       '<p id="discneed" style="font-size:16px">' + (!isFinite(dn) ? 'At ' + dp + '% off everything, no amount of extra sales makes what you make today.' : 'At ' + dp + '% off everything, you need to <strong>' + (Math.abs(dn - 1) < 0.005 ? 'sell twice as much' : (Math.abs(dn - 2) < 0.005 ? 'sell three times as much' : 'sell ' + dnp + '% more')) + '</strong> to make what you make today.') + '</p>' +
@@ -1543,8 +1720,8 @@ if (typeof module !== 'undefined') module.exports = PL;
   function simple() {
     if (S.focus !== 'both') S.focus = 'both';
     if (view === 'about') return welcomeView() ;
-    var body = view === 'levers' || view === 'test' ? changesView() : (view === 'more' ? saveView() : numbersView());
-    return sbar() + body + tabs3() + (view === 'more' ? '<p class="foot wide">A planning aid, not advice. Your figures stay on this device. No VAT and no tax in the sums. Version ' + PL.VERSION + '.</p>' : '');
+    var body = view === 'levers' || view === 'test' ? changesView() : (view === 'more' ? saveView() : (view === 'prem' ? premView() : numbersView()));
+    return sbar() + body + powered() + tabs3() + (view === 'more' ? '<p class="foot wide">A planning aid, not advice. Your figures stay on this device. No VAT and no tax in the sums. Version ' + PL.VERSION + '.</p>' : '');
   }
   function liveLeft() {   // what is left, as the three boxes are typed
     var q = ['q-sales', 'q-goods', 'q-bills'].map(function (id) { var el = document.getElementById(id); return el ? rd(el.value) : NaN; }), v = document.getElementById('leftv'), w = document.getElementById('leftw');
@@ -1557,10 +1734,10 @@ if (typeof module !== 'undefined') module.exports = PL;
     if (!(q[1] >= 0)) q[1] = 0; if (!(q[2] >= 0)) q[2] = 0;
     var t0 = PL.totals(S.shop);
     if (blank || q[0] !== Math.round(t0.sales) || q[1] !== Math.round(t0.goods + t0.sell) || q[2] !== Math.round(t0.bills)) {
-      var scaled = S.shop.sample ? null : PL.scaleShop(S.shop, q[0], q[1], q[2]);
-      if (scaled) { S.shop = scaled; S = PL.clean(S); } else { S = quick(q, false); more = {}; }
+      if (blank) S = quick(q, false); else applyTotals(q);
+      more = {};
     }
-    blank = false; part = {}; seen('own'); return true;
+    if (!S.shop.sample) seen('own'); blank = false; part = {}; return true;
   }
   function render() {
     persist(); if (!FULL) keepPart();
@@ -1636,6 +1813,11 @@ if (typeof module !== 'undefined') module.exports = PL;
     if (d.t) return '[data-t="' + d.t + '"][data-d="' + d.d + '"]';
     if (d.tin) return '[data-tin="' + d.tin + '"]';
     if (d.hin) return '[data-hin="' + d.hin + '"]';
+    if (d.g !== undefined) return '[data-g="' + d.g + '"][data-k="' + d.k + '"]';
+    if (d.b !== undefined) return '[data-b="' + d.b + '"][data-k="' + d.k + '"]';
+    if (d.goal) return '[data-goal]'; if (d.per) return '[data-per="' + d.per + '"]'; if (d.bank) return '[data-bank="' + d.bank + '"]'; if (d.aim) return '#aim';
+    if (d.buy) return '[data-buy="' + d.buy + '"]';
+    if (d.teston) return '[data-teston]';
     if (d.hz !== undefined) return '[data-hz="' + d.hz + '"][data-k="' + d.k + '"]';
     if (d.hzadd) return '[data-hzadd="' + d.hzadd + '"]';
     if (d.btype) return '[data-btype="' + d.btype + '"]';
@@ -1654,6 +1836,7 @@ if (typeof module !== 'undefined') module.exports = PL;
   }
   function keep(text) { undoState = JSON.stringify(S); note = { text: text, undo: true }; }
 
+  function tidyRows(a) { var b = a.filter(function (x) { return x.price > 0 || x.cost > 0; }); return b.length ? b : a.slice(0, 1); }
   function setTest(which, v) {
     if (!isFinite(v)) v = 0;
     if (which === 'pct') test.pct = Math.min(100, Math.max(0, v));
@@ -1691,7 +1874,7 @@ if (typeof module !== 'undefined') module.exports = PL;
     else if (b.dataset.hzrm !== undefined) { keep('Removed.'); S.horizon.splice(parseInt(b.dataset.hzrm, 10), 1); }
     else if (b.dataset.gmode) hp().goods.mode = b.dataset.gmode === 'each' ? 'each' : 'share';
     else if (b.dataset.help) { if (!FULL) commitNums(); helpKind = b.dataset.help; hp(); view = 'help'; if (FULL) window.scrollTo(0, 0); }
-    else if (b.dataset.test) { test = { key: b.dataset.test, pct: lp, risk: b.dataset.test === 'price' ? 3 : 0 }; view = 'test'; if (FULL) window.scrollTo(0, 0); }
+    else if (b.dataset.test) { testOn = -1; test = { key: b.dataset.test, pct: lp, risk: b.dataset.test === 'price' ? 3 : 0 }; view = 'test'; if (FULL) window.scrollTo(0, 0); }
     else if (b.dataset.dp) dp = parseInt(b.dataset.dp, 10) || 20;
     else if (b.dataset.t) setTest(b.dataset.t, (b.dataset.t === 'pct' ? test.pct : test.risk) + parseFloat(b.dataset.d) * (b.dataset.t === 'risk' && test.key === 'volume' ? 50 : 1));
     else if (a === 'wown' || a === 'wsample') { blank = a === 'wown'; part = {}; seen(a === 'wown' ? 'own' : 'sample'); view = 'start'; window.scrollTo(0, 0); }
@@ -1713,7 +1896,7 @@ if (typeof module !== 'undefined') module.exports = PL;
         if (helpKind === 'sales') { S = quick([q1[0], part.goods || 0, part.bills || 0], false); blank = false; part = {}; seen('own'); }
         else part[helpKind] = q1[hi];
       }
-      else S = quick(q1, !!S.shop.quick);
+      else if (FULL) S = quick(q1, !!S.shop.quick); else applyTotals([Math.round(q1[0]), Math.round(q1[1]), Math.round(q1[2])]);
       more = {}; view = 'start'; window.scrollTo(0, 0);
     }
     else if (a === 'addplan') {
@@ -1730,6 +1913,25 @@ if (typeof module !== 'undefined') module.exports = PL;
         S.sel = pi; view = 'main'; window.scrollTo(0, 0);
       }
     }
+    else if (a === 'golevers' && !FULL) {
+      if (!commitNums()) note = { text: 'Type what you take in a month, as a number above nil. The other two can be nil.' }; else { note = null; detOpen.lines = detOpen.costs = false; view = 'levers'; window.scrollTo(0, 0); }
+    }
+    else if (a === 'opengroups') { commitNums(); if (blank) own(); detOpen.lines = true; view = 'start'; if (!PL.split(S.shop, 'lines')) { own(); S.shop.lines.unshift({ name: 'Group 1', price: 0, cost: 0, units: 1 }); if (!(S.shop.lines[1].price > 0)) S.shop.lines.pop(); } }
+    else if (a === 'openbills') { commitNums(); if (blank) own(); detOpen.costs = true; view = 'start'; if (!S.shop.sample) { S.shop = PL.plain(S.shop); fromHelper(); } }
+    else if (a === 'shutgroups') { detOpen.lines = false; if (S.shop.lines.length > 1) S.shop.lines = tidyRows(S.shop.lines); }
+    else if (a === 'shutbills') detOpen.costs = false;
+    else if (a === 'addgroup') { own(); var gn = 1; while (S.shop.lines.some(function (x) { return x.name === 'Group ' + gn; })) gn++; var gr = S.shop.lines.length && S.shop.lines[S.shop.lines.length - 1].name === PL.REST.lines ? S.shop.lines.length - 1 : S.shop.lines.length; S.shop.lines.splice(gr, 0, { name: 'Group ' + gn, price: 0, cost: 0, units: 1 }); }
+    else if (b.dataset.grm !== undefined) { own(); S.shop.lines.splice(parseInt(b.dataset.grm, 10), 1); if (!S.shop.lines.length) S.shop.lines = [{ name: PL.REST.lines, price: 0, cost: 0, units: 1 }]; testOn = -1; }
+    else if (b.dataset.badd) { own(); var bc = { name: b.dataset.badd, kind: 'fixed', amount: 0 }, bl = S.shop.costs; if (bc.name === 'Equipment') bc.eq = { price: 0, years: 4 }; var br = bl.length && bl[bl.length - 1].name === PL.REST.costs ? bl.length - 1 : bl.length; bl.splice(br, 0, bc); }
+    else if (b.dataset.brm !== undefined) { own(); S.shop.costs.splice(parseInt(b.dataset.brm, 10), 1); }
+    else if (a === 'opengoal') goalOpen = true;
+    else if (b.dataset.per) { S.goal = PL.cleanGoal(S.goal); S.goal.per = b.dataset.per; }
+    else if (a === 'opencash') cashOpen = true;
+    else if (a === 'shutcash') cashOpen = false;
+    else if (a === 'openbuy') buyOpen = true;
+    else if (a === 'shutbuy') buyOpen = false;
+    else if (b.dataset.buyloan) { S.buy = PL.cleanBuy(S.buy); S.buy.loan = b.dataset.buyloan === '1'; }
+    else if (a === 'tabprem') { if (view === 'start' || view === 'help' || view === 'horizon') commitNums(); view = 'prem'; window.scrollTo(0, 0); }
     else if (a === 'golevers') {
       var q = ['q-sales', 'q-goods', 'q-bills'].map(function (id) { return rd(document.getElementById(id).value); }), t0 = PL.totals(S.shop);
       if (!(q[0] > 0) || !(q[1] >= 0) || !(q[2] >= 0)) { note = { text: 'Type what you take in a month, as a number above nil. The other two can be nil.' }; }
@@ -1772,7 +1974,7 @@ if (typeof module !== 'undefined') module.exports = PL;
     else if (a === 'try') setLever('disc', parseFloat(b.dataset.val));
     else if (a === 'addline') { S.shop.lines.push({ name: 'New ' + words().item, price: 10, cost: 5, units: 100 }); S.shop.sample = false; S.shop.example = false; }
     else if (a === 'sample') { keep('Reset to the sample ' + PL.TYPES[S.shop.type].label.toLowerCase() + '.'); S = PL.template(S.shop.type); more = {}; view = 'main'; window.scrollTo(0, 0); }
-    else if (a === 'clear') { keep('Your figures are cleared from this device.'); pendName = ''; S = PL.sampleState(); more = {}; back = false; view = 'start'; if (!FULL) { blank = true; part = {}; note = null; undoState = null; } window.scrollTo(0, 0); }
+    else if (a === 'clear') { keep('Your figures are cleared from this device.'); pendName = ''; S = PL.sampleState(); more = {}; back = false; detOpen = { lines: false, costs: false }; buyOpen = goalOpen = cashOpen = false; view = 'start'; if (!FULL) { blank = true; part = {}; note = null; undoState = null; } window.scrollTo(0, 0); }
     else if (a === 'save') return save();
     else if (a === 'load') return file.click();
     else if (a === 'print') { if (inClaude) { note = { text: 'Printing is not available here.' }; draw(); return; } if (!FULL) { view = 'levers'; draw(); } try { window.print(); } catch (err) { note = { text: 'Printing is not available here.' }; } if (!FULL) { view = 'more'; } draw(); return; }
@@ -1780,7 +1982,7 @@ if (typeof module !== 'undefined') module.exports = PL;
     draw();
   });
   app.addEventListener('focusin', function (e) {
-    var t = e.target; if (t.matches && t.matches('input[inputmode]')) setTimeout(function () { if (document.activeElement === t) { try { t.select(); } catch (err) { /* some number fields cannot be selected */ } } }, 0);
+    var t = e.target, was0 = t.value; if (t.matches && t.matches('input[inputmode]')) setTimeout(function () { if (document.activeElement === t && t.value === was0) { try { t.select(); } catch (err) { /* some number fields cannot be selected */ } } }, 0);
   });
   app.addEventListener('keydown', function (e) {
     if (e.key !== 'Enter' || !e.target.matches || !e.target.matches('input')) return;
@@ -1791,11 +1993,32 @@ if (typeof module !== 'undefined') module.exports = PL;
     else e.target.blur();
     e.preventDefault();
   });
+  app.addEventListener('input', function (e) {
+    var t = e.target; if (!t.matches || !t.matches('input[type=text][inputmode=decimal]')) return;
+    var v = t.value, c = t.selectionStart === null ? v.length : t.selectionStart, keep0 = v.slice(0, c).replace(/[^0-9.]/g, '').length, m = v.replace(/[^0-9.]/g, '').match(/^(\d*)(\.\d{0,2})?/), w = m[1].replace(/^0+(?=\d)/, '');
+    keep0 -= m[1].length - w.length;
+    var out = (/^\s*[\u2212-]/.test(v) ? '-' : '') + (t.classList.contains('wide-in') && (w || m[2]) ? '\u00a3' : '') + w.replace(/\B(?=(\d{3})+$)/g, ',') + (m[2] || '');
+    if (out === v) return; t.value = out;
+    var p = 0, k = 0; while (p < out.length && k < keep0) { if (/[0-9.]/.test(out[p])) k++; p++; } if (keep0 <= 0) p = out.length - out.replace(/^[^0-9.]*/, '').length;
+    try { t.setSelectionRange(p, p); } catch (err) { /* the caret stays where the browser puts it */ }
+  }, true);
   app.addEventListener('input', function (e) { if (!FULL && /^q-/.test(e.target.id || '')) liveLeft(); });
   app.addEventListener('change', function (e) {
     var t = e.target, d = t.dataset;
     if (!FULL && /^q-/.test(t.id || '')) { commitNums(); liveLeft(); persist(); return; }
-    if (d.kindsel) { var bk = t.value; if (S.shop.sample) { var kS = { h: S.help, z: S.horizon }; S = PL.template(bk); if (pendName) S.shop.name = pendName; if (kS.h) S.help = kS.h; S.horizon = kS.z || []; } else if (PL.TYPES[bk]) S.shop.type = bk; draw(); return; }
+    if (d.teston) { testOn = parseInt(t.value, 10); draw(); return; }
+    if (d.aim) { S.aim = t.value; if (S.aim === 'buy') buyOpen = true; if (S.aim === 'cash') cashOpen = true; draw(); return; }
+    if (d.goal) { S.goal = PL.cleanGoal(S.goal); S.goal.amt = Math.max(0, rd(t.value) || 0); setTimeout(draw, 0); return; }
+    if (d.bank) { var kb = S.bank = PL.cleanBank(S.bank); if (d.bank === 'buy') kb.buy = t.checked; else if (d.bank === 'over') { kb.open = t.checked ? -Math.abs(kb.open) : Math.abs(kb.open); } else { var ov = app.querySelector('[data-bank=over]'), bv = rd(t.value); kb.set = isFinite(bv); kb.open = isFinite(bv) ? (ov && ov.checked ? -Math.abs(bv) : bv) : 0; } S.bank = PL.cleanBank(kb); setTimeout(draw, 0); return; }
+    if (d.buy) { S.buy = PL.cleanBuy(S.buy); S.buy[d.buy] = d.buy === 'name' ? t.value.trim() : rd(t.value) || 0; if ((d.buy === 'years' || d.buy === 'term') && !(S.buy[d.buy] > 0)) S.buy[d.buy] = 1; S.buy = PL.cleanBuy(S.buy); setTimeout(draw, 0); return; }
+    if (d.g !== undefined || d.b !== undefined) {
+      own(); var ls = d.g !== undefined ? S.shop.lines : S.shop.costs, row = ls[parseInt(d.g !== undefined ? d.g : d.b, 10)], nv = Math.min(1e9, Math.max(0, rd(t.value) || 0)); if (!row) return;
+      if (d.k === 'name') { var nn = t.value.trim().slice(0, 40); if (nn && nn !== PL.REST.lines && nn !== PL.REST.costs) row.name = nn; }
+      else if (d.k === 'eprice' || d.k === 'years') { row.eq[d.k === 'years' ? 'years' : 'price'] = d.k === 'years' ? Math.min(40, Math.max(0.5, nv || 1)) : nv; row.amount = PL.spread(row.eq.price, row.eq.years); }
+      else { var up = nv - row[d.k]; row[d.k] = nv; PL.takeRest(S.shop, d.g !== undefined ? 'lines' : 'costs', d.k, up); }
+      setTimeout(draw, 0); return;
+    }
+    if (d.kindsel) { var bk = t.value; if (S.shop.sample) { var kS = { h: S.help, z: S.horizon }, kX = { buy: S.buy, goal: S.goal, bank: S.bank, aim: S.aim }; S = Object.assign(PL.template(bk), kX); if (pendName) S.shop.name = pendName; if (kS.h) S.help = kS.h; S.horizon = kS.z || []; } else if (PL.TYPES[bk]) S.shop.type = bk; draw(); return; }
     if (d.about) { var nm = t.value.trim().slice(0, 60); if (S.shop.sample) { pendName = nm; S.shop.name = nm || PL.template(S.shop.type).shop.name; } else if (nm) S.shop.name = nm; }
     else if (d.hz !== undefined) {
       var hc = S.horizon[parseInt(d.hz, 10)];
