@@ -248,6 +248,24 @@ details ol { margin: 0 0 4px; padding-left: 20px; display: grid; gap: 6px; font-
 .stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .card .actions { gap: 4px; } .actions + .actions { margin-top: -6px; }
 .su legend { padding-right: 12px; } .su h2 { margin-bottom: 6px; } .su fieldset { gap: 14px; } .su label small { font-weight: 400; color: var(--muted); margin-left: 4px; } .su label { display: block; } .su label > input, .su label > select { margin-top: 5px; }
+/* set-up steps */
+.su .hid { position: absolute; width: 1px; min-height: 0; height: 1px; opacity: 0; pointer-events: none; padding: 0; border: 0; }
+.suhb h2 { font-size: 34px; color: #fff; margin: 6px 0 0; outline: none; } .suhb .route { display: block; width: 100%; height: auto; overflow: visible; }
+.route path { fill: none; stroke-width: 3; stroke-linecap: round; } .route .r0 { stroke: #2b3a58; } .route .r1 { stroke: #f5c21b; stroke-dasharray: 100; transition: stroke-dashoffset .4s ease-out; }
+.route circle { fill: #2b3a58; } .route .dn { fill: #f5c21b; } .route .at { fill: #f5c21b; stroke: #0a1428; stroke-width: 3; }
+.stepnames { display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; } .stepnames button { border: 0; background: none; padding: 0; min-height: 44px; font: inherit; font-size: 12px; font-weight: 600; color: #a9b5cc; } .stepnames button.on { color: #fff; } .stepnames button:disabled { color: #6d7b98; }
+.su .st { display: grid; gap: 28px; } .su .q { display: grid; gap: 8px; min-width: 0; } .su .q > b, .su .q > label { font-size: 17px; font-weight: 700; font-family: var(--f-display); display: block; }
+.su .two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; } .su .su-if { gap: 20px; } .su .su-if.q { gap: 8px; }
+.rows { display: grid; } .rows button { display: flex; align-items: center; gap: 14px; border: 0; border-bottom: 1px solid var(--line); background: none; color: var(--ink); text-align: left; font: inherit; font-size: 16px; min-height: 56px; padding: 8px 0; } .rows button::before { content: ''; flex: none; width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--muted); box-sizing: border-box; } .rows button.on { font-weight: 700; } .rows button.on::before { border: 7px solid var(--accent); } .rows small { display: block; font-weight: 400; font-size: 13px; color: var(--muted); }
+.inl { display: flex; flex-wrap: wrap; gap: 4px 24px; } .inl button { border: 0; border-bottom: 3px solid transparent; background: none; color: var(--muted); font: inherit; font-size: 17px; min-height: 44px; padding: 0; } .inl button.on { color: var(--ink); font-weight: 700; border-bottom-color: var(--accent); }
+.dst { display: grid; grid-template-columns: 56px 1fr 56px; align-items: center; border-bottom: 2px solid var(--line); } .dst button { border: 0; background: none; color: var(--ink); font-size: 32px; line-height: 1; min-height: 60px; padding: 0; } .dst span { display: flex; justify-content: center; align-items: baseline; gap: 6px; } .su .dst input { border: 0; background: none; width: 4.2ch; text-align: right; font-family: var(--f-display); font-size: 36px; font-weight: 800; padding: 0; margin: 0; min-height: 60px; font-variant-numeric: tabular-nums; } .dst i { font-style: normal; font-size: 17px; color: var(--muted); width: 2em; }
+.tm { border-bottom: 2px solid var(--line); padding-bottom: 8px; } .su .tm input { border: 0; background: none; text-align: center; font-family: var(--f-display); font-size: 40px; font-weight: 800; letter-spacing: .01em; padding: 0; margin: 0; min-height: 60px; font-variant-numeric: tabular-nums; } .tm small { display: block; text-align: center; font-size: 13px; color: var(--muted); } .su .tm input::placeholder, .su .dst input::placeholder { color: var(--muted); opacity: .45; }
+.nowgo { display: grid; grid-template-columns: 1fr 70px 1fr; align-items: center; gap: 8px; } .nowgo small { display: block; font-size: 13px; color: var(--muted); } .nowgo b { font-family: var(--f-display); font-size: 28px; display: block; font-variant-numeric: tabular-nums; } .nowgo path { fill: none; stroke: var(--accent); stroke-width: 3; stroke-linecap: round; } .nowgo circle { fill: var(--accent); }
+.sunav { align-items: baseline; } .sunav .btn.primary { font-size: 20px; }
+.su button:focus-visible, .suhb button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .route .r1 { transition: none; } }
+.su #su-err { color: #a3261c; font-size: 15px; } @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .su #su-err { color: #ff9d92; } } :root[data-theme="dark"] .su #su-err { color: #ff9d92; }
+.su .tm input:focus-visible, .su .dst input:focus-visible { outline: none; } .tm:focus-within, .dst:focus-within { border-bottom-color: var(--accent); }
 </style>
 
 <!-- iPhone reads the status bar colour from this strip. It paints nothing itself. -->
@@ -732,62 +750,117 @@ function pickOptions(dist, cur) {
 }
 const pickNote = (id, dist) => { const r = RACE_LIST.find((x) => rid(x) === id);
   return r ? 'Date from the organiser, ' + r[4] + ', read in ' + (r[5] === 'O' ? 'October' : 'December') + ' 2026. Check it with them before you book anything.' : dist === 'fivek' ? 'There is no 5k race list yet. Put the day in below, such as a parkrun.' : racesFor(dist).length + ' races to choose from, in date order. If yours is missing, put the day in below.'; };
+/* ---------- set-up, one step at a time ---------- */
+const STEPS = ['Your goal', 'You now', 'Your target', 'Your week'];
+function suHead() {
+  const n = state.sstep || 0, km = document.getElementById('su-unit') ? document.getElementById('su-unit').value === 'km' : ((SETUP && SETUP.unit) || 'mi') === 'km', X = [14, 118, 222, 326], Y = [46, 26, 34, 12], d = 'M14 46 C50 46 78 26 118 26 S182 34 222 34 S290 12 326 12';
+  return `<div class="hb suhb"><div class="hb-top"><span><b style="color:#f5c21b;letter-spacing:.14em">Onpace</b><i>${SETUP ? 'Change your plan' : 'Set up your plan'}</i></span>
+    <span class="unit" role="group" aria-label="Miles or kilometres"><button data-set="su-unit" data-v="mi" aria-pressed="${!km}" class="${km ? '' : 'on'}">mi</button><button data-set="su-unit" data-v="km" aria-pressed="${km}" class="${km ? 'on' : ''}">km</button></span></div>
+    <h2 tabindex="-1" id="su-h">${STEPS[n]}</h2>
+    <svg viewBox="0 0 340 60" class="route" role="img" aria-label="Step ${n + 1} of ${STEPS.length}"><path d="${d}" pathLength="100" class="r0"/><path d="${d}" pathLength="100" class="r1" style="stroke-dashoffset:${100 - [0, 34, 66, 100][n]}"/>${X.map((x, k) => `<circle cx="${x}" cy="${Y[k]}" r="${k === n ? 7 : 4.5}" class="${k === n ? 'at' : k < n ? 'dn' : ''}"/>`).join('')}</svg>
+    <div class="stepnames">${STEPS.map((x, k) => `<button data-sstep="${k}" ${SETUP || k <= n ? '' : 'disabled'} class="${k === n ? 'on' : ''}" ${k === n ? 'aria-current="step"' : ''}>${x}</button>`).join('')}</div></div>`;
+}
+function choose(id, opts, cur, kind) {
+  return `<select id="${id}" class="hid" tabindex="-1" aria-hidden="true">${opts.map((o) => `<option value="${o[0]}" ${o[0] === cur ? 'selected' : ''}>${o[1]}</option>`).join('')}</select><div class="${kind}" role="group">${opts.map((o) => `<button type="button" data-set="${id}" data-v="${o[0]}" aria-pressed="${o[0] === cur}" class="${o[0] === cur ? 'on' : ''}"><span>${o[1]}${o[2] ? `<small>${o[2]}</small>` : ''}</span></button>`).join('')}</div>`;
+}
+function distIn(id, label, mi, dflt, km) {
+  const v = mi == null ? '' : (mi * (km ? KM : 1)).toFixed(1);
+  return `<div class="q"><label for="${id}">${label}</label><div class="dst"><button type="button" data-dstep="-1" data-for="${id}" aria-label="Less">&minus;</button><span><input type="text" inputmode="decimal" autocomplete="off" id="${id}" data-dist value="${v}" placeholder="${dflt}"><i class="su-u">${km ? 'km' : 'mi'}</i></span><button type="button" data-dstep="1" data-for="${id}" aria-label="More">+</button></div></div>`;
+}
 function setupView() {
-  const v = SETUP || {}, mode = v.mode || 'race', sel = (id, opts, cur) => `<select id="${id}">${opts.map((o) => `<option value="${o[0]}" ${o[0] === cur ? 'selected' : ''}>${o[1]}</option>`).join('')}</select>`;
-  const km = (v.unit || 'mi') === 'km', d1 = (mi) => (mi == null ? '' : Math.round(mi * (km ? KM : 1) * 10) / 10);
+  const v = SETUP || {}, mode = v.mode || 'race', km = (v.unit || 'mi') === 'km', n = state.sstep || 0, st = (k) => `class="st" data-st="${k}" ${k === n ? '' : 'hidden'}`;
   return `<section class="su">
-    <div><p class="eyebrow" style="color:var(--muted)">Onpace</p><h2 style="font-size:34px">${SETUP ? 'Change your plan' : 'Set up your plan'}</h2>
-      <p class="sub">Six questions. Onpace builds a plan to your race or goal from your answers, with paces, tests and a dial that shows what you are on track for.</p></div>
-    <fieldset><legend>1. What you are training for</legend>
-      <label>Your goal ${sel('su-mode', [['race', 'A race'], ['time', 'A time, with no race'], ['fit', 'Getting fitter, with no race or time']], mode)}</label>
-      <label>Distance ${sel('su-race', [['fivek', '5k'], ['tenk', '10k'], ['half', 'Half marathon']], v.race || 'half')}</label>
+    <select id="su-unit" class="hid" tabindex="-1" aria-hidden="true"><option value="mi" ${km ? '' : 'selected'}>Miles</option><option value="km" ${km ? 'selected' : ''}>Kilometres</option></select>
+    <div ${st(0)}>
+      <div class="q"><b>What are you training for?</b>${choose('su-mode', [['race', 'A race', 'A plan that peaks on the day'], ['time', 'A time', 'No race, just a number to hit'], ['fit', 'Getting fitter', 'No race and no target to pick']], mode, 'rows')}</div>
+      <div class="q"><b>Over what distance?</b>${choose('su-race', [['fivek', '5k'], ['tenk', '10k'], ['half', 'Half marathon']], v.race || 'half', 'inl')}</div>
       <div class="su-if" data-if="race" ${mode === 'race' ? '' : 'hidden'}>
-      <label id="su-pickl" ${v.race === 'fivek' ? 'hidden' : ''}>Find your race <select id="su-pick">${pickOptions(v.race || 'half', (v.raceDate || '') + '|' + (v.raceName || ''))}</select></label>
-      <p class="sub" id="su-pnote">${esc(pickNote((v.raceDate || '') + '|' + (v.raceName || ''), v.race || 'half'))}</p>
-      <label>Race day <input type="date" id="su-date" value="${mode === 'race' ? v.raceDate || '' : ''}"></label>
-      <label>Race name, if you like <input type="text" id="su-name" maxlength="30" value="${mode === 'race' ? esc(v.raceName || '') : ''}" placeholder="Spring half"></label></div>
-      <div class="su-if" data-if="norace" ${mode === 'race' ? 'hidden' : ''}>
-      <label>Length of plan ${sel('su-len', [['8', '8 weeks'], ['12', '12 weeks'], ['16', '16 weeks']], String(v.len || 12))}</label>
-      <p class="sub">The plan ends with a goal run over your distance, on your long run day. Run it anywhere flat.</p></div></fieldset>
-    <fieldset><legend>2. Where you are now</legend>
-      <label>Miles or kilometres ${sel('su-unit', [['mi', 'Miles'], ['km', 'Kilometres']], v.unit || 'mi')}</label>
-      <label>A distance you know your time for ${sel('su-ndist', Object.keys(DISTS).map((k) => [k, DISTS[k][0]]), v.nowKey || 'fivek')}</label>
-      <label>Your time, or a best guess <small>h:mm:ss</small><input type="text" inputmode="numeric" data-tm id="su-ntime" value="${v.nowSec ? hms(v.nowSec) : ''}" placeholder="0:00:00"></label>
-      <label>Distance in a normal week, in <span class="su-u">${km ? 'km' : 'miles'}</span><input type="number" inputmode="decimal" min="0" step="0.5" id="su-weekly" value="${d1(v.weekly)}" placeholder="8"></label>
-      <label>Longest run in the last month, in <span class="su-u">${km ? 'km' : 'miles'}</span><input type="number" inputmode="decimal" min="0" step="0.5" id="su-longest" value="${d1(v.longest)}" placeholder="5"></label></fieldset>
-    <fieldset><legend>3. Your target</legend>
-      <p class="sub" id="su-fit" ${mode === 'fit' ? '' : 'hidden'}>Nothing to fill in. Onpace aims for 5% quicker than where you are now over your distance, so you can see your fitness change.</p>
-      <label id="su-goall" ${mode === 'fit' ? 'hidden' : ''}>Target time <small>h:mm:ss</small><input type="text" inputmode="numeric" data-tm id="su-goal" value="${v.goalSec ? hms(v.goalSec) : ''}" placeholder="Blank for a suggestion"></label></fieldset>
-    <fieldset><legend>4. Runs a week</legend><label>How many ${sel('su-runs', Object.keys(RUNS).map((k) => [k, RUNS[k]]), v.runs || 'three')}</label></fieldset>
-    <fieldset><legend>5. Your days</legend><label>Long run day ${sel('su-long', [['Sun', 'Sunday'], ['Sat', 'Saturday']], v.longDay || 'Sun')}</label>
-      <p class="sub">The other key runs fall on Tuesday and Thursday. You can run them a day either side.</p></fieldset>
-    <fieldset><legend>6. Your watch</legend>
-      <label>Which one ${sel('su-watch', [['garmin', 'Garmin, give me workout files'], ['none', 'No watch, or another make']], v.watch || 'garmin')}</label></fieldset>
-    <p class="sub" id="su-err" role="alert" style="color:#a3261c;font-weight:600" hidden></p>
-    <div class="actions"><button class="btn primary" data-a="build" style="font-size:20px">Build my plan</button></div>
+      <div class="q"><label id="su-pickl" ${v.race === 'fivek' ? 'hidden' : ''}>Find your race <select id="su-pick">${pickOptions(v.race || 'half', (v.raceDate || '') + '|' + (v.raceName || ''))}</select></label>
+      <p class="sub" id="su-pnote">${esc(pickNote((v.raceDate || '') + '|' + (v.raceName || ''), v.race || 'half'))}</p></div>
+      <div class="two"><label>Race day <input type="date" id="su-date" value="${mode === 'race' ? v.raceDate || '' : ''}"></label>
+      <label>Race name <input type="text" id="su-name" maxlength="30" value="${mode === 'race' ? esc(v.raceName || '') : ''}" placeholder="Optional"></label></div></div>
+      <div class="su-if q" data-if="norace" ${mode === 'race' ? 'hidden' : ''}><b>How long have you got?</b>${choose('su-len', [['8', '8 weeks'], ['12', '12 weeks'], ['16', '16 weeks']], String(v.len || 12), 'inl')}
+      <p class="sub">It ends with a goal run over your distance, on your long run day.</p></div></div>
+    <div ${st(1)}>
+      <div class="q"><b>Pick a distance you know your time for</b>${choose('su-ndist', Object.keys(DISTS).map((k) => [k, DISTS[k][0]]), v.nowKey || 'fivek', 'inl')}</div>
+      <div class="q"><label for="su-ntime">Your time, or a best guess</label><div class="tm"><input type="text" inputmode="numeric" data-tm id="su-ntime" value="${v.nowSec ? hms(v.nowSec) : ''}" placeholder="0:00:00"><small>hours, minutes, seconds</small></div></div>
+      ${distIn('su-weekly', 'How far do you run in a normal week?', v.weekly == null ? null : v.weekly, '0.0', km)}
+      ${distIn('su-longest', 'Longest run in the last month', v.longest == null ? null : v.longest, '0.0', km)}</div>
+    <div ${st(2)}>
+      <div class="q" id="su-goall" ${mode === 'fit' ? 'hidden' : ''}><label for="su-goal">What time are you aiming for?</label><div class="tm"><input type="text" inputmode="numeric" data-tm id="su-goal" value="${v.goalSec && mode !== 'fit' ? hms(v.goalSec) : ''}" placeholder="0:00:00"><small>Leave it blank to use the suggestion</small></div></div>
+      <p id="su-fit" ${mode === 'fit' ? '' : 'hidden'}>Nothing to fill in. Onpace aims for 5% quicker than you are now, so you can see your fitness change.</p>
+      <div id="su-sum"></div></div>
+    <div ${st(3)}>
+      <div class="q"><b>How many runs a week?</b>${choose('su-runs', [['three', 'Three', 'A fourth easy run is there if you want it'], ['ramp', 'Three, building to four', 'Every other week from week 4, every week from week 8'], ['step', 'Three, then four', 'Four from week 7 onwards'], ['four', 'Four', 'Four from the first week']], v.runs || 'three', 'rows')}</div>
+      <div class="q"><b>Which day suits a long run?</b>${choose('su-long', [['Sat', 'Saturday'], ['Sun', 'Sunday']], v.longDay || 'Sun', 'inl')}<p class="sub">Your other key runs fall on Tuesday and Thursday. You can move any of them later.</p></div>
+      <div class="q"><b>Do you run with a Garmin?</b>${choose('su-watch', [['garmin', 'Yes, give me workout files'], ['none', 'No, or another make']], v.watch || 'garmin', 'rows')}</div></div>
+    <p class="sub" id="su-err" role="alert" style="font-weight:600" hidden></p>
+    <div class="actions sunav">${suNav()}</div>
     <p class="sub">${SETUP ? 'Building again starts a new plan and clears your logged runs. ' : ''}Your answers stay on this device. Onpace is a planning aid, not coaching or medical advice. If you are new to running or have a health condition, check with a doctor first.</p>
   </section>`;
 }
+function suNav() {
+  const n = state.sstep || 0, last = n === STEPS.length - 1;
+  return (n ? '<button class="btn quiet" data-sstep="' + (n - 1) + '">Back</button>' : '') + (last ? '' : '<button class="btn' + (SETUP ? '' : ' primary') + '" data-sstep="' + (n + 1) + '" data-check="1">Next</button>') + (last || SETUP ? '<button class="btn primary" data-a="build">Build my plan</button>' : '');
+}
+function suShow(n) {
+  state.sstep = n; document.querySelectorAll('.su .st').forEach((x) => { x.hidden = +x.dataset.st !== n; });
+  $('.sunav').innerHTML = suNav(); $('#su-err').hidden = true; $('#top').innerHTML = suHead(); suSum(); window.scrollTo(0, 0); const h = document.getElementById('su-h'); if (h) h.focus({ preventScroll: true });
+}
+/* What stops a step from being finished, or an empty string. */
+function suBad(n) {
+  const g = (id) => document.getElementById(id).value;
+  if (n === 0 && g('su-mode') === 'race') {
+    if (!/^\d{4}-\d\d-\d\d$/.test(g('su-date'))) return 'Choose your race day.';
+    const m0 = new Date(); m0.setHours(0, 0, 0, 0);
+    if (weeksFor({ raceDate: g('su-date'), start: isoD(mondayOf(m0)) }) < MIN_WEEKS) return 'That race is under six weeks away. Onpace needs at least six weeks to build a plan.';
+  }
+  if (n === 1 && !(toSec(g('su-ntime')) >= 600)) return 'Enter a time for where you are now, like 25:30 or 1:52:00.';
+  return '';
+}
+function suSum() {
+  const g = (id) => document.getElementById(id).value, box = document.getElementById('su-sum'); if (!box) return;
+  const now = toSec(g('su-ntime')), R = RACES[g('su-race')] || RACES.half; if (!(now >= 600)) { box.innerHTML = '<p class="sub">Put in your time on the step before and your suggested target shows here.</p>'; return; }
+  const base = riegel(now, DISTS[g('su-ndist')][1], R.mi), sug = Math.round(base * 0.95 / 30) * 30, typed = g('su-mode') === 'fit' ? 0 : toSec(g('su-goal')), t = typed || sug, km = g('su-unit') === 'km', pace = (x) => mmss(Math.round(x / R.mi / (km ? KM : 1))) + (km ? '/km' : '/mi');
+  box.innerHTML = `<div class="nowgo"><div><small>You now, over ${R.name === 'Half marathon' ? 'a half' : R.name}</small><b>${raceClock(Math.round(base))}</b><small>${pace(base)}</small></div><svg viewBox="0 0 80 40" aria-hidden="true"><path d="M4 32 C28 32 40 8 76 8"/><circle cx="4" cy="32" r="3.5"/><circle cx="76" cy="8" r="3.5"/></svg><div><small>${typed ? 'Your target' : 'Suggested target'}</small><b class="y">${raceClock(t)}</b><small>${pace(t)}</small></div></div>`;
+}
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-set],[data-sstep],[data-dstep]'); if (!b || b.disabled) return;
+  if (b.dataset.set) {
+    const sl = document.getElementById(b.dataset.set); if (sl.value === b.dataset.v) return; sl.value = b.dataset.v;
+    document.querySelectorAll('[data-set="' + b.dataset.set + '"]').forEach((x) => { const on = x.dataset.v === b.dataset.v; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); });
+    sl.dispatchEvent(new Event('change', { bubbles: true })); suSum();
+  } else if (b.dataset.sstep !== undefined) {
+    const n = +b.dataset.sstep, m = b.dataset.check ? suBad(state.sstep || 0) : ''; if (m) { const x = $('#su-err'); x.textContent = m; x.hidden = false; x.scrollIntoView({ block: 'center' }); return; } suShow(n);
+  } else {
+    const x = document.getElementById(b.dataset.for), v = Math.max(0, (parseFloat(x.value) || 0) + +b.dataset.dstep); x.value = Math.min(200, v).toFixed(1); }
+});
+document.addEventListener('input', (e) => {
+  if (e.target.matches('[data-dist]')) { const v = e.target.value.replace(',', '.').replace(/[^\d.]/g, ''), m = v.match(/^(\d{0,3})(\.\d?)?/); const o = m[1] + (m[2] || ''); if (o !== e.target.value) e.target.value = o; }
+  if (/^su-(goal|ntime)$/.test(e.target.id)) setTimeout(suSum, 0);
+  if (e.target.closest('.su')) $('#su-err').hidden = true;
+});
+document.addEventListener('change', (e) => { if (e.target.closest('.su')) $('#su-err').hidden = true; if (e.target.matches('[data-dist]')) { const n = parseFloat(e.target.value); e.target.value = isNaN(n) ? '' : Math.min(200, n).toFixed(1); } });
 function buildFromForm() {
-  const g = (id) => document.getElementById(id).value, err = (m) => { const e = $('#su-err'); e.textContent = m; e.hidden = false; e.scrollIntoView({ block: 'center' }); };
+  const g = (id) => document.getElementById(id).value, err = (m, at) => { if (at !== undefined && at !== (state.sstep || 0)) suShow(at); const e = $('#su-err'); e.textContent = m; e.hidden = false; e.scrollIntoView({ block: 'center' }); };
   const unit = g('su-unit') === 'km' ? 'km' : 'mi', toMi = (x) => { const n = parseFloat(x); return isNaN(n) ? null : n / (unit === 'km' ? KM : 1); };
   const race = RACES[g('su-race')] ? g('su-race') : 'half', mode = ['time', 'fit'].includes(g('su-mode')) ? g('su-mode') : 'race', len = [8, 12, 16].includes(+g('su-len')) ? +g('su-len') : 12;
   let raceDate = g('su-date');
   if (mode !== 'race') raceDate = isoD(addDays(mondayOf(new Date()), 7 * (len - 1) + (g('su-long') === 'Sat' ? 5 : 6)));
-  if (!/^\d{4}-\d\d-\d\d$/.test(raceDate)) return err('Choose your race day.');
+  if (!/^\d{4}-\d\d-\d\d$/.test(raceDate)) return err('Choose your race day.', 0);
   const now = new Date(); now.setHours(0, 0, 0, 0);
   const su = { mode, len, race, raceName: mode === 'race' ? g('su-name').trim().slice(0, 30) : RACES[race].name + ' goal run', raceDate, start: isoD(mondayOf(now)), created: isoD(now), nowKey: g('su-ndist'), nowMi: DISTS[g('su-ndist')][1], nowSec: toSec(g('su-ntime')),
     weekly: toMi(g('su-weekly')) || 0, longest: toMi(g('su-longest')) || 0, runs: RUNS[g('su-runs')] ? g('su-runs') : 'three', longDay: g('su-long') === 'Sat' ? 'Sat' : 'Sun', unit, watch: g('su-watch') === 'none' ? 'none' : 'garmin' };
   const weeks = weeksFor(su);
-  if (weeks < MIN_WEEKS) return err('That race is under six weeks away. Onpace needs at least six weeks to build a plan.');
+  if (weeks < MIN_WEEKS) return err('That race is under six weeks away. Onpace needs at least six weeks to build a plan.', 0);
   if (weeks > MAX_WEEKS) su.start = isoD(addDays(mondayOf(parseD(raceDate)), -7 * (LATE_START - 1)));
-  if (!su.nowSec || su.nowSec < 600) return err('Enter a time for where you are now, like 25:30 or 1:52:00.');
+  if (!su.nowSec || su.nowSec < 600) return err('Enter a time for where you are now, like 25:30 or 1:52:00.', 1);
   const base = riegel(su.nowSec, su.nowMi, RACES[race].mi);
   const goalTxt = mode === 'fit' ? '' : g('su-goal').trim();
   su.goalSec = goalTxt ? toSec(goalTxt) : Math.round(base * 0.95 / 30) * 30;
-  if (!su.goalSec) return err('Enter the target as a time, like 52:00 or 1:45:00, or leave it blank.');
-  if (su.goalSec < base * 0.88) return err('That target is more than 12% quicker than where you are now, which works out at ' + raceClock(Math.round(base)) + '. Pick one closer to that.');
-  if (su.goalSec > base * 1.1) return err('That target is slower than where you are now, which works out at ' + raceClock(Math.round(base)) + '.');
+  if (!su.goalSec) return err('Enter the target as a time, like 52:00 or 1:45:00, or leave it blank.', 2);
+  if (su.goalSec < base * 0.88) return err('That target is more than 12% quicker than where you are now, which works out at ' + raceClock(Math.round(base)) + '. Pick one closer to that.', 2);
+  if (su.goalSec > base * 1.1) return err('That target is slower than where you are now, which works out at ' + raceClock(Math.round(base)) + '.', 2);
   const kept = Object.keys(state.log).filter(isDone).length;
   if (kept && !state.sure) { state.sure = true; return err('You have ' + kept + ' logged ' + (kept === 1 ? 'run' : 'runs') + '. A new plan clears them. Tap Build my plan again to go ahead, or Week to keep your plan.'); }
   try { localStorage.setItem(SETUP_KEY, JSON.stringify(su)); localStorage.setItem('onpace-start-unit', su.unit); localStorage.setItem('onpace-start-runs', su.runs); localStorage.removeItem(LS_KEY); }
@@ -1094,7 +1167,7 @@ function pacesView() {
   </section>`;
 }
 
-function updateHeader() { const su = state.tab === 'setup'; $('#top').innerHTML = su ? '' : gt(hero()); document.querySelector('.tabs').hidden = su && !SETUP; $('#top').classList.toggle('mini', state.tab !== 'week'); }
+function updateHeader() { const su = state.tab === 'setup'; $('#top').innerHTML = su ? suHead() : gt(hero()); document.querySelector('.tabs').hidden = su && !SETUP; $('#top').classList.toggle('mini', state.tab !== 'week'); }
 function render(scrollTop) {
   applyAdj();
   $('#main').innerHTML = state.tab === 'setup' ? setupView() : gt(state.tab === 'week' ? weekView() : state.tab === 'plan' ? planView() : pacesView());
@@ -1193,7 +1266,7 @@ document.addEventListener('change', (e) => {
   if (e.target.id === 'su-race') { q('su-pickl').hidden = e.target.value === 'fivek'; const was = RACE_LIST.find((r) => rid(r) === q('su-pick').value), keep = was && was[3].includes({ tenk: 't', half: 'h', fivek: '5' }[e.target.value]) ? rid(was) : '';
     if (was && !keep) { q('su-date').value = ''; q('su-name').value = ''; }
     q('su-pick').innerHTML = pickOptions(e.target.value, keep); q('su-pnote').textContent = pickNote(keep, e.target.value); return; }
-  if (e.target.id === 'su-unit') { const k = e.target.value === 'km'; document.querySelectorAll('.su-u').forEach((x) => { x.textContent = k ? 'km' : 'miles'; }); ['su-weekly', 'su-longest'].forEach((i) => { const n = parseFloat(q(i).value); if (n) q(i).value = Math.round(n * (k ? KM : 1 / KM) * 10) / 10; }); return; }
+  if (e.target.id === 'su-unit') { const k = e.target.value === 'km'; document.querySelectorAll('.su-u').forEach((x) => { x.textContent = k ? 'km' : 'mi'; }); ['su-weekly', 'su-longest'].forEach((i) => { const x = q(i), n = parseFloat(x.value); if (!n) return; const mi = x.dataset.at === x.value ? +x.dataset.mi : n / (k ? 1 : KM); x.value = (mi * (k ? KM : 1)).toFixed(1); x.dataset.mi = mi; x.dataset.at = x.value; }); return; }
   if (e.target.id === 'su-pick') { const r = RACE_LIST.find((x) => rid(x) === e.target.value); q('su-date').value = r ? r[0] : ''; q('su-name').value = r ? r[1] : ''; q('su-pnote').textContent = pickNote(e.target.value, q('su-race').value); return; }
   if (e.target.id === 'su-date' && q('su-pick').value && q('su-pick').value.split('|')[0] !== e.target.value) { q('su-pick').value = ''; q('su-pnote').textContent = pickNote('', q('su-race').value); return; }
   const el = e.target.closest('[data-a="miles"]');
