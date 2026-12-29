@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tottup</title>
-<meta name="claude:search" content="Tottup is a business planning tool for small business owners. Put in what you take in a month, what you pay for what you sell and your monthly bills, and it ranks four changes by what each is worth: raising prices, selling more, paying suppliers less and cutting bills. Test a change before you make it, and see what a discount needs in extra sales. A profit calculator and break even planner with bars and cards, laid out for a phone.">
+<title>PlanOwl</title>
+<meta name="claude:search" content="PlanOwl is a business planning tool for small business owners. Put in what you take in a month, what you pay for what you sell and your monthly bills, and it ranks four changes by what each is worth: raising prices, selling more, paying suppliers less and cutting bills. Test a change before you make it, and see what a discount needs in extra sales. A profit calculator and break even planner with bars and cards, laid out for a phone.">
 <style>
-:root{--ink:#14213d;--mute:#4b5563;--line:#e5e7eb;--edge:#c5cad3;--blue:#1d4ed8;--warn:#b45309;--warnbar:#d97706;--bg:#f4f5f7;--card:#fff}
+:root{--ink:#0c3b3f;--mute:#465557;--line:#dfe8e6;--edge:#bccbc9;--blue:#0b6b66;--warn:#b45309;--warnbar:#d97706;--bg:#f2f6f5;--card:#fff}
 *{box-sizing:border-box}
 body{margin:0;overflow-wrap:anywhere;background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
 main{max-width:600px;margin:0 auto;padding:16px 16px 96px;display:flex;flex-direction:column;gap:14px}
@@ -24,53 +24,53 @@ button,input,select{font:inherit;color:inherit}
 .row{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .row>strong{white-space:nowrap;flex-shrink:0}
 .small{font-size:13px;color:var(--mute)}
-.dark .small{color:#c7d2fe}
+.dark .small{color:#bfe3dd}
 .big{font-size:52px;font-weight:700;line-height:1}
 .neg{color:var(--warn)}.pos{color:var(--blue)}
-.dark .neg{color:#fbbf24}.dark .pos{color:#93c5fd}
-.top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:nowrap;margin:-16px -16px 0;padding:12px 16px;background:var(--ink);color:#fff}.top h1{font-weight:800;letter-spacing:-.01em;display:flex;align-items:center;gap:10px}.top .small{color:#c7d2fe;display:block;margin-left:44px}.top .btn{background:transparent;color:#fff;border-color:#5b6b8f;flex-shrink:0;font-size:13px;padding:0 10px}.top>div:first-child{min-width:0;flex:1}.top .small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.top #savestate{margin-left:44px}
+.dark .neg{color:#fbbf24}.dark .pos{color:#8fe0d3}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:nowrap;margin:-16px -16px 0;padding:12px 16px;background:var(--ink);color:#fff}.top h1{font-weight:800;letter-spacing:-.01em;display:flex;align-items:center;gap:10px}.top .small{color:#bfe3dd;display:block;margin-left:44px}.top .btn{background:transparent;color:#fff;border-color:#4f8082;flex-shrink:0;font-size:13px;padding:0 10px}.top>div:first-child{min-width:0;flex:1}.top .small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.top #savestate{margin-left:44px}
 .chips{display:flex;gap:8px;flex-wrap:wrap}
-.stick{position:fixed;bottom:61px;left:50%;transform:translateX(-50%);width:min(600px,100%);z-index:5;background:var(--ink);color:#fff;border-radius:14px 14px 0 0;padding:10px 14px;font-size:14px;box-shadow:0 -2px 10px rgba(20,33,61,.3);display:none;align-items:center;gap:10px}
+.stick{position:fixed;bottom:61px;left:50%;transform:translateX(-50%);width:min(600px,100%);z-index:5;background:var(--ink);color:#fff;border-radius:14px 14px 0 0;padding:10px 14px;font-size:14px;box-shadow:0 -2px 10px rgba(12,59,63,.3);display:none;align-items:center;gap:10px}
 .stick.show{display:flex}
 .stick span{flex:1}
-.stick button{min-height:44px;padding:0 12px;border:1px solid #7c8db5;border-radius:10px;background:transparent;color:#fff;font-weight:600;font-size:14px;white-space:nowrap;cursor:pointer}
+.stick button{min-height:44px;padding:0 12px;border:1px solid #7fa9a8;border-radius:10px;background:transparent;color:#fff;font-weight:600;font-size:14px;white-space:nowrap;cursor:pointer}
 .steps{position:sticky;top:0;z-index:6;background:var(--bg);padding:6px 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 .steps button{min-height:44px;border:1px solid var(--edge);border-radius:12px;background:#fff;font-size:12px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:4px;padding:0 2px;white-space:nowrap;overflow-wrap:normal}
 .steps b{width:18px;height:18px;border-radius:9px;display:none;place-items:center;color:#fff;font-size:12px;flex-shrink:0}
-.steps .s1 b{background:#0f766e}.steps .s2 b{background:#1d4ed8}.steps .s3 b{background:#14213d}.steps .s4 b{background:#475569}
-.steps .s1.on{background:#0f766e}.steps .s2.on{background:#1d4ed8}.steps .s3.on{background:#14213d}.steps .s4.on{background:#475569}
+.steps .s1 b{background:#8a5a00}.steps .s2 b{background:#0b6b66}.steps .s3 b{background:#0c3b3f}.steps .s4 b{background:#475569}
+.steps .s1.on{background:#8a5a00}.steps .s2.on{background:#0b6b66}.steps .s3.on{background:#0c3b3f}.steps .s4.on{background:#475569}
 .steps .on{color:#fff;border-color:transparent}.steps .on b{background:#fff}
-.steps .s1.on b{color:#0f766e}.steps .s2.on b{color:#1d4ed8}.steps .s3.on b{color:#14213d}.steps .s4.on b{color:#475569}
+.steps .s1.on b{color:#8a5a00}.steps .s2.on b{color:#0b6b66}.steps .s3.on b{color:#0c3b3f}.steps .s4.on b{color:#475569}
 .zone{border-radius:0;padding:0;background:none!important;display:flex;flex-direction:column;gap:10px}
-.z1{background:#d5ece8}.z2{background:#dbe5fb}.z3{background:#d3d7e2}.z4{background:#e2e5ea}
+.z1{background:#fdf0d2}.z2{background:#dcefec}.z3{background:#cfdcdb}.z4{background:#e2e5ea}
 .cards{display:flex;flex-direction:column;gap:10px}
 .band{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;color:#fff;scroll-margin-top:64px}
 .band .n{display:none}
 .band strong{font-size:19px}.band .bs{font-size:13px;opacity:.95}
-.b1{background:#0f766e}.b1 .n{color:#0f766e}.b2{background:#1d4ed8}.b2 .n{color:#1d4ed8}.b3{background:#14213d}.b3 .n{color:#14213d}.b4{background:#475569}.b4 .n{color:#475569}
+.b1{background:#8a5a00}.b1 .n{color:#8a5a00}.b2{background:#0b6b66}.b2 .n{color:#0b6b66}.b3{background:#0c3b3f}.b3 .n{color:#0c3b3f}.b4{background:#475569}.b4 .n{color:#475569}
 .card h2{font-size:17px}
 .card.good{background:#ecfdf5;border:1px solid #6ee7b7}.card.good h2{color:#065f46}
 .card.risk{background:#fffbeb;border:1px solid #fcd34d}.card.risk h2{color:#92400e}.card.risk .three>div{background:#fff}
-.card.k1{border-top:5px solid #1d4ed8}.card.k1 h2{color:#1d4ed8}
-.card.k2{border-top:5px solid #0f766e}.card.k2 h2{color:#0f766e}
+.card.k1{border-top:5px solid #0b6b66}.card.k1 h2{color:#0b6b66}
+.card.k2{border-top:5px solid #8a5a00}.card.k2 h2{color:#8a5a00}
 .card.k3{border-top:5px solid #7c3aed}.card.k3 h2{color:#6d28d9}
 .card.k4{border-top:5px solid #475569}.card.k4 h2{color:#334155}
-.card.k5{border-top:5px solid #14213d}
-.card.lv{border-top:5px solid #1d4ed8}
-.sec{border-top:1px solid #3b4a6b;padding-top:10px;display:flex;flex-direction:column;gap:8px}
+.card.k5{border-top:5px solid #0c3b3f}
+.card.lv{border-top:5px solid #0b6b66}
+.sec{border-top:1px solid #2a5a5d;padding-top:10px;display:flex;flex-direction:column;gap:8px}
 .lev{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:52px;border-bottom:1px solid var(--line)}
 .step{display:flex;align-items:center;gap:6px}
 .step button{width:44px;height:44px;border:1px solid var(--edge);border-radius:10px;background:#fff;font-size:20px;cursor:pointer}
 .step input{width:72px;height:44px;text-align:center;border:1px solid var(--edge);border-radius:10px;font-weight:700;font-size:16px}.step input.wide-in{width:104px}
 select{height:44px;border:1px solid var(--edge);border-radius:10px;padding:0 10px;background:#fff;font-weight:600}
-.meter{position:relative;height:14px;border-radius:7px;background:#3b4a6b}
+.meter{position:relative;height:14px;border-radius:7px;background:#2a5a5d}
 .meter i{display:block;height:14px;border-radius:7px;background:#fbbf24}
 .meter b{position:absolute;top:-5px;width:3px;height:24px;background:#fff}
 .wb{display:flex;flex-direction:column;gap:6px}.wb.shut{display:none}
-.work{background:#1f2f55;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:6px;font-size:14px}
+.work{background:#124b4f;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:6px;font-size:14px}
 .three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .three>div{padding:10px;border-radius:10px;background:var(--bg);display:flex;flex-direction:column;gap:2px;font-size:13px}
-.three>div.mid{background:#eef3ff;border:1px solid var(--blue)}
+.three>div.mid{background:#eaf6f4;border:1px solid var(--blue)}
 .three strong{font-size:18px;white-space:nowrap}
 .bars{display:flex;gap:6px;height:90px;position:relative}
 .bars>div{flex:1;position:relative}
@@ -91,35 +91,35 @@ tr.tot td{font-weight:700}
 .tick input{width:22px;height:22px;accent-color:var(--blue);margin:0}
 .btn:disabled{opacity:.45;cursor:default}
 .printonly{display:none}
-.trail{list-style:none;margin:0;padding:0;display:flex;gap:6px;font-size:12px;font-weight:600;color:var(--mute)}.trail li{flex:1;display:flex;align-items:center;gap:6px;padding:8px 0 0;border-top:3px solid var(--edge);white-space:nowrap}.trail b{display:none}.trail li.on{color:var(--ink);border-top-color:var(--blue)}.trail li.on b{background:var(--blue)}.trail li.done{border-top-color:#7fa0e8}.trail li.done b{background:#7fa0e8}
+.trail{list-style:none;margin:0;padding:0;display:flex;gap:6px;font-size:12px;font-weight:600;color:var(--mute)}.trail li{flex:1;display:flex;align-items:center;gap:6px;padding:8px 0 0;border-top:3px solid var(--edge);white-space:nowrap}.trail b{display:none}.trail li.on{color:var(--ink);border-top-color:var(--blue)}.trail li.on b{background:var(--blue)}.trail li.done{border-top-color:#6cbdb1}.trail li.done b{background:#6cbdb1}
 .sbar{display:flex;align-items:center;gap:10px;margin:-16px -16px 0;padding:12px 16px;background:var(--ink);color:#fff}
-.sbar .ic{width:34px;height:34px;padding:5px;border-radius:8px;background:#1f2f55;color:#7fb0ff;flex-shrink:0}.sbar b{font-size:19px;font-weight:800;display:block;line-height:1.15}.sbar span{font-size:12px;color:#c7d2fe;display:block}
-.tint{background:#e8efff}.full{min-height:48px;width:100%;font-size:15px;white-space:normal}.btn.line{color:var(--blue);border-color:var(--blue);background:#fff}
-.inhelp{background:#e8efff;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:10px}.inhelp .card{padding:0;background:none;border-radius:0}.inhelp>h2{font-size:17px!important}.inhelp strong{font-size:14px}
+.sbar .ic{width:34px;height:34px;padding:5px;border-radius:8px;background:#124b4f;color:#7ad3c5;flex-shrink:0}.sbar b{font-size:19px;font-weight:800;display:block;line-height:1.15}.sbar span{font-size:12px;color:#bfe3dd;display:block}
+.tint{background:#e0f2ef}.full{min-height:48px;width:100%;font-size:15px;white-space:normal}.btn.line{color:var(--blue);border-color:var(--blue);background:#fff}
+.inhelp{background:#e0f2ef;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:10px}.inhelp .card{padding:0;background:none;border-radius:0}.inhelp>h2{font-size:17px!important}.inhelp strong{font-size:14px}
 .chg{background:#fff;border:1px solid var(--edge);border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:10px}.chg.open{border:2px solid var(--blue);padding:13px 15px}
-.res{background:var(--ink);color:#fff;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:2px}.res strong{font-size:20px}.res span{font-size:13px;color:#c7d2fe}
+.res{background:var(--ink);color:#fff;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:2px}.res strong{font-size:20px}.res span{font-size:13px;color:#bfe3dd}
 .who{display:grid;grid-template-columns:1.3fr 1fr;gap:8px}.who select,.who input{min-height:48px;font-size:16px;font-weight:600;border:1px solid var(--edge);border-radius:10px;padding:0 10px;width:100%;background:#fff}
 .tabs.t3 button{font-size:13px;font-weight:600;min-height:60px}.tabs.t3 button.on{font-weight:700}
-.wel{display:flex;flex-direction:column;gap:16px;padding-top:24px}.wel>.ic{width:72px;height:72px;padding:12px;border-radius:18px;background:var(--ink);color:#7fb0ff}
+.wel{display:flex;flex-direction:column;gap:16px;padding-top:24px}.wel>.ic{width:72px;height:72px;padding:12px;border-radius:18px;background:var(--ink);color:#7ad3c5}
 .clr{align-self:flex-start;min-height:44px;border:0;background:none;padding:0;color:var(--warn);font-weight:600;font-size:14px;text-decoration:underline;cursor:pointer}
 .hero1{font-size:30px;line-height:1.15;font-weight:800;margin:8px 0 0}
 .qf{display:flex;flex-direction:column;gap:4px}.qf b{font-weight:600}
 .qf input{height:52px;border:1px solid var(--edge);border-radius:12px;padding:0 14px;font-size:20px;font-weight:700;width:100%}
-.ticks{display:flex;flex-direction:column;gap:8px}.ticks div{display:flex;gap:10px;align-items:center}.ticks .ic{width:20px;height:20px;color:#0f766e}
+.ticks{display:flex;flex-direction:column;gap:8px}.ticks div{display:flex;gap:10px;align-items:center}.ticks .ic{width:20px;height:20px;color:#8a5a00}
 .lvr{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px}
 .lvr.best{border:2px solid var(--blue)}
 .tabs{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(600px,100%);background:#fff;border-top:1px solid var(--edge);display:flex;z-index:6}
 .tabs button{flex:1;min-height:58px;border:0;border-top:3px solid transparent;background:none;font-size:11px;font-weight:500;color:var(--mute);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;padding:0}
 .tabs button.on{color:var(--blue);font-weight:700;border-top-color:var(--blue)}.tabs .ic{width:22px;height:22px}
 #app{padding-bottom:70px}
-.seg{display:flex;gap:8px}.seg button{flex:1;min-height:48px;border-radius:12px;border:2px solid var(--edge);background:#fff;font-weight:700;font-size:14px;cursor:pointer;padding:0 4px}.seg button.on{border-color:var(--blue);background:#e8efff;color:var(--blue)}
+.seg{display:flex;gap:8px}.seg button{flex:1;min-height:48px;border-radius:12px;border:2px solid var(--edge);background:#fff;font-weight:700;font-size:14px;cursor:pointer;padding:0 4px}.seg button.on{border-color:var(--blue);background:#e0f2ef;color:var(--blue)}
 .lnk{align-self:flex-start;min-height:44px;border:0;background:none;padding:0;color:var(--blue);font-weight:600;font-size:14px;text-decoration:underline;cursor:pointer}
 .g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;align-items:end}.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:end}
 .dim{opacity:.55}
 .seg.col{flex-direction:column}.seg.col button{text-align:left;padding:0 14px}
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .tile{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;min-height:84px;padding:10px 12px;border-radius:12px;border:2px solid var(--edge);background:#fff;cursor:pointer;font-size:15px}
-.tile.on{border-color:var(--blue);background:#e8efff}.tile .ic{width:22px;height:22px;color:var(--blue)}
+.tile.on{border-color:var(--blue);background:#e0f2ef}.tile .ic{width:22px;height:22px;color:var(--blue)}
 .mbars{display:flex;gap:4px;align-items:flex-end;height:76px}.mbars i{flex:1;border-radius:3px 3px 0 0;min-height:3px;display:block}
 .rk{width:28px;height:28px;border-radius:14px;background:var(--ink);color:#fff;font-weight:800;display:grid;place-items:center;flex-shrink:0}
 .trk{flex:1;height:16px;background:#eef0f3;border-radius:4px}.trk i{display:block;height:16px;background:var(--blue);border-radius:4px;min-width:2px}
@@ -128,33 +128,33 @@ tr.tot td{font-weight:700}
 .tagb{font-size:12px;font-weight:700;color:#fff;background:var(--blue);border-radius:10px;padding:3px 8px;white-space:nowrap}
 .cards.shut4{display:none}
 .paid{background:#fff;border:2px dashed #7c3aed;border-radius:16px}
-.paid h2{color:#5b21b6}
-.pill{display:inline-block;font-size:12px;font-weight:700;color:#5b21b6;background:#ede9fe;border-radius:10px;padding:2px 8px;white-space:nowrap}
+.paid h2{color:#7a4f00}
+.pill{display:inline-block;font-size:12px;font-weight:700;color:#7a4f00;background:#fdf0d2;border-radius:10px;padding:2px 8px;white-space:nowrap}
 .plist{display:grid;grid-template-columns:1fr;gap:10px}
 .plist div{display:flex;gap:10px;align-items:flex-start}
 .plist .ic{width:22px;height:22px;color:#6d28d9;margin-top:1px}
-.hintp{font-size:13px;color:#5b21b6}
+.hintp{font-size:13px;color:#7a4f00}
 .ic{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
 h2 .ic{width:22px;height:22px;vertical-align:-5px;margin-right:8px}
-h1 .ic{width:34px;height:34px;padding:5px;border-radius:8px;background:#1f2f55;color:#7fb0ff}h2{font-weight:800}
+h1 .ic{width:34px;height:34px;padding:5px;border-radius:8px;background:#124b4f;color:#7ad3c5}h2{font-weight:800}
 .band .art{margin-left:auto;width:44px;height:44px;opacity:.9}
 .hero{display:flex;align-items:center;gap:12px}
-.hero .pic{width:60px;height:60px;border-radius:16px;background:#d5ece8;color:#0f766e;display:grid;place-items:center;flex-shrink:0}
+.hero .pic{width:60px;height:60px;border-radius:16px;background:#fdf0d2;color:#8a5a00;display:grid;place-items:center;flex-shrink:0}
 .hero .pic .ic{width:36px;height:36px}
-.opt .pic{width:40px;height:40px;border-radius:12px;background:#eef3ff;color:var(--blue);display:grid;place-items:center;flex-shrink:0}
+.opt .pic{width:40px;height:40px;border-radius:12px;background:#eaf6f4;color:var(--blue);display:grid;place-items:center;flex-shrink:0}
 .opt .pic .ic{width:24px;height:24px}
 .split{display:flex;gap:2px;height:30px}
 .split i{display:block;min-width:3px}.split i:first-child{border-radius:4px 0 0 4px}.split i:last-child{border-radius:0 4px 4px 0}
 .lg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px}
 .lg span{display:flex;align-items:center;gap:6px}
 .lg b{width:12px;height:12px;border-radius:3px;flex-shrink:0}
-.lg b.ln{width:22px;height:0;border-radius:0;border-top:2px solid #1d4ed8;background:none}.lg b.ln.dash{border-top:2px dashed #6b7280}
+.lg b.ln{width:22px;height:0;border-radius:0;border-top:2px solid #0b6b66;background:none}.lg b.ln.dash{border-top:2px dashed #6b7280}
 .lg b.dotk{border-radius:6px}
 .plot{position:relative;height:150px;margin:10px 0 0 52px}
 .plot svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .plot .yl{position:absolute;left:-52px;width:46px;text-align:right;font-size:12px;color:var(--mute);transform:translateY(-50%);white-space:nowrap}
 .plot .gl{position:absolute;left:0;right:0;height:1px;background:var(--line)}.plot .gl.z{background:#9ca3af}
-.plot .dot{position:absolute;width:14px;height:14px;border-radius:7px;border:2px solid #fff;transform:translate(-50%,-50%);box-shadow:0 0 0 1px rgba(20,33,61,.25)}
+.plot .dot{position:absolute;width:14px;height:14px;border-radius:7px;border:2px solid #fff;transform:translate(-50%,-50%);box-shadow:0 0 0 1px rgba(12,59,63,.25)}
 .plot .hit{position:absolute;top:0;bottom:0}
 .plot .col{position:absolute;top:0;bottom:0}
 .plot .col span{position:absolute;left:12%;right:12%;border-radius:4px 4px 0 0}
@@ -172,7 +172,7 @@ h1 .ic{width:34px;height:34px;padding:5px;border-radius:8px;background:#1f2f55;c
 .mini i{position:absolute;top:0;bottom:0;border-radius:2px}
 #tip{position:fixed;z-index:9;background:#111827;color:#fff;font-size:13px;padding:6px 10px;border-radius:8px;pointer-events:none;display:none;max-width:240px}
 .opt{display:flex;align-items:center;gap:12px;min-height:56px;padding:6px 14px;border:1px solid var(--edge);border-radius:12px;background:#fff}
-.opt.on{border-color:var(--blue);background:#eef3ff}
+.opt.on{border-color:var(--blue);background:#eaf6f4}
 .opt.later{border-style:dashed;background:var(--bg)}
 .opt input{width:20px;height:20px;margin:0;accent-color:var(--blue);flex-shrink:0}
 .opt span{display:flex;flex-direction:column}
@@ -202,22 +202,24 @@ label.f input,label.f select{height:44px;border:1px solid var(--edge);border-rad
 .cut{border:0;border-top:1px solid var(--line);width:100%;margin:4px 0}.det{display:flex;flex-direction:column;gap:6px;border-left:3px solid var(--line);padding-left:12px}.det .lnk{min-height:36px}.qf input[readonly],.line input[readonly]{background:#f3f4f6;border-color:var(--line)}
 .inhelp .line{background:#fff}.inhelp .chips .btn{background:#fff}.gl.neg{color:var(--warn)}.tabs.t3 button{font-size:12px;padding:0 2px}
 .who{flex-wrap:wrap}.cbar{display:flex;align-items:flex-end;gap:4px;height:74px}.cbar i{flex:1;background:var(--blue);border-radius:3px 3px 0 0;display:block}.cbar i.neg{background:var(--warn);border-radius:0 0 3px 3px}
-.btn .ic{width:20px;height:20px;margin-right:8px;flex:none}#sharepic{width:100%;border-radius:12px;display:block;aspect-ratio:4/5;background:#14213d}
+.btn .ic{width:20px;height:20px;margin-right:8px;flex:none}#sharepic{width:100%;border-radius:12px;display:block;aspect-ratio:4/5;background:#0c3b3f}
 .pv{display:block;width:100%;height:auto}.pv.ring{height:84px;width:auto;max-width:100%;align-self:center}
 #app h3{font-size:17px;font-weight:800;margin:0;line-height:1.25;display:flex;gap:8px;align-items:center}#app h3 .ic{width:22px;height:22px;flex:none}.ps{font-size:14px;margin:0;color:var(--mute)}
-.phero{padding:20px 16px;gap:12px;background:linear-gradient(170deg,#14213d 40%,#24407c)}.phero h2{font-size:28px;font-weight:800;margin:0;line-height:1.12;color:#fff}.phero p,.phero .ps{color:#dbe5ff}.phero .pv{margin:6px 0}
+.phero{padding:20px 16px;gap:12px;background:linear-gradient(170deg,#0c3b3f 40%,#15595c)}.phero h2{font-size:28px;font-weight:800;margin:0;line-height:1.12;color:#fff}.phero p,.phero .ps{color:#d5efea}.phero .pv{margin:6px 0}
 .ptwo{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}.pt{border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:8px}.pt .pv:not(.ring){height:84px}.pt h3{align-items:flex-start!important;font-size:16px!important}.pt .ps{color:#374151}
-.pt.warm{background:#fff4ec}.pt.warm .ic{color:#b3440c}.pt.blue{background:#e8efff}.pt.blue .ic{color:#1d4ed8}.pt.green{background:#e3f4f1}.pt.green .ic{color:#0f766e}.pt.lilac{background:#f1edff}.pt.lilac .ic{color:#6d28d9}
+.pt.warm{background:#fff4ec}.pt.warm .ic{color:#b3440c}.pt.blue{background:#e0f2ef}.pt.blue .ic{color:#0b6b66}.pt.green{background:#fdf3da}.pt.green .ic{color:#8a5a00}.pt.lilac{background:#f1edff}.pt.lilac .ic{color:#6d28d9}
 .climb{display:flex;align-items:flex-end;gap:4px;justify-content:space-between}.climb div{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;font-weight:600;text-align:center;min-width:0}.climb div span{min-height:34px}.climb b{padding-bottom:52px;color:var(--mute)}.climb i{width:100%;border-radius:8px 8px 0 0;background:var(--blue);color:#fff;display:grid;place-items:center}.climb i .ic{width:24px;height:24px}.climb i.tot{background:var(--ink)}
-.ways{display:grid;grid-template-columns:1fr 1fr 1fr}.ways>div{display:flex;flex-direction:column;align-items:center;gap:6px;border-left:1px solid var(--line)}.ways>div:first-child{border-left:0}.ways .ic{width:30px;height:30px;color:var(--blue)}.pays{display:flex;align-items:flex-end;gap:3px;height:38px}.pays i{display:block;flex:none;width:9px;background:#f47230;border-radius:2px 2px 0 0}
+.ways{display:grid;grid-template-columns:1fr 1fr 1fr}.ways>div{display:flex;flex-direction:column;align-items:center;gap:6px;border-left:1px solid var(--line)}.ways>div:first-child{border-left:0}.ways .ic{width:30px;height:30px;color:var(--blue)}.pays{display:flex;align-items:flex-end;gap:3px;height:38px}.pays i{display:block;flex:none;width:9px;background:#ff7f5c;border-radius:2px 2px 0 0}
+.top h1 .mark{width:38px;height:38px;flex:none}.wel>.mark{width:84px;height:84px}
+.btn[data-act=shareopen],.btn[data-act=sharego]{flex-direction:row!important}.btn .ic{display:block}.ticks .ic{color:var(--blue)}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#14213d">
+<meta name="theme-color" content="#0c3b3f">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Tottup">
+<meta name="apple-mobile-web-app-title" content="PlanOwl">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
-<style>.sbtint{position:fixed;top:0;left:0;right:0;height:12px;z-index:9;pointer-events:none;background-color:#14213d;-webkit-background-clip:text;background-clip:text}@media print{.sbtint{display:none}}</style>
+<style>.sbtint{position:fixed;top:0;left:0;right:0;height:12px;z-index:9;pointer-events:none;background-color:#0c3b3f;-webkit-background-clip:text;background-clip:text}@media print{.sbtint{display:none}}</style>
 </head>
 <body>
 <!-- iPhone reads the status bar colour from this strip. It paints nothing itself. -->
@@ -228,7 +230,7 @@ label.f input,label.f select{height:44px;border:1px solid var(--edge);border-rad
 
 <script id="engine">
 var PL = (function () {
-  var VERSION = '0.17.0';
+  var VERSION = '0.18.0';
   var MAX_LINES = 10, MAX_SCEN = 3, MAX_COSTS = 12;
   var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
@@ -308,7 +310,7 @@ var PL = (function () {
   }
   // Cleans anything loaded from a file so the engine only ever sees valid numbers.
   function clean(raw) {
-    if (!raw || raw.app !== 'Profit Levers' || !raw.shop || !Array.isArray(raw.shop.lines)) throw new Error('This is not a Tottup file.');
+    if (!raw || raw.app !== 'Profit Levers' || !raw.shop || !Array.isArray(raw.shop.lines)) throw new Error('This is not a PlanOwl file.');
     var s = raw.shop, out = { app: 'Profit Levers', schema: 1, shop: {}, scenarios: [], sel: -1 };
     out.shop.name = String(s.name || 'My shop').slice(0, 60);
     out.shop.type = TYPES[s.type] ? s.type : 'shop'; out.shop.sample = s.sample === true; out.shop.example = s.example === true; if (s.quick === true) out.shop.quick = true;
@@ -750,7 +752,7 @@ if (typeof module !== 'undefined') module.exports = PL;
   var app = document.getElementById('app'), file = document.getElementById('file');
 
   var IC = {
-    logo: '<path d="M5 4v16M12 4v16M19 4v16"/><rect x="3" y="13" width="4" height="3" rx="1"/><rect x="10" y="6" width="4" height="3" rx="1" style="stroke:#f47230"/><rect x="17" y="10" width="4" height="3" rx="1"/>',
+    logo: '<path d="M5 4v16M12 4v16M19 4v16"/><rect x="3" y="13" width="4" height="3" rx="1"/><rect x="10" y="6" width="4" height="3" rx="1" style="stroke:#ff7f5c"/><rect x="17" y="10" width="4" height="3" rx="1"/>',
     shop: '<path d="M3 9l1.5-5h15L21 9M4.5 12v8h15v-8M3 9c0 1.7 1.3 3 3 3s3-1.3 3-3c0 1.7 1.3 3 3 3s3-1.3 3-3c0 1.7 1.3 3 3 3s3-1.3 3-3M9.5 20v-4.5h5V20"/>',
     online: '<path d="M3 7.5l9-4.5 9 4.5v9L12 21l-9-4.5v-9zM3 7.5l9 4.5 9-4.5M12 12v9M7.5 5.2l9 4.5"/>',
     cafe: '<path d="M5 9h11v5a5 5 0 01-5 5h-1a5 5 0 01-5-5V9zM16 10h2a2.5 2.5 0 010 5h-2M8 3c0 1.2 1 1.4 1 2.6M12 3c0 1.2 1 1.4 1 2.6M4 22h13"/>',
@@ -811,7 +813,7 @@ if (typeof module !== 'undefined') module.exports = PL;
   }
 
   function header() {
-    var h = '<div class="top wide"><div><h1>' + ico('logo') + 'Tottup</h1><span class="small">' + esc(S.shop.name) + '</span>' + saveLine() + '</div>' +
+    var h = '<div class="top wide"><div><h1>' + mark() + 'PlanOwl</h1><span class="small">' + esc(S.shop.name) + '</span>' + saveLine() + '</div>' +
       '<div class="chips noprint"><button class="btn" data-act="print">Print</button></div></div>';
     if (note) h += '<div class="card wide noprint" role="status"><div class="row"><span>' + esc(note.text) + '</span><span style="display:flex;gap:8px">' + (note.undo ? '<button class="btn pri" data-act="undo">Undo</button>' : '') + '<button class="btn" data-act="note">OK</button></span></div></div>';
     return h;
@@ -879,7 +881,7 @@ if (typeof module !== 'undefined') module.exports = PL;
     if (l.uplift === 0 && b.hasOffer) cau.push('You expect no extra sales from this spend.');
     cau.forEach(function (c) { h += '<div class="cau">' + c + '</div>'; });
     if (b.hasOffer || pr.show) {
-      h += '<div class="work"><div class="row"><strong>The working</strong><button class="btn noprint" style="background:transparent;color:#fff;border-color:#7c8db5" data-act="work">' + (showWork ? 'Hide' : 'Show') + '</button></div>';
+      h += '<div class="work"><div class="row"><strong>The working</strong><button class="btn noprint" style="background:transparent;color:#fff;border-color:#7fa9a8" data-act="work">' + (showWork ? 'Hide' : 'Show') + '</button></div>';
       h += '<div class="wb' + (showWork ? '' : ' shut') + '">';
       if (b.hasOffer) {
         h += wrow((b.hasDisc ? 'Items on offer earn' : 'Your range earns') + ' now, a month', money(b.A));
@@ -909,7 +911,7 @@ if (typeof module !== 'undefined') module.exports = PL;
     h += '<div class="hb">';
     st.forEach(function (x, i) {
       var v = x.year / div, wd = mx ? Math.abs(x.year) / mx * 100 : 0;
-      h += '<span>' + (i + 1) + '. ' + x.name + '</span><div class="tr"' + tipAttr(x.name + ': ' + money(v, true) + (allYear ? ' a month' : ' over the year')) + '><i style="left:0;width:' + wd + '%;background:' + (x.year < 0 ? '#d97706' : '#1d4ed8') + '"></i></div><strong class="' + cls(v) + '">' + money(v, true) + '</strong>';
+      h += '<span>' + (i + 1) + '. ' + x.name + '</span><div class="tr"' + tipAttr(x.name + ': ' + money(v, true) + (allYear ? ' a month' : ' over the year')) + '><i style="left:0;width:' + wd + '%;background:' + (x.year < 0 ? '#d97706' : '#0b6b66') + '"></i></div><strong class="' + cls(v) + '">' + money(v, true) + '</strong>';
     });
     h += '</div>' + wrow('<strong>Together</strong>', '<span class="' + cls(tot) + '">' + money(tot / div, true) + (allYear ? ' a month' : ' over the year') + '</span>');
     return h + '<span class="small">Each change is measured after the ones above it, so they add up to the whole difference.</span></div>';
@@ -945,7 +947,7 @@ if (typeof module !== 'undefined') module.exports = PL;
     var rmax = Math.max.apply(null, r.map(function (x) { return Math.abs(x.change); })) || 1;
     r.forEach(function (x, i) {
       var wd = Math.abs(x.change) / rmax * 50;
-      h += '<div' + (i === 1 ? ' class="mid"' : '') + '><span class="small">' + names[i] + '</span><span>' + p1(x.uplift) + ' more sales</span><strong class="' + cls(x.change) + '">' + money(x.change, true) + '</strong><div class="mini" aria-hidden="true"><i style="left:' + (x.change < 0 ? 50 - wd : 50) + '%;width:' + wd + '%;background:' + (x.change < 0 ? '#d97706' : '#1d4ed8') + '"></i></div></div>';
+      h += '<div' + (i === 1 ? ' class="mid"' : '') + '><span class="small">' + names[i] + '</span><span>' + p1(x.uplift) + ' more sales</span><strong class="' + cls(x.change) + '">' + money(x.change, true) + '</strong><div class="mini" aria-hidden="true"><i style="left:' + (x.change < 0 ? 50 - wd : 50) + '%;width:' + wd + '%;background:' + (x.change < 0 ? '#d97706' : '#0b6b66') + '"></i></div></div>';
     });
     return h + '</div><span class="small">Change in profit over the year, against today.</span></div>';
   }
@@ -997,11 +999,11 @@ if (typeof module !== 'undefined') module.exports = PL;
     h += '<div class="plot" role="img" aria-label="Profit by month' + (s ? ', against today' : '') + '"><span class="yl" style="top:0">' + axisMoney(hi) + '</span>' + (lo < 0 ? '<span class="yl" style="top:100%">' + axisMoney(lo) + '</span>' : '') + (zero > 12 || lo < 0 ? '<span class="yl" style="top:' + zero + '%">\u00a30</span>' : '') + '<div class="gl" style="top:0"></div>';
     yr.months.forEach(function (m, i) {
       var v = m.profit, hgt = Math.abs(v) / span * 100, topPos = v >= 0 ? zero - hgt : zero, bv = base.months[i].profit, changed = s && Math.abs(v - bv) > 0.005;
-      h += '<div class="col" style="left:' + (i / 12 * 100) + '%;width:' + (100 / 12) + '%"' + tipAttr(mon(m.t) + ': ' + money(v) + (changed ? ', today ' + money(bv) : '')) + '><span class="' + (v < 0 ? 'dn' : '') + '" style="top:' + topPos + '%;height:' + hgt + '%;background:' + (changed ? (v > bv ? '#1d4ed8' : '#d97706') : '#6f8fd0') + '"></span>' + (changed ? '<em style="top:calc(' + (zero - bv / span * 100) + '% - 1px)"></em>' : '') + '</div>';
+      h += '<div class="col" style="left:' + (i / 12 * 100) + '%;width:' + (100 / 12) + '%"' + tipAttr(mon(m.t) + ': ' + money(v) + (changed ? ', today ' + money(bv) : '')) + '><span class="' + (v < 0 ? 'dn' : '') + '" style="top:' + topPos + '%;height:' + hgt + '%;background:' + (changed ? (v > bv ? '#0b6b66' : '#d97706') : '#7db8b0') + '"></span>' + (changed ? '<em style="top:calc(' + (zero - bv / span * 100) + '% - 1px)"></em>' : '') + '</div>';
     });
     h += '<div class="gl z" style="top:' + zero + '%"></div></div><div class="xl">' + yr.months.map(function (m) { return '<span>' + mon(m.t).charAt(0) + '</span>'; }).join('') + '</div>';
     var upM = yr.months.some(function (m, i) { return m.profit - base.months[i].profit > 0.005; }), dnM = yr.months.some(function (m, i) { return base.months[i].profit - m.profit > 0.005; });
-    if (s) h += '<div class="lg" id="plg"><span><b style="background:#6f8fd0"></b>Same as today</span>' + (upM ? '<span><b style="background:#1d4ed8"></b>Better with ' + esc(s.name) + '</span>' : '') + (dnM ? '<span><b style="background:#d97706"></b>Worse with ' + esc(s.name) + '</span>' : '') + '<span><b style="height:2px;border-radius:0;background:#14213d"></b>Today\u2019s level</span></div>';
+    if (s) h += '<div class="lg" id="plg"><span><b style="background:#7db8b0"></b>Same as today</span>' + (upM ? '<span><b style="background:#0b6b66"></b>Better with ' + esc(s.name) + '</span>' : '') + (dnM ? '<span><b style="background:#d97706"></b>Worse with ' + esc(s.name) + '</span>' : '') + '<span><b style="height:2px;border-radius:0;background:#0c3b3f"></b>Today\u2019s level</span></div>';
     h += '<div class="scroll"><table><tr><th></th>' + yr.months.map(function (m) { return '<th>' + mon(m.t).slice(0, 3) + '</th>'; }).join('') + '</tr><tr><td>Profit</td>' + yr.months.map(function (m) { return '<td>' + money(m.profit) + '</td>'; }).join('') + '</tr></table></div>';
     h += '<span class="small">Profit here is before tax. It is also before your own pay, unless your pay is in fixed costs.</span>';
     return h + '</div>';
@@ -1029,14 +1031,14 @@ if (typeof module !== 'undefined') module.exports = PL;
       var by = function (f) { return live.slice().sort(function (a, b) { return f(b) - f(a); })[0].name; };
       [[by(function (x) { return x.each; }), 'Earns most each'], [by(function (x) { return x.month; }), 'Earns most a month'], [by(function (x) { return -x.each / x.price; }), 'Most sensitive to price']].forEach(function (g) { (tags[g[0]] = tags[g[0]] || []).push(g[1]); });
     }
-    e.forEach(function (x) { tot += x.month; h += '<tr><td>' + esc(x.name) + (tags[x.name] ? '<br>' + tags[x.name].map(function (g) { return '<span class="pill" style="color:#0f766e;background:#d5ece8;margin:2px 4px 0 0">' + g + '</span>'; }).join('') : '') + '</td><td>\u00a3' + x.price.toFixed(2) + '</td><td>\u00a3' + x.cost.toFixed(2) + '</td><td class="' + (x.each < 0 ? 'neg' : '') + '">' + (x.each < 0 ? '\u2212' : '') + '\u00a3' + Math.abs(x.each).toFixed(2) + '</td><td>' + x.units.toLocaleString('en-GB') + '</td><td>' + money(x.month) + '</td></tr>'; });
+    e.forEach(function (x) { tot += x.month; h += '<tr><td>' + esc(x.name) + (tags[x.name] ? '<br>' + tags[x.name].map(function (g) { return '<span class="pill" style="color:#8a5a00;background:#fdf0d2;margin:2px 4px 0 0">' + g + '</span>'; }).join('') : '') + '</td><td>\u00a3' + x.price.toFixed(2) + '</td><td>\u00a3' + x.cost.toFixed(2) + '</td><td class="' + (x.each < 0 ? 'neg' : '') + '">' + (x.each < 0 ? '\u2212' : '') + '\u00a3' + Math.abs(x.each).toFixed(2) + '</td><td>' + x.units.toLocaleString('en-GB') + '</td><td>' + money(x.month) + '</td></tr>'; });
     h += '<tr class="tot"><td>All</td><td></td><td></td><td></td><td></td><td>' + money(tot) + '</td></tr></table></div><span class="small">Earnings are after fees and per order costs, and before fixed costs. A product that keeps a small share of its price gains most from a price rise and loses most from a discount.</span></div>';
     return h;
   }
   function inputsCard() {
     var h = '<div class="card wide printonly"><h2>Costs that went in</h2><table><tr><th></th><th>How it behaves</th><th>Amount</th></tr>';
     S.shop.costs.forEach(function (c) { h += '<tr><td>' + esc(c.name) + '</td><td>' + KIND[c.kind] + '</td><td>' + c.amount + ' ' + UNIT[c.kind] + '</td></tr>'; });
-    h += '</table><span class="small">Items in a typical order: ' + S.shop.perOrder + '. Opening cash: ' + money(S.shop.cash) + '. Printed on ' + new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) + ' from Tottup ' + PL.VERSION + '.</span></div>';
+    h += '</table><span class="small">Items in a typical order: ' + S.shop.perOrder + '. Opening cash: ' + money(S.shop.cash) + '. Printed on ' + new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) + ' from PlanOwl ' + PL.VERSION + '.</span></div>';
     return h;
   }
 
@@ -1056,7 +1058,7 @@ if (typeof module !== 'undefined') module.exports = PL;
     function cy(v) { return (hi - v) / span * 100; }
     function path(a) { return a.map(function (v, i) { return (i / 12 * 100).toFixed(2) + ',' + cy(v).toFixed(2); }).join(' '); }
     var h = '<div class="card k2"><h2>' + ico('cash') + 'Cash in the bank</h2><div class="plot" role="img" aria-label="Cash at the end of each month"><span class="yl" style="top:0">' + axisMoney(hi) + '</span><span class="yl" style="top:100%">' + axisMoney(lo) + '</span>' + (lo < 0 ? '<span class="yl" style="top:' + cy(0) + '%">\u00a30</span>' : '') + '<div class="gl" style="top:0"></div><div class="gl' + (lo < 0 ? '' : ' z') + '" style="top:100%"></div>' + (lo < 0 ? '<div class="gl z" style="top:' + cy(0) + '%"></div>' : '');
-    h += '<svg viewBox="0 0 100 100" preserveAspectRatio="none">' + (s ? '<polyline fill="none" stroke="#6b7280" stroke-width="2" stroke-dasharray="5 4" vector-effect="non-scaling-stroke" points="' + path(bpts) + '"/>' : '') + '<polyline fill="none" stroke="#1d4ed8" stroke-width="2" vector-effect="non-scaling-stroke" points="' + path(pts) + '"/></svg>';
+    h += '<svg viewBox="0 0 100 100" preserveAspectRatio="none">' + (s ? '<polyline fill="none" stroke="#6b7280" stroke-width="2" stroke-dasharray="5 4" vector-effect="non-scaling-stroke" points="' + path(bpts) + '"/>' : '') + '<polyline fill="none" stroke="#0b6b66" stroke-width="2" vector-effect="non-scaling-stroke" points="' + path(pts) + '"/></svg>';
     for (var k = 0; k <= 12; k++) h += '<div class="hit" style="left:' + ((k - 0.5) / 12 * 100) + '%;width:' + (100 / 12) + '%"' + tipAttr((k ? 'End of ' + mon(k) : 'Start') + ': ' + money(pts[k]) + (s && k ? ', today ' + money(bpts[k]) : '')) + '></div>';
     h += '<div class="dot" style="left:' + (c.lowAt / 12 * 100) + '%;top:' + cy(c.low) + '%;background:#d97706"' + tipAttr('Lowest point: ' + money(c.low)) + '></div></div>';
     h += '<div class="xl ends"><span>Start</span><span>' + mon(6).slice(0, 3) + '</span><span>' + mon(12).slice(0, 3) + '</span></div><div class="lg">' + (s ? '<span><b class="ln"></b>' + esc(s.name) + '</span><span><b class="ln dash"></b>Today</span>' : '') + '<span><b class="dotk" style="background:#d97706"></b>Lowest point</span></div>';
@@ -1075,7 +1077,7 @@ if (typeof module !== 'undefined') module.exports = PL;
     var pad = (hi2 - lo2) * 0.04 || 1, lo3 = lo2 - pad, sp = (hi2 + pad) - lo3;
     rows.forEach(function (r, i) {
       var a = Math.min(seg[i][0], seg[i][1]), wd = Math.abs(r[1]) / sp * 100;
-      h += '<span>' + r[0] + '</span><div class="tr"' + tipAttr(r[0] + ': ' + money(r[1], true) + '. Running profit ' + money(seg[i][1])) + '><u style="left:' + ((base.total.profit - lo3) / sp * 100) + '%"></u>' + (Math.round(r[1]) ? '<i style="left:' + ((a - lo3) / sp * 100) + '%;width:' + wd + '%;background:' + (r[1] < 0 ? '#d97706' : '#1d4ed8') + '"></i>' : '') + '</div><strong class="' + cls(r[1]) + '">' + money(r[1], true) + '</strong>';
+      h += '<span>' + r[0] + '</span><div class="tr"' + tipAttr(r[0] + ': ' + money(r[1], true) + '. Running profit ' + money(seg[i][1])) + '><u style="left:' + ((base.total.profit - lo3) / sp * 100) + '%"></u>' + (Math.round(r[1]) ? '<i style="left:' + ((a - lo3) / sp * 100) + '%;width:' + wd + '%;background:' + (r[1] < 0 ? '#d97706' : '#0b6b66') + '"></i>' : '') + '</div><strong class="' + cls(r[1]) + '">' + money(r[1], true) + '</strong>';
     });
     h += '</div>' + wrow(esc(s.name) + ' profit', money(yr.total.profit));
     h += '<span class="small">Each bar starts where the one above it ends. The thin line marks profit today. The bars show only the changes, so the scale does not start at nil.</span>';
@@ -1156,7 +1158,7 @@ if (typeof module !== 'undefined') module.exports = PL;
   function axisMoney(v) { var a = Math.abs(v); return (v < 0 ? '\u2212' : '') + '\u00a3' + (a >= 10000 ? (a / 1000).toFixed(a >= 100000 ? 0 : 1).replace(/\.0$/, '') + 'k' : Math.round(a).toLocaleString('en-GB')); }
   // Where each pound of sales goes today: one bar, four parts.
   function splitChart(base) {
-    var t = base.total, parts = [[w_cogs(), t.cogs, '#257de0'], ['Fees and per order costs', t.sell, '#f47230'], ['Fixed costs', t.fixed, '#00b894'], ['Profit', t.profit, '#f2a600']];
+    var t = base.total, parts = [[w_cogs(), t.cogs, '#257de0'], ['Fees and per order costs', t.sell, '#ff7f5c'], ['Fixed costs', t.fixed, '#00b894'], ['Profit', t.profit, '#f2a600']];
     if (t.rev <= 0) return '';
     var h = '<div><strong>Where each \u00a31 of sales goes today</strong></div>';
     if (t.profit < 0) return h + '<p class="small">Costs are more than sales, so there is no profit to show. Costs come to \u00a3' + ((t.cogs + t.sell + t.fixed) / t.rev).toFixed(2) + ' for each \u00a31 of sales.</p>';
@@ -1179,12 +1181,12 @@ if (typeof module !== 'undefined') module.exports = PL;
     var h = '<div class="card k1 wide"><h2>' + ico('line') + 'How extra sales change the result</h2><div class="plot" role="img" aria-label="Change in profit against extra sales. It pays for itself at ' + pn(PL.showNeed(b.need), true) + '. You expect ' + pct(b.expected, true) + '.">';
     h += '<span class="yl" style="top:0">' + axisMoney(hi) + '</span><span class="yl" style="top:' + py(0) + '%">\u00a30</span>' + (lo < 0 ? '<span class="yl" style="top:100%">' + axisMoney(lo) + '</span>' : '');
     h += '<div class="gl" style="top:0"></div><div class="gl z" style="top:' + py(0) + '%"></div><div class="gl" style="top:100%"></div>';
-    h += '<svg viewBox="0 0 100 100" preserveAspectRatio="none"><polyline fill="none" stroke="#1d4ed8" stroke-width="2" vector-effect="non-scaling-stroke" points="0,' + py(y0).toFixed(2) + ' 100,' + py(y1).toFixed(2) + '"/></svg>';
+    h += '<svg viewBox="0 0 100 100" preserveAspectRatio="none"><polyline fill="none" stroke="#0b6b66" stroke-width="2" vector-effect="non-scaling-stroke" points="0,' + py(y0).toFixed(2) + ' 100,' + py(y1).toFixed(2) + '"/></svg>';
     for (var k = 0; k < 10; k++) { var u = (k + 0.5) / 10 * xmax; h += '<div class="hit" style="left:' + k * 10 + '%;width:10%"' + tipAttr('At ' + p1(u * 100) + ' more sales: ' + money(y(u), true)) + '></div>'; }
-    h += '<div class="dot" style="left:' + px(b.need) + '%;top:' + py(0) + '%;background:#14213d"' + tipAttr('Pays for itself at ' + pn(PL.showNeed(b.need), true)) + '></div>';
+    h += '<div class="dot" style="left:' + px(b.need) + '%;top:' + py(0) + '%;background:#0c3b3f"' + tipAttr('Pays for itself at ' + pn(PL.showNeed(b.need), true)) + '></div>';
     h += '<div class="dot" style="left:' + px(e) + '%;top:' + py(ye) + '%;background:#d97706"' + tipAttr('You expect ' + pct(b.expected, true) + ': ' + money(ye, true)) + '></div></div>';
     h += '<div class="xl ends"><span>No extra sales</span><span>' + p1(xmax * 50) + ' more</span><span>' + p1(xmax * 100) + ' more</span></div>';
-    h += '<div class="lg"><span><b class="dotk" style="background:#d97706"></b>You expect ' + pct(b.expected, true) + ', which gives ' + money(ye, true) + '</span><span><b class="dotk" style="background:#14213d"></b>Pays for itself at ' + pn(PL.showNeed(b.need), true) + '</span></div>';
+    h += '<div class="lg"><span><b class="dotk" style="background:#d97706"></b>You expect ' + pct(b.expected, true) + ', which gives ' + money(ye, true) + '</span><span><b class="dotk" style="background:#0c3b3f"></b>Pays for itself at ' + pn(PL.showNeed(b.need), true) + '</span></div>';
     h += '<span class="small">Change in profit over the ' + b.months + ' month' + (b.months === 1 ? '' : 's') + ' it runs, from the discount and marketing alone.</span></div>';
     return h;
   }
@@ -1194,7 +1196,7 @@ if (typeof module !== 'undefined') module.exports = PL;
     var span = (max - min) || 1, z = -min / span * 100, h = '<div class="hb" role="img" aria-label="' + label + '">';
     rows.forEach(function (r) {
       var wd = Math.abs(r[1]) / span * 100;
-      h += '<span>' + esc(r[0]) + '</span><div class="tr"' + tipAttr(r[0] + ': ' + money(r[1])) + '><u style="left:' + z + '%"></u><i class="' + (r[1] < 0 ? 'ng' : '') + '" style="left:' + (r[1] < 0 ? z - wd : z) + '%;width:' + wd + '%;background:' + (r[1] < 0 ? '#d97706' : '#1d4ed8') + '"></i></div><strong>' + money(r[1]) + '</strong>';
+      h += '<span>' + esc(r[0]) + '</span><div class="tr"' + tipAttr(r[0] + ': ' + money(r[1])) + '><u style="left:' + z + '%"></u><i class="' + (r[1] < 0 ? 'ng' : '') + '" style="left:' + (r[1] < 0 ? z - wd : z) + '%;width:' + wd + '%;background:' + (r[1] < 0 ? '#d97706' : '#0b6b66') + '"></i></div><strong>' + money(r[1]) + '</strong>';
     });
     return h + '</div>';
   }
@@ -1276,10 +1278,10 @@ if (typeof module !== 'undefined') module.exports = PL;
     h += '</div>';
     if (list.length) {
       var top = Math.max(t.profit, 1);
-      h += '<div class="card"><strong>Profit a month if nothing else changes</strong><div class="mbars" id="hzbars">' + R.months.map(function (x) { return '<i style="height:' + Math.max(4, Math.min(100, x.profit / top * 100)) + '%;background:' + (x.hit !== 0 ? '#d97706' : '#1d4ed8') + '"' + tipAttr(PL.monthName(S.shop, x.m) + ': ' + money(x.profit)) + '></i>'; }).join('') + '</div>' +
+      h += '<div class="card"><strong>Profit a month if nothing else changes</strong><div class="mbars" id="hzbars">' + R.months.map(function (x) { return '<i style="height:' + Math.max(4, Math.min(100, x.profit / top * 100)) + '%;background:' + (x.hit !== 0 ? '#d97706' : '#0b6b66') + '"' + tipAttr(PL.monthName(S.shop, x.m) + ': ' + money(x.profit)) + '></i>'; }).join('') + '</div>' +
         '<div class="row small"><span>' + PL.monthName(S.shop, 1) + '</span><span>' + PL.monthName(S.shop, 12) + '</span></div>' + wrow('By ' + PL.monthName(S.shop, 12), '<span id="hzprofit" class="' + cls(R.profit - t.profit) + '">' + money(R.profit) + ' a month</span>') +
         '<span class="small">' + money(t.profit) + ' today, ' + (R.hit >= 0 ? 'less ' + money(R.hit) : 'plus ' + money(-R.hit)) + ' a month once every change has started.</span></div>';
-      if (R.price > 0) h += '<div class="card" style="background:#e8efff"><strong>What would win it back</strong><p id="hzwin">A ' + PL.showTenth(R.price) + '% price rise with no sales lost covers ' + money(R.hit) + ' a month.</p><button class="btn pri noprint" data-act="hztest" style="min-height:52px;font-size:16px">Test that price rise</button></div>';
+      if (R.price > 0) h += '<div class="card" style="background:#e0f2ef"><strong>What would win it back</strong><p id="hzwin">A ' + PL.showTenth(R.price) + '% price rise with no sales lost covers ' + money(R.hit) + ' a month.</p><button class="btn pri noprint" data-act="hztest" style="min-height:52px;font-size:16px">Test that price rise</button></div>';
       else if (R.hit < 0) h += '<div class="card"><p id="hzwin">Your costs fall by ' + money(-R.hit) + ' a month. There is nothing to win back.</p></div>';
     }
     h += '<button class="btn noprint" data-act="home">See all four changes</button>';
@@ -1322,7 +1324,7 @@ if (typeof module !== 'undefined') module.exports = PL;
     return h;
   }
   function useCard(label, v, working) {
-    return '<div class="card" style="background:#e8efff">' + wrow(label, '<strong id="h-total">' + money(v) + '</strong>') + (working ? '<span class="small">' + working + '</span>' : '') +
+    return '<div class="card" style="background:#e0f2ef">' + wrow(label, '<strong id="h-total">' + money(v) + '</strong>') + (working ? '<span class="small">' + working + '</span>' : '') +
       '<button class="btn pri noprint" data-act="usehelp" style="min-height:52px;font-size:16px"' + (v > 0 ? '' : ' disabled') + '>Use ' + money(v) + '</button></div>';
   }
   function moreView() {
@@ -1386,14 +1388,14 @@ if (typeof module !== 'undefined') module.exports = PL;
     return '<ol class="trail noprint" id="trail" aria-label="Step ' + n + ' of 3">' + ['About you', 'Your numbers', 'Your answer'].map(function (x, i) { return '<li class="' + (i + 1 === n ? 'on' : (i + 1 < n ? 'done' : '')) + '"' + (i + 1 === n ? ' aria-current="step"' : '') + '><b>' + (i + 1) + '</b>' + x + '</li>'; }).join('') + '</ol>';
   }
   function lite(back) {
-    var h = '<div class="top wide"><div><h1>' + ico('logo') + 'Tottup</h1><span class="small">' + esc(S.shop.name) + '</span>' + saveLine() + '</div>' + (back ? '<button class="btn noprint" data-act="' + back[0] + '">' + back[1] + '</button>' : '') + '</div>';
+    var h = '<div class="top wide"><div><h1>' + mark() + 'PlanOwl</h1><span class="small">' + esc(S.shop.name) + '</span>' + saveLine() + '</div>' + (back ? '<button class="btn noprint" data-act="' + back[0] + '">' + back[1] + '</button>' : '') + '</div>';
     if (note) h += '<div class="card wide noprint" role="status"><div class="row"><span>' + esc(note.text) + '</span><span style="display:flex;gap:8px">' + (note.undo ? '<button class="btn pri" data-act="undo">Undo</button>' : '') + '<button class="btn" data-act="note">OK</button></span></div></div>';
     return h;
   }
   function startView() {
     var t = PL.totals(S.shop), Q = qw(), h = lite(['about', 'About me']) + trail(2);
     h += '<h2 style="font-size:24px;font-weight:800">Your numbers</h2><p style="font-size:16px;color:var(--mute)">A normal month. Round figures are fine.</p>';
-    h += '<div class="card">' + (S.shop.sample ? '<span class="pill">Sample figures. Type over them with yours.</span>' : (back ? '<span class="pill" style="color:#0f766e;background:#d5ece8">Welcome back. Your figures are as you left them.</span>' : '')) +
+    h += '<div class="card">' + (S.shop.sample ? '<span class="pill">Sample figures. Type over them with yours.</span>' : (back ? '<span class="pill" style="color:#8a5a00;background:#fdf0d2">Welcome back. Your figures are as you left them.</span>' : '')) +
       '<label class="qf"><b>What you take in a month (\u00a3)</b><span class="small">' + Q.sales + '</span>' + nin('id="q-sales"', Math.round(t.sales), '\u00a3', 'next') + '</label>' + '<button class="lnk noprint" data-help="sales">Help me work it out</button>' +
       '<label class="qf"><b>' + Q.goodsLabel + ' (\u00a3)</b><span class="small">' + Q.goods + '</span>' + nin('id="q-goods"', Math.round(t.goods + t.sell), '\u00a3', 'next') + '</label>' + '<button class="lnk noprint" data-help="goods">Help me work it out</button>' +
       '<label class="qf"><b>Your monthly bills (\u00a3)</b><span class="small">' + Q.bills + '</span>' + nin('id="q-bills"', Math.round(t.bills), '\u00a3', 'go') + '</label>' + '<button class="lnk noprint" data-help="bills">Help me work it out</button>' +
@@ -1462,7 +1464,7 @@ if (typeof module !== 'undefined') module.exports = PL;
       var names = k === 'volume' ? ['Half as many', 'As you expect', 'Twice as many'] : ['Lose half as many', 'As you expect', 'Lose twice as many'];
       var rows = [0.5, 1, 2].map(function (f) { return k === 'volume' ? [p1(test.pct * f) + ' more sales', PL.testLever(S.shop, k, test.pct * f, test.risk).change] : ['Lose ' + p1(test.risk * f), PL.testLever(S.shop, k, test.pct, test.risk * f).change]; });
       var mx = Math.max.apply(null, rows.map(function (x) { return Math.abs(x[1]); })) || 1;
-      h += '<div class="card risk"><h2>' + ico('warn') + 'If your guess is wrong</h2><div class="three">' + rows.map(function (x, i) { var wd = Math.abs(x[1]) / mx * 50; return '<div' + (i === 1 ? ' class="mid"' : '') + '><span class="small">' + names[i] + '</span><span>' + x[0] + '</span><strong class="' + cls(x[1]) + '">' + money(x[1], true) + '</strong><div class="mini" aria-hidden="true"><i style="left:' + (x[1] < 0 ? 50 - wd : 50) + '%;width:' + wd + '%;background:' + (x[1] < 0 ? '#d97706' : '#1d4ed8') + '"></i></div></div>'; }).join('') + '</div><span class="small">Change in profit a month.</span></div>';
+      h += '<div class="card risk"><h2>' + ico('warn') + 'If your guess is wrong</h2><div class="three">' + rows.map(function (x, i) { var wd = Math.abs(x[1]) / mx * 50; return '<div' + (i === 1 ? ' class="mid"' : '') + '><span class="small">' + names[i] + '</span><span>' + x[0] + '</span><strong class="' + cls(x[1]) + '">' + money(x[1], true) + '</strong><div class="mini" aria-hidden="true"><i style="left:' + (x[1] < 0 ? 50 - wd : 50) + '%;width:' + wd + '%;background:' + (x[1] < 0 ? '#d97706' : '#0b6b66') + '"></i></div></div>'; }).join('') + '</div><span class="small">Change in profit a month.</span></div>';
     }
     var t = PL.totals(S.shop);
     h += '<div class="card"><strong>The working</strong>';
@@ -1512,8 +1514,9 @@ if (typeof module !== 'undefined') module.exports = PL;
   function readPart() { try { var o = JSON.parse(localStorage.getItem(PKEY) || 'null'); if (!o) return; ['goods', 'bills'].forEach(function (k) { var v = (o.part || {})[k]; if (typeof v === 'number' && isFinite(v) && v >= 0) part[k] = Math.min(v, 1e9); }); if (o.help) S.help = PL.cleanHelp(o.help); } catch (err) { /* a damaged copy is ignored */ } }
   function helpSales() { return blank ? 0 : PL.totals(S.shop).sales; }
   function seen(v) { try { if (v) localStorage.setItem(SEEN, v); return localStorage.getItem(SEEN); } catch (err) { return v || null; } }
-  /* The app's mark, the same drawing as the home screen icon. */
-  function mark() { return '<svg class="mark" viewBox="0 0 96 96" aria-hidden="true"><rect width="96" height="96" rx="22" fill="#14213d"/>' + [[26, 52, '#7fb0ff'], [46, 26, '#f47230'], [66, 40, '#7fb0ff']].map(function (m) { return '<rect x="' + m[0] + '" y="20" width="4" height="56" rx="2" fill="#5b78b3"/><rect x="' + (m[0] - 7) + '" y="' + m[1] + '" width="18" height="12" rx="4" fill="' + m[2] + '"/>'; }).join('') + '</svg>'; }
+  /* The app's logo: an owl resting on a slider. One list of shapes draws it on the page, in the share picture and in the home screen icon. Shapes marked 1 belong to the owl, which is drawn at 88%. */
+  var OWL = [["M14 77h68a3 3 0 0 1 3 3v0a3 3 0 0 1 -3 3h-68a3 3 0 0 1 -3 -3v0a3 3 0 0 1 3 -3Z", "#2f6f71", 0], ["M14 77h54a3 3 0 0 1 3 3v0a3 3 0 0 1 -3 3h-54a3 3 0 0 1 -3 -3v0a3 3 0 0 1 3 -3Z", "#ff7f5c", 0], ["M22 9C26 15 32 18 38 18H58C64 18 70 15 74 9C76 18 76 26 76 36C78 60 66 76 48 76S18 60 20 36C20 26 20 18 22 9Z", "#7ad3c5", 1], ["M20 36C17 54 20 68 33 74C27 62 27 48 30 38Z", "#37a08f", 1], ["M76 36C79 54 76 68 63 74C69 62 69 48 66 38Z", "#37a08f", 1], ["M48 47C60 47 66 53 65 61C64 70 57 76 48 76S32 70 31 61C30 53 36 47 48 47Z", "#f2fbf9", 1], ["M24.5 34a12.5 12.5 0 1 0 25.0 0a12.5 12.5 0 1 0 -25.0 0Z", "#f2fbf9", 1], ["M46.5 34a12.5 12.5 0 1 0 25.0 0a12.5 12.5 0 1 0 -25.0 0Z", "#f2fbf9", 1], ["M31.4 34a5.6 5.6 0 1 0 11.2 0a5.6 5.6 0 1 0 -11.2 0Z", "#0c3b3f", 1], ["M53.4 34a5.6 5.6 0 1 0 11.2 0a5.6 5.6 0 1 0 -11.2 0Z", "#0c3b3f", 1], ["M43 40.4Q43 40 43.6 40H52.4Q53 40 53 40.4Q53 41 52.6 41.6L48.8 48.4Q48 49.4 47.2 48.4L43.4 41.6Q43 41 43 40.4Z", "#37a08f", 1], ["M38.8 64h2.4a1.8 1.8 0 0 1 1.8 1.8v3.4a1.8 1.8 0 0 1 -1.8 1.8h-2.4a1.8 1.8 0 0 1 -1.8 -1.8v-3.4a1.8 1.8 0 0 1 1.8 -1.8Z", "#37a08f", 1], ["M46.8 60h2.4a1.8 1.8 0 0 1 1.8 1.8v7.4a1.8 1.8 0 0 1 -1.8 1.8h-2.4a1.8 1.8 0 0 1 -1.8 -1.8v-7.4a1.8 1.8 0 0 1 1.8 -1.8Z", "#37a08f", 1], ["M54.8 55h2.4a1.8 1.8 0 0 1 1.8 1.8v12.4a1.8 1.8 0 0 1 -1.8 1.8h-2.4a1.8 1.8 0 0 1 -1.8 -1.8v-12.4a1.8 1.8 0 0 1 1.8 -1.8Z", "#ff7f5c", 1], ["M59.5 80a8.5 8.5 0 1 0 17.0 0a8.5 8.5 0 1 0 -17.0 0Z", "#f2fbf9", 0], ["M64.4 80a3.6 3.6 0 1 0 7.2 0a3.6 3.6 0 1 0 -7.2 0Z", "#ff7f5c", 0]];
+  function mark() { return '<svg class="mark" viewBox="0 0 96 96" aria-hidden="true"><rect width="96" height="96" rx="22" fill="#0c3b3f"/>' + OWL.map(function (p) { return '<path d="' + p[0] + '" fill="' + p[1] + '"' + (p[2] ? ' transform="translate(5.8 2) scale(.88)"' : '') + '/>'; }).join('') + '</svg>'; }
   function sbar() {
     var own = !S.shop.sample || pendName;
     var nm = own ? S.shop.name : (blank ? 'Your business' : S.shop.name.replace(/ \(sample .*\)$/, ''));
@@ -1536,7 +1539,7 @@ if (typeof module !== 'undefined') module.exports = PL;
       '<span class="small" id="' + id + 'w">' + (blank0 ? 'What comes in, less what it costs, less your bills.' : money(t.sales) + ' less ' + money(t.goods + t.sell) + ' less ' + money(t.bills) + '. Before tax.' + (pay ? '' : ' If your own pay is not in your bills, it comes out of this.')) + '</span></div>';
   }
   function welcomeView() {
-    return '<div class="wel">' + ico('logo') + '<h2 class="hero1" style="margin:0">See which change would grow your profit most</h2><div class="ticks" id="explain">' +
+    return '<div class="wel">' + mark() + '<h2 class="hero1" style="margin:0">See which change would grow your profit most</h2><div class="ticks" id="explain">' +
       ['Put in a normal month: what comes in, what it costs you and your bills.', 'See four changes ranked by what each is worth to you.', 'Test a change before you make it.'].map(function (x) { return '<div>' + ico('tick') + '<span>' + x + '</span></div>'; }).join('') + '</div>' +
       '<button class="btn pri full" data-act="wown" style="min-height:52px;font-size:16px">Start with my numbers</button><button class="btn line full" data-act="wsample">Look at a sample first</button>' +
       '<span class="small">No sign-up. Your figures stay on this device. A planning aid, not advice.</span>' + powered() + '</div>';
@@ -1653,11 +1656,11 @@ if (typeof module !== 'undefined') module.exports = PL;
   }
   /* Each thing Premium would do gets its own small picture. The pictures are drawn to show the idea and hold no figures. */
   function premView() {
-    var B = '#7fb0ff', O = '#f47230', bars = [30, 34, 26, 18, 10, -12, -20, -6, 14, 24, 38, 58];
-    var cash = '<svg viewBox="0 0 320 120" class="pv" aria-hidden="true"><path d="M0 80H320" stroke="#5b78b3" stroke-width="1.5" stroke-dasharray="3 5"/>' + bars.map(function (v, k) { return '<rect x="' + (4 + k * 26.5) + '" y="' + (v > 0 ? 80 - v : 80) + '" width="18" height="' + Math.abs(v) + '" rx="4" fill="' + (v > 0 ? B : O) + '"/>'; }).join('') + '</svg>';
+    var B = '#7ad3c5', O = '#ff7f5c', bars = [30, 34, 26, 18, 10, -12, -20, -6, 14, 24, 38, 58];
+    var cash = '<svg viewBox="0 0 320 120" class="pv" aria-hidden="true"><path d="M0 80H320" stroke="#3f7f80" stroke-width="1.5" stroke-dasharray="3 5"/>' + bars.map(function (v, k) { return '<rect x="' + (4 + k * 26.5) + '" y="' + (v > 0 ? 80 - v : 80) + '" width="18" height="' + Math.abs(v) + '" rx="4" fill="' + (v > 0 ? B : O) + '"/>'; }).join('') + '</svg>';
     var wave = '<svg viewBox="0 0 140 70" class="pv" aria-hidden="true"><path d="M0 46C18 46 22 58 38 58S58 30 76 30 92 48 104 44 124 8 140 6V70H0z" fill="#fde3d3"/><path d="M0 46C18 46 22 58 38 58S58 30 76 30 92 48 104 44 124 8 140 6" fill="none" stroke="' + O + '" stroke-width="3" stroke-linecap="round"/></svg>';
-    var ring = '<svg viewBox="0 0 80 80" class="pv ring" aria-hidden="true"><circle cx="40" cy="40" r="30" fill="none" stroke="#c9d8fb" stroke-width="9"/><circle cx="40" cy="40" r="30" fill="none" stroke="#1d4ed8" stroke-width="9" stroke-linecap="round" pathLength="100" stroke-dasharray="68 100" transform="rotate(-90 40 40)"/><circle cx="40" cy="40" r="14" fill="none" stroke="#1d4ed8" stroke-width="3"/><circle cx="40" cy="40" r="4" fill="' + O + '"/></svg>';
-    var split = '<svg viewBox="0 0 140 56" class="pv" aria-hidden="true"><rect x="0" y="14" width="74" height="28" rx="6" fill="#0f766e"/><rect x="78" y="14" width="34" height="28" rx="6" fill="#8fcfc6"/><rect x="116" y="14" width="24" height="28" rx="6" fill="' + O + '"/></svg>';
+    var ring = '<svg viewBox="0 0 80 80" class="pv ring" aria-hidden="true"><circle cx="40" cy="40" r="30" fill="none" stroke="#c3e4de" stroke-width="9"/><circle cx="40" cy="40" r="30" fill="none" stroke="#0b6b66" stroke-width="9" stroke-linecap="round" pathLength="100" stroke-dasharray="68 100" transform="rotate(-90 40 40)"/><circle cx="40" cy="40" r="14" fill="none" stroke="#0b6b66" stroke-width="3"/><circle cx="40" cy="40" r="4" fill="' + O + '"/></svg>';
+    var split = '<svg viewBox="0 0 140 56" class="pv" aria-hidden="true"><rect x="0" y="14" width="74" height="28" rx="6" fill="#8a5a00"/><rect x="78" y="14" width="34" height="28" rx="6" fill="#ecd09a"/><rect x="116" y="14" width="24" height="28" rx="6" fill="' + O + '"/></svg>';
     var pack = '<svg viewBox="0 0 120 84" class="pv ring" aria-hidden="true"><rect x="40" y="6" width="54" height="70" rx="5" fill="#ddd6fe" transform="rotate(9 67 41)"/><rect x="26" y="8" width="54" height="70" rx="5" fill="#fff" stroke="#6d28d9" stroke-width="2.5"/><path d="M35 22h26M35 31h36" stroke="#6d28d9" stroke-width="3" stroke-linecap="round"/><rect x="36" y="54" width="7" height="14" fill="#6d28d9"/><rect x="47" y="46" width="7" height="22" fill="#6d28d9"/><rect x="58" y="40" width="7" height="28" fill="' + O + '"/></svg>';
     var climb = [['tag', 'Price rise', 34], ['machine', 'New machine', 62], ['key', 'Rent rise', 48]];
     return '<div class="card dark phero" id="prem"><span class="pill">Not available yet</span><h2>See past a normal month</h2><p>The free version answers one question at a time. Premium would put the whole year together.</p>' + cash + '<h3>Full cash flow</h3><p class="ps">Money owed to you, bills you pay later, VAT dates and one-off costs, month by month. Orange is where it runs short.</p></div>' +
@@ -1684,16 +1687,16 @@ if (typeof module !== 'undefined') module.exports = PL;
     function font(sz, w) { x.font = (w || 400) + ' ' + sz + 'px ' + F; }
     function rows(t, w) { var out = [], l = ''; t.split(' ').forEach(function (q) { var n = l ? l + ' ' + q : q; if (x.measureText(n).width > w && l) { out.push(l); l = q; } else l = n; }); if (l) out.push(l); return out; }
     function rr(a, b, w, h, r, f) { x.fillStyle = f; x.beginPath(); r = Math.min(r, w / 2, h / 2); x.moveTo(a + r, b); x.arcTo(a + w, b, a + w, b + h, r); x.arcTo(a + w, b + h, a, b + h, r); x.arcTo(a, b + h, a, b, r); x.arcTo(a, b, a + w, b, r); x.closePath(); x.fill(); }
-    function mk(a, b, z) { var k = z / 96; [[26, 52, '#7fb0ff'], [46, 26, '#f47230'], [66, 40, '#7fb0ff']].forEach(function (m) { rr(a + m[0] * k, b + 20 * k, 4 * k, 56 * k, 2 * k, '#5b78b3'); rr(a + (m[0] - 7) * k, b + m[1] * k, 18 * k, 12 * k, 4 * k, m[2]); }); }
+    function mk(a, b, z) { var k = z / 96; OWL.forEach(function (p) { x.save(); x.translate(a, b); x.scale(k, k); if (p[2]) { x.translate(5.8, 2); x.scale(.88, .88); } x.fillStyle = p[1]; x.fill(new Path2D(p[0])); x.restore(); }); }
     function put(t, sz, w, col, lh) { font(sz, w); x.fillStyle = col; rows(t, W0 - pad * 2).forEach(function (l) { x.fillText(l, pad, y); y += lh; }); }
     var H = 1350; c.width = W0; c.height = H; x.textBaseline = 'alphabetic';
-    x.fillStyle = '#14213d'; x.fillRect(0, 0, W0, H);
-    mk(pad - 34, 44, 150); font(46, 800); x.fillStyle = '#fff'; var nm = shot.name; while (nm.length > 4 && x.measureText(nm).width > W0 - 290) nm = nm.slice(0, -2).trim() + '\u2026'; x.fillText(nm, 212, shot.sample ? 118 : 135); if (shot.sample) { font(30); x.fillStyle = '#c7d2fe'; x.fillText('Sample figures', 212, 162); }
-    y = 290; put(shot.top, 34, 600, '#c7d2fe', 44); y += 44; put(shot.head, 78, 800, '#fff', 86); y += 0; put(sharePounds ? shot.line : shot.plain, 38, 400, '#e5ecff', 52);
-    var by = Math.max(y + 24, 660); rr(0, by, W0, H - by + 60, 44, '#f4f5f7'); y = by + 74; put('Four changes, each of 5%', 36, 700, '#14213d', 50); y += 16;
+    x.fillStyle = '#0c3b3f'; x.fillRect(0, 0, W0, H);
+    mk(pad - 34, 44, 150); font(46, 800); x.fillStyle = '#fff'; var nm = shot.name; while (nm.length > 4 && x.measureText(nm).width > W0 - 290) nm = nm.slice(0, -2).trim() + '\u2026'; x.fillText(nm, 212, shot.sample ? 118 : 135); if (shot.sample) { font(30); x.fillStyle = '#bfe3dd'; x.fillText('Sample figures', 212, 162); }
+    y = 290; put(shot.top, 34, 600, '#bfe3dd', 44); y += 44; put(shot.head, 78, 800, '#fff', 86); y += 0; put(sharePounds ? shot.line : shot.plain, 38, 400, '#dff3ef', 52);
+    var by = Math.max(y + 24, 660); rr(0, by, W0, H - by + 60, 44, '#f2f6f5'); y = by + 74; put('Four changes, each of 5%', 36, 700, '#0c3b3f', 50); y += 16;
     var gap = Math.min(118, (H - 120 - y) / 4), mx = shot.bars[0].v;
-    shot.bars.forEach(function (b) { font(34, 600); x.fillStyle = '#14213d'; x.fillText(b.t, pad, y + 20); if (sharePounds) { font(36, 800); x.textAlign = 'right'; x.fillText(money(b.v, true), W0 - pad, y + 20); x.textAlign = 'left'; } rr(pad, y + 38, W0 - pad * 2, 24, 8, '#dfe4ec'); if (b.v > 0 && mx > 0) rr(pad, y + 38, Math.max(10, (W0 - pad * 2) * b.v / mx), 24, 8, b.k === shot.key ? '#f47230' : '#1d4ed8'); y += gap; });
-    font(27); x.fillStyle = '#4b5563'; x.fillText((sharePounds ? 'A month, if' : 'If') + ' nothing else changes. A planning aid, not advice.', pad, H - 48); font(27, 700); x.textAlign = 'right'; x.fillText('Tottup', W0 - pad, H - 48); x.textAlign = 'left';
+    shot.bars.forEach(function (b) { font(34, 600); x.fillStyle = '#0c3b3f'; x.fillText(b.t, pad, y + 20); if (sharePounds) { font(36, 800); x.textAlign = 'right'; x.fillText(money(b.v, true), W0 - pad, y + 20); x.textAlign = 'left'; } rr(pad, y + 38, W0 - pad * 2, 24, 8, '#dbe7e5'); if (b.v > 0 && mx > 0) rr(pad, y + 38, Math.max(10, (W0 - pad * 2) * b.v / mx), 24, 8, b.k === shot.key ? '#ff7f5c' : '#0b6b66'); y += gap; });
+    font(27); x.fillStyle = '#465557'; x.fillText((sharePounds ? 'A month, if' : 'If') + ' nothing else changes. A planning aid, not advice.', pad, H - 48); font(27, 700); x.textAlign = 'right'; x.fillText('PlanOwl', W0 - pad, H - 48); x.textAlign = 'left';
     shotURL = c.toDataURL('image/png'); img.src = shotURL;
   }
   function shotFile() { var b = atob(shotURL.split(',')[1]), a = new Uint8Array(b.length); for (var k = 0; k < b.length; k++) a[k] = b.charCodeAt(k); return new Blob([a], { type: 'image/png' }); }
@@ -1703,7 +1706,7 @@ if (typeof module !== 'undefined') module.exports = PL;
     if (inClaude) { if (!saver) { note = { text: 'Press and hold the picture to save it.' }; draw(); return; } saver.save({ filename: fname, data: blob }).then(function () { note = { text: 'Saved as ' + fname + '.' }; draw(); }, function () { note = { text: 'The picture was not saved.' }; draw(); }); return; }
     var a = document.createElement('a'); a.href = shotURL; a.download = fname; document.body.appendChild(a); a.click(); a.remove(); note = { text: 'Saved as ' + fname + '. Look in your downloads.' }; draw();
   }
-  function powered() { return '<div class="pow">Powered by ' + mark() + '<b>Tottup</b></div>'; }
+  function powered() { return '<div class="pow">Powered by ' + mark() + '<b>PlanOwl</b></div>'; }
   function numbersView() {
     var t = PL.totals(S.shop), Q = qw(), T = PL.TYPES, pay = ownPay(), list = S.horizon || [], h = '';
     if (note && !note.undo) h += '<div class="card caution noprint" role="status"><div class="row"><span>' + esc(note.text) + '</span><button class="btn" data-act="note">OK</button></div></div>';
@@ -2129,7 +2132,7 @@ if (typeof module !== 'undefined') module.exports = PL;
   var inClaude = !!(window.claude && typeof window.claude.use === 'function'), saver = null;
   if (inClaude) { try { window.claude.use('downloads').then(function (d) { saver = d; }, function () { saver = null; }); } catch (err) { saver = null; } }
   function save() {
-    var body = JSON.stringify(Object.assign({ savedWith: PL.VERSION }, S), null, 2), fname = 'profit-levers-' + (S.shop.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'shop') + '.json';
+    var body = JSON.stringify(Object.assign({ savedWith: PL.VERSION }, S), null, 2), fname = 'planowl-' + (S.shop.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'shop') + '.json';
     if (inClaude) {
       if (!saver) { note = { text: 'A file cannot be saved from here. Your figures are still saved on this device.' }; draw(); return; }
       saver.save({ filename: fname, data: body }).then(function () { note = { text: 'Saved as ' + fname + '.' }; draw(); }, function () { note = { text: 'The file was not saved.' }; draw(); });
@@ -2148,7 +2151,7 @@ if (typeof module !== 'undefined') module.exports = PL;
     var r = new FileReader();
     r.onload = function () {
       try { var next = PL.clean(JSON.parse(r.result)); keep('Loaded ' + f.name + '.'); S = next; more = {}; view = FULL ? 'main' : 'start'; }
-      catch (err) { note = { text: 'That file could not be loaded. ' + (/Tottup file/.test(err.message) ? err.message : 'It is not a valid save file.') }; }
+      catch (err) { note = { text: 'That file could not be loaded. ' + (/PlanOwl file/.test(err.message) ? err.message : 'It is not a valid save file.') }; }
       file.value = ''; draw();
     };
     r.readAsText(f);

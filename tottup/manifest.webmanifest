@@ -1,12 +1,12 @@
 {
- "name": "Tottup",
- "short_name": "Tottup",
+ "name": "PlanOwl",
+ "short_name": "PlanOwl",
  "description": "See which change would grow your profit most. A planning aid, not advice.",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
- "background_color": "#f4f6fb",
- "theme_color": "#14213d",
+ "background_color": "#f2f6f5",
+ "theme_color": "#0c3b3f",
  "icons": [
   {
    "src": "icon-192.png",
@@ -21,7 +21,7 @@
    "purpose": "any"
   },
   {
-   "src": "icon-512.png",
+   "src": "icon-mask-512.png",
    "sizes": "512x512",
    "type": "image/png",
    "purpose": "maskable"
