@@ -46,11 +46,14 @@ html, body { overflow-x: clip; } #main { touch-action: pan-y pinch-zoom; }
   --line: #d8cfe5;
   --rail: #d3c8e3;
   --line-2: #b9abcf;
-  --accent: #45c9b6;
-  --accent-ink: #0e2b28;
+  --accent: #0f7f70;
+  --accent-ink: #ffffff;
+  --now: #c24b27;
+  --now-ink: #ffffff;
+  --cut: #a48fd6;
   --blue: #6240bd;
   --c-easy: #1c776b;
-  --c-quality: #b0482b;
+  --c-quality: #8a5800;
   --c-long: #6240bd;
   --c-parkrun: #665c7c;
   --c-test: #a62d6b;
@@ -64,15 +67,15 @@ html, body { overflow-x: clip; } #main { touch-action: pan-y pinch-zoom; }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --bg: #180d2a; --surface: #25163d; --surface-2: #35224f; --ink: #f3edfb; --muted: #b6a9cc; --line: #3d2b5b; --rail: #4d3a6e; --line-2: #6a5590;
-    --accent: #6fe0cf; --accent-ink: #0e2b28; --blue: #b79bff;
-    --c-easy: #6fe0cf; --c-quality: #ffab88; --c-long: #b79bff; --c-parkrun: #b6a9cc; --c-test: #ff9ccb; --c-race: #f3edfb; --ok: #b4e04e; --bad: #ff9d92;
+    --accent: #6fe0cf; --accent-ink: #0e2b28; --now: #ff9a73; --now-ink: #2a1204; --cut: #6b54a0; --blue: #b79bff;
+    --c-easy: #6fe0cf; --c-quality: #ffcf70; --c-long: #b79bff; --c-parkrun: #b6a9cc; --c-test: #ff9ccb; --c-race: #f3edfb; --ok: #b4e04e; --bad: #ff9d92;
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
   --bg: #180d2a; --surface: #25163d; --surface-2: #35224f; --ink: #f3edfb; --muted: #b6a9cc; --line: #3d2b5b; --rail: #4d3a6e; --line-2: #6a5590;
-    --accent: #6fe0cf; --accent-ink: #0e2b28; --blue: #b79bff;
-    --c-easy: #6fe0cf; --c-quality: #ffab88; --c-long: #b79bff; --c-parkrun: #b6a9cc; --c-test: #ff9ccb; --c-race: #f3edfb; --ok: #b4e04e; --bad: #ff9d92;
+    --accent: #6fe0cf; --accent-ink: #0e2b28; --now: #ff9a73; --now-ink: #2a1204; --cut: #6b54a0; --blue: #b79bff;
+    --c-easy: #6fe0cf; --c-quality: #ffcf70; --c-long: #b79bff; --c-parkrun: #b6a9cc; --c-test: #ff9ccb; --c-race: #f3edfb; --ok: #b4e04e; --bad: #ff9d92;
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
@@ -118,7 +121,7 @@ h3 { font-family: var(--f-display); font-weight: 700; font-size: 22px; line-heig
 .pill::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--k, var(--muted)); }
 .k-easy { --k: var(--c-easy); } .k-quality { --k: var(--c-quality); } .k-long { --k: var(--c-long); }
 .k-parkrun { --k: var(--c-parkrun); } .k-test { --k: var(--c-test); } .k-race { --k: var(--c-race); }
-.today { background: var(--accent); color: var(--accent-ink); border-radius: 999px; padding: 1px 8px; font-family: var(--f-body); font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
+.today { background: var(--now); color: var(--now-ink); border-radius: 999px; padding: 1px 8px; font-family: var(--f-body); font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
 .miles { font-family: var(--f-display); font-weight: 800; font-size: 24px; line-height: 1; white-space: nowrap; }
 .miles small { font-family: var(--f-body); font-size: 12px; font-weight: 600; color: var(--muted); margin-left: 3px; }
 .steps { margin: 0; padding: 0; list-style: none; display: grid; gap: 3px; font-size: 14px; }
@@ -143,8 +146,8 @@ h3 { font-family: var(--f-display); font-weight: 700; font-size: 22px; line-heig
 .col { height: 100%; display: flex; flex-direction: column; justify-content: flex-end; border: 0; background: none; padding: 0; position: relative; }
 .col .opt { background: var(--surface-2); border-radius: 2px 2px 0 0; }
 .col .core { background: var(--blue); }
-.col.cut .core { background: var(--c-easy); }
-.col.cur .core { background: var(--accent); }
+.col.cut .core { background: var(--cut); }
+.col.cur .core { background: var(--now); }
 .col.sel::after { content: ""; position: absolute; left: -1px; right: -1px; bottom: -6px; height: 3px; background: var(--ink); border-radius: 2px; }
 .col .opt:first-child { border-radius: 2px 2px 0 0; }
 .col .core:last-child { border-radius: 2px; }
@@ -277,14 +280,14 @@ details ol { margin: 0 0 4px; padding-left: 20px; display: grid; gap: 6px; font-
 .srow { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 60px; border: 0; border-top: 1px solid var(--line); background: none; text-align: left; padding: 8px 0; color: var(--ink); } .srow .ico { color: var(--blue); width: 24px; height: 24px; } .srow b { display: block; font-size: 16px; } .srow span { font-size: 13px; color: var(--muted); } .srow > div { min-width: 0; }
 .set { display: grid; gap: 22px; } .set h2 { margin-bottom: 2px; } .set .grp { display: grid; gap: 10px; } .set .grp.t { gap: 0; } .set h3 { margin-bottom: 4px; } .set ol { margin: 0 0 12px; padding-left: 20px; display: grid; gap: 6px; font-size: 14px; } .sure { border-top: 1px solid var(--line); padding: 12px 0; display: grid; gap: 6px; } .btn.danger { color: var(--bad); text-decoration-color: var(--bad); }
 .gp { border-top: 0; padding-top: 0; } .gp .big { font-family: var(--f-display); font-weight: 800; font-size: 54px; line-height: 1; font-variant-numeric: tabular-nums; } .gp .rowx { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; } .gp .fitn { min-height: 42px; font-size: 14px; } .gp .pcs { display: grid; grid-template-columns: 1fr auto auto; gap: 8px 14px; font-size: 14px; font-variant-numeric: tabular-nums; align-items: baseline; } .gp .pcs b { text-align: right; } .gp .pcs span:nth-child(3n+2) { color: var(--muted); text-align: right; } .gp .pcs .h { font-size: 12px; color: var(--muted); font-weight: 600; text-align: right; } .gp .ends { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-top: -8px; }
-.sr { -webkit-appearance: none; appearance: none; width: 100%; height: 44px; margin: 0; background: none; cursor: pointer; touch-action: pan-y; } .sr::-webkit-slider-runnable-track { height: 10px; border-radius: 5px; background: linear-gradient(90deg, #45c9b6 var(--p), var(--rail) var(--p)); } .sr::-moz-range-track { height: 10px; border-radius: 5px; background: linear-gradient(90deg, #45c9b6 var(--p), var(--rail) var(--p)); } .sr::-webkit-slider-thumb { -webkit-appearance: none; width: 30px; height: 30px; margin-top: -10px; border-radius: 50%; border: 2px solid #2a1745; background: radial-gradient(circle, #1f8f80 0 5px, #fff6ee 5.6px); box-shadow: 0 2px 5px rgba(42, 23, 69, .35); } .sr::-moz-range-thumb { width: 26px; height: 26px; border-radius: 50%; border: 2px solid #2a1745; background: radial-gradient(circle, #1f8f80 0 5px, #fff6ee 5.6px); }
+.sr { -webkit-appearance: none; appearance: none; width: 100%; height: 44px; margin: 0; background: none; cursor: pointer; touch-action: pan-y; } .sr::-webkit-slider-runnable-track { height: 10px; border-radius: 5px; background: linear-gradient(90deg, var(--accent) var(--p), var(--rail) var(--p)); } .sr::-moz-range-track { height: 10px; border-radius: 5px; background: linear-gradient(90deg, var(--accent) var(--p), var(--rail) var(--p)); } .sr::-webkit-slider-thumb { -webkit-appearance: none; width: 30px; height: 30px; margin-top: -10px; border-radius: 50%; border: 2px solid #2a1745; background: radial-gradient(circle, #1f8f80 0 5px, #fff6ee 5.6px); box-shadow: 0 2px 5px rgba(42, 23, 69, .35); } .sr::-moz-range-thumb { width: 26px; height: 26px; border-radius: 50%; border: 2px solid #2a1745; background: radial-gradient(circle, #1f8f80 0 5px, #fff6ee 5.6px); }
 .btn:disabled { opacity: .45; cursor: default; }
 .shp { display: grid; gap: 12px; } .shp img { width: 100%; border-radius: 14px; display: block; aspect-ratio: 4 / 5; background: #2a1745; }
 .bigger .app { zoom: 1.12; } .bigger .hb { margin-inline: -14.2px; } .suhb .hb-top .who b { font-size: 20px; }
 @media (max-width: 340px) { .hb { padding-inline: 14px; } .hb-top .who b { font-size: 21px; } }
 /* set-up, 2.1: one field, one label, one place to tap Next */
 .suhb { gap: 10px; padding-bottom: 6px; } .suhb .hb-top .who b { font-size: 24px; } .suhb .unit { margin-right: -10px; } .suhb .unit button { font-family: var(--f-body); font-size: 15px; font-weight: 600; min-width: 44px; } .suhb #su-h { outline: none; } .bigger .suhb .hb-top .who b { font-size: 20px; }
-.climb svg { display: block; width: 100%; height: auto; overflow: visible; } .climb .stepnames { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); } .climb .stepnames button { font-size: 13px; min-height: 44px; text-align: center; } .climb .stepnames button.on { font-weight: 700; }
+.lane svg { display: block; width: 100%; height: auto; overflow: visible; } .lane .stepnames { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); } .lane .stepnames button { font-size: 13px; min-height: 44px; text-align: center; } .lane .stepnames button.on { font-weight: 700; }
 .su { gap: 22px; padding-top: 4px; } .su .st { gap: 30px; } .su .q { gap: 10px; } .su .q > b { font-size: 21px; font-weight: 800; line-height: 1.15; }
 .su, .su .st, .su .q, .su .su-if, .su .fld { grid-template-columns: minmax(0, 1fr); } .su .fld { display: grid; gap: 6px; min-width: 0; } .su .fld > label, .su .q > label, .su .two > label { font-family: var(--f-body); font-size: 14px; font-weight: 600; color: var(--ink); }
 .su .two { gap: 12px; align-items: end; } .su .two.day { grid-template-columns: minmax(0, 158px) minmax(0, 1fr); }
@@ -298,7 +301,9 @@ details ol { margin: 0 0 4px; padding-left: 20px; display: grid; gap: 6px; font-
 .nowgo { grid-template-columns: minmax(0, 1fr) 64px minmax(0, 1fr); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 14px 0; } .nowgo > div:last-child { text-align: right; } .nowgo small { white-space: nowrap; }
 .sunav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 4; display: flex; justify-content: space-between; align-items: center; padding: 6px max(16px, calc(50vw - 304px)) calc(6px + env(safe-area-inset-bottom, 0px)); min-height: 62px; background: var(--bg); border-top: 1px solid var(--line); } .has-tabs .sunav { bottom: calc(56px + env(safe-area-inset-bottom, 0px)); padding-bottom: 6px; } .has-tabs .su { padding-bottom: 60px; } .sunav .btn { margin: 0; font-size: 16px; } .sunav .btn.primary { font-size: 20px; } .sunav .go { display: flex; gap: 22px; align-items: center; }
 .su #su-err { color: var(--bad) !important; } .su #su-small:empty { display: none; }
-@media (max-width: 340px) { .su .two { gap: 8px; } .su .dst { grid-template-columns: 38px minmax(0, 1fr) 38px; } .su .two.day { grid-template-columns: minmax(0, 132px) minmax(0, 1fr); } .suhb .hb-top .who { gap: 6px; } .suhb .hb-top .who svg { width: 48px; height: 48px; } .suhb .hb-top .who b { font-size: 17px; } .bigger .suhb .hb-top .who b { font-size: 15px; } .bigger .suhb .hb-top .who svg { width: 40px; height: 40px; } .suhb .hb-top { gap: 2px; } .climb .stepnames button { font-size: 12px; } }
+@media (max-width: 340px) { .su .two { gap: 8px; } .su .dst { grid-template-columns: 38px minmax(0, 1fr) 38px; } .su .two.day { grid-template-columns: minmax(0, 132px) minmax(0, 1fr); } .suhb .hb-top .who { gap: 6px; } .suhb .hb-top .who svg { width: 48px; height: 48px; } .suhb .hb-top .who b { font-size: 17px; } .bigger .suhb .hb-top .who b { font-size: 15px; } .bigger .suhb .hb-top .who svg { width: 40px; height: 40px; } .suhb .hb-top { gap: 2px; } .lane .stepnames button { font-size: 12px; } }
+/* the lane stays in view */
+.top.stick { position: sticky; z-index: 5; } .suhb { overflow: hidden; } .suhb .lane svg { overflow: visible; } .lane .stepnames button { font-size: 14px; min-height: 44px; } .su .dst button { color: var(--accent); }
 </style>
 
 <!-- iPhone reads the status bar colour from this strip. It paints nothing itself. -->
@@ -782,18 +787,19 @@ function pickOptions(dist, cur) {
 const pickNote = (id, dist) => { const r = RACE_LIST.find((x) => rid(x) === id);
   return r ? 'Date from the organiser, ' + r[4] + ', read in ' + (r[5] === 'O' ? 'October' : 'December') + ' 2026. Check it with them before you book anything.' : dist === 'fivek' ? 'There is no 5k race list yet. Put the day in below, such as a parkrun.' : racesFor(dist).length + ' races to choose from, in date order. If yours is missing, put the day in below.'; };
 /* ---------- set-up, one step at a time ---------- */
-const STEPS = ['Your goal', 'You now', 'Your target', 'Your week'];
+const STEPS = ['Race', 'Fitness', 'Target', 'Week'];
+/* the first step is about a race only when there is one */
+const stepName = (k) => { const m = document.getElementById('su-mode'), v = m ? m.value : (SETUP && SETUP.mode) || 'race'; return k === 0 && v !== 'race' ? 'Distance' : STEPS[k]; };
 function suHead() {
   const n = state.sstep || 0, km = document.getElementById('su-unit') ? document.getElementById('su-unit').value === 'km' : ((SETUP && SETUP.unit) || 'mi') === 'km';
-  /* a climb with four stops. Each stop sits over the middle of its own quarter, so its name lines up underneath. */
-  const X = [42.5, 127.5, 212.5, 297.5], Y = [44, 33, 27, 12], d = 'M0 50 C16 49 28 46 42.5 44 S100 36 127.5 33 S184 33 212.5 27 S268 13 297.5 12 S328 10 340 9';
+  /* one lane of a track, flat, edge to edge. Each line across it sits over the middle of its own quarter, so its name lines up underneath. */
+  const X = [42.5, 127.5, 212.5, 297.5], at = X[n], chk = [0, 1, 2, 3].map((r) => [0, 1].map((c) => `<rect x="${330 + c * 5}" y="${23 + r * 4}" width="5" height="4" fill="${(r + c) % 2 ? '#2a1745' : '#fff6ee'}"/>`).join('')).join('');
   return `<div class="hb suhb"><div class="hb-top"><div class="who">${mark()}<div><b>${SETUP ? 'Change your plan' : 'Set up your plan'}</b><span tabindex="-1" id="su-h">Step ${n + 1} of ${STEPS.length}</span></div></div>
     <span class="unit" role="group" aria-label="Miles or kilometres"><button data-set="su-unit" data-v="mi" aria-pressed="${!km}" class="${km ? '' : 'on'}">mi</button><button data-set="su-unit" data-v="km" aria-pressed="${km}" class="${km ? 'on' : ''}">km</button></span></div>
-    <div class="climb"><svg viewBox="0 0 340 58" aria-hidden="true"><defs><clipPath id="su-c"><rect x="0" y="0" width="${X[n]}" height="58"/></clipPath><linearGradient id="su-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6fe0cf" stop-opacity=".38"/><stop offset="1" stop-color="#6fe0cf" stop-opacity="0"/></linearGradient></defs>
-      <path d="${d} V58 H0 Z" fill="#4a3370" opacity=".45"/><path d="${d}" fill="none" stroke="#5b4283" stroke-width="4" stroke-linecap="round"/>
-      <g clip-path="url(#su-c)"><path d="${d} V58 H0 Z" fill="url(#su-g)"/><path d="${d}" fill="none" stroke="#6fe0cf" stroke-width="4" stroke-linecap="round"/></g>
-      ${X.map((x, k) => k === n ? `<circle cx="${x}" cy="${Y[k]}" r="9.5" fill="#2a1745"/><circle cx="${x}" cy="${Y[k]}" r="7.5" fill="#fff6ee"/><circle cx="${x}" cy="${Y[k]}" r="3.2" fill="#1f8f80"/>` : `<circle cx="${x}" cy="${Y[k]}" r="4.5" fill="${k < n ? '#6fe0cf' : '#8d75b5'}"/>`).join('')}</svg>
-    <div class="stepnames">${STEPS.map((x, k) => `<button data-sstep="${k}" ${SETUP || k <= n ? '' : 'disabled'} class="${k === n ? 'on' : ''}" ${k === n ? 'aria-current="step"' : ''}>${x}</button>`).join('')}</div></div></div>`;
+    <div class="lane"><svg viewBox="0 0 340 41" aria-hidden="true"><rect x="-40" y="23" width="420" height="16" fill="#7c3428"/><rect x="-40" y="23" width="${at + 40}" height="16" fill="#d9603f"/>
+      ${X.map((x, k) => k === n ? '' : `<path d="M${x} 23V39" stroke="#fff6ee" stroke-width="2.4" opacity="${k < n ? 1 : .6}"/>`).join('')}${chk}<path d="M-40 23H380M-40 39H380" stroke="#fff6ee" stroke-width="2"/>
+      <g class="tort" transform="translate(${at - 30} -11.400) scale(.625)"><path transform="translate(11.5 21.1) scale(.76)" d="M12 74V61C12 39 28 22 48 22S84 39 84 61V74Q84 77.5 80.5 77.5H15.5Q12 77.5 12 74Z" fill="#2a1745" stroke="#2a1745" stroke-width="9" stroke-linejoin="round"/>${TORT}</g></svg>
+    <div class="stepnames">${STEPS.map((x, k) => `<button data-sstep="${k}" ${SETUP || k <= n ? '' : 'disabled'} class="${k === n ? 'on' : ''}" ${k === n ? 'aria-current="step"' : ''}>${stepName(k)}</button>`).join('')}</div></div></div>`;
 }
 function choose(id, opts, cur, kind) {
   return `<select id="${id}" class="hid" tabindex="-1" aria-hidden="true">${opts.map((o) => `<option value="${o[0]}" ${o[0] === cur ? 'selected' : ''}>${o[1]}</option>`).join('')}</select><div class="${kind}" role="group">${opts.map((o) => `<button type="button" data-set="${id}" data-v="${o[0]}" aria-pressed="${o[0] === cur}" class="${o[0] === cur ? 'on' : ''}"><span>${o[1]}${o[2] ? `<small>${o[2]}</small>` : ''}</span></button>`).join('')}</div>`;
@@ -843,7 +849,7 @@ function suNav() {
 }
 function suShow(n) {
   state.sstep = n; document.querySelectorAll('.su .st').forEach((x) => { x.hidden = +x.dataset.st !== n; });
-  $('.sunav').innerHTML = suNav(); $('#su-small').textContent = suSmall(); $('#su-err').hidden = true; $('#top').innerHTML = suHead(); suSum(); window.scrollTo(0, 0); const h = document.getElementById('su-h'); if (h) h.focus({ preventScroll: true });
+  $('.sunav').innerHTML = suNav(); $('#su-small').textContent = suSmall(); $('#su-err').hidden = true; $('#top').innerHTML = suHead(); stickLane(); suSum(); window.scrollTo(0, 0); const h = document.getElementById('su-h'); if (h) h.focus({ preventScroll: true });
 }
 /* What stops a step from being finished, or an empty string. */
 function suBad(n) {
@@ -1032,8 +1038,9 @@ function missClick(a, el) {
 }
 
 /* ---------- Onpace 2.0: mark, symbols, settings, goal slider, share picture ---------- */
-const VERSION = '2.1.0', APP = { id: 'start', log: LS_KEY, unit: 'onpace-start-unit', runs: 'onpace-start-runs', look: 'onpace-start-look', big: 'onpace-start-big', setup: SETUP_KEY }, HOME = 'lumleymot.github.io/onpace/start';
+const VERSION = '2.2.0', APP = { id: 'start', log: LS_KEY, unit: 'onpace-start-unit', runs: 'onpace-start-runs', look: 'onpace-start-look', big: 'onpace-start-big', setup: SETUP_KEY }, HOME = 'lumleymot.github.io/onpace/start';
 const MARK = `<path d="M11.8 73.6A37 37 0 1 1 84.1 73.6" fill="none" stroke="#5b4283" stroke-width="7" stroke-linecap="round"/><path d="M11.8 73.6A37 37 0 0 1 70.7 36.8" fill="none" stroke="#6fe0cf" stroke-width="7" stroke-linecap="round"/><circle cx="70.8" cy="36.8" r="8" fill="#fff6ee"/><circle cx="70.8" cy="36.8" r="3.4" fill="#1f8f80"/><g transform="translate(11.5 21.1) scale(.76)"><path d="M12 74V61C12 39 28 22 48 22S84 39 84 61V74Q84 77.5 80.5 77.5H15.5Q12 77.5 12 74Z" fill="#b94a30"/><path d="M39.5 26.5H56.5L61.5 39L48 47L34.5 39Z" fill="#ffb08c"/><path d="M34 28.5L29.5 40.5L18 44C21 37 27 31.5 34 28.5ZM62 28.5L66.5 40.5L78 44C75 37 69 31.5 62 28.5Z" fill="#f0835d"/><path d="M16.5 48.5L28 45L31 58L27 73.5H16V63C16 58 15.7 52.5 16.5 48.5ZM79.5 48.5L68 45L65 58L69 73.5H80V63C80 58 80.3 52.5 79.5 48.5Z" fill="#ffb08c"/><path d="M48 42C61 42 69 50 69 60.5C69 71 61 77.5 48 77.5S27 71 27 60.5C27 50 35 42 48 42Z" fill="#c8f25c"/><path d="M21 77.5C15.5 77.5 14 72.5 17.5 70C21 67.7 26.5 68.5 28.5 72C30 75 28.5 77.5 25.5 77.5ZM75 77.5C80.5 77.5 82 72.5 78.5 70C75 67.7 69.5 68.5 67.5 72C66 75 67.5 77.5 70.5 77.5Z" fill="#8cba36"/><circle cx="38" cy="59.5" r="10.4" fill="#fff6ee"/><circle cx="58" cy="59.5" r="10.4" fill="#fff6ee"/><circle cx="38.6" cy="59.5" r="4.8" fill="#2a1745"/><circle cx="57.4" cy="59.5" r="4.8" fill="#2a1745"/><path d="M44.3 71.5Q48 74.5 51.7 71.5" fill="none" stroke="#2a1745" stroke-width="2.3" stroke-linecap="round"/></g>`;
+const TORT = MARK.slice(MARK.indexOf('<g transform'));
 const mark = () => '<svg viewBox="4 20 88 66" aria-hidden="true">' + MARK + '</svg>';
 const ICO = {
   gear: '<circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 00.34 1.87l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.7 1.7 0 00-2.9 1.2V21a2 2 0 11-4 0v-.09a1.7 1.7 0 00-2.9-1.2l-.06.06a2 2 0 11-2.83-2.83l.06-.06a1.7 1.7 0 00-1.2-2.9H3a2 2 0 110-4h.09a1.7 1.7 0 001.2-2.9l-.06-.06a2 2 0 112.83-2.83l.06.06a1.7 1.7 0 002.9-1.2V3a2 2 0 114 0v.09a1.7 1.7 0 002.9 1.2l.06-.06a2 2 0 112.83 2.83l-.06.06a1.7 1.7 0 001.2 2.9H21a2 2 0 110 4h-.09a1.7 1.7 0 00-1.51 1z"/>',
@@ -1266,7 +1273,7 @@ function planView() {
       <div><h2>Weekly distance</h2><p class="sub">Tap a bar to see that week below. Weeks 1 to ${PLAN.weeks.length}, ${dm(startD)} to ${dm(raceD)}.</p></div>
       <div class="chart" style="--nw:${PLAN.weeks.length}" role="group" aria-label="Weekly mileage">${cols}</div>
       <div class="phases" style="--nw:${PLAN.weeks.length}">${['Base', 'Build', 'Specific', 'Taper'].map((p) => { const c = PLAN.weeks.filter((w) => w.phase === p).length; return c ? `<span style="--s:${c}">${p}</span>` : ''; }).join('')}</div>
-      <div class="legend"><span><i style="background:var(--blue)"></i>Core runs</span><span><i style="background:var(--c-easy)"></i>Cutback</span><span><i style="background:var(--accent)"></i>This week</span><span><i style="background:var(--surface-2);border:1px solid var(--line)"></i>With the optional run</span></div>
+      <div class="legend"><span><i style="background:var(--blue)"></i>Core runs</span><span><i style="background:var(--cut)"></i>Cutback</span><span><i style="background:var(--now)"></i>This week</span><span><i style="background:var(--surface-2);border:1px solid var(--line)"></i>With the optional run</span></div>
       <div class="wkpeek" style="display:grid;gap:8px;border-top:1px solid var(--line);padding-top:12px">
         <div class="lvl-h"><b>Week ${sel.n}</b><span class="mono">from ${dm(pd(sel.start))} · ${esc(sel.phase)} · ${dist(wkCore(sel))} ${U()} key</span></div>
         <ul class="list">${sel.sessions.map((s) => `<li><span>${s.day} · ${esc(s.title)}${isOpt(s) ? ' (optional)' : ''}${isDone(s.id) ? ' · logged' : isSkip(s.id) ? ' · skipped' : ''}</span><span class="mono">${dist(s.miles)} ${U()}</span></li>`).join('')}</ul>
@@ -1363,7 +1370,8 @@ function pacesView() {
   </section>`;
 }
 
-function updateHeader() { const su = state.tab === 'setup'; $('#top').innerHTML = su ? suHead() : gt(hero()); document.querySelector('.tabs').hidden = su && !SETUP; document.body.classList.toggle('has-tabs', !!SETUP); $('#top').classList.toggle('mini', state.tab !== 'week'); }
+function stickLane() { const t = $('#top'), l = t.querySelector('.lane'), z = big ? 1.12 : 1; t.classList.toggle('stick', !!l); t.style.top = l ? 'calc(env(safe-area-inset-top, 0px) - ' + Math.round((l.getBoundingClientRect().top - t.getBoundingClientRect().top) / z - 5) + 'px)' : ''; }
+function updateHeader() { const su = state.tab === 'setup'; $('#top').innerHTML = su ? suHead() : gt(hero()); document.querySelector('.tabs').hidden = su && !SETUP; document.body.classList.toggle('has-tabs', !!SETUP); stickLane(); $('#top').classList.toggle('mini', state.tab !== 'week'); }
 function render(scrollTop) {
   applyAdj();
   $('#main').innerHTML = state.tab === 'setup' ? setupView() : gt(shareCard() + (state.tab === 'settings' ? settingsView() : state.tab === 'week' ? weekView() : state.tab === 'plan' ? planView() : pacesView())); drawShot();
@@ -1458,7 +1466,7 @@ document.addEventListener('input', (e) => {
 });
 document.addEventListener('change', (e) => {
   const q = (id) => document.getElementById(id);
-  if (e.target.id === 'su-mode') { const m = e.target.value; document.querySelectorAll('.su-if').forEach((x) => { x.hidden = (x.dataset.if === 'race') !== (m === 'race'); }); q('su-goall').hidden = m === 'fit'; q('su-fit').hidden = m !== 'fit'; return; }
+  if (e.target.id === 'su-mode') { const m = e.target.value; const b0 = document.querySelector('.stepnames button'); if (b0) b0.textContent = stepName(0); document.querySelectorAll('.su-if').forEach((x) => { x.hidden = (x.dataset.if === 'race') !== (m === 'race'); }); q('su-goall').hidden = m === 'fit'; q('su-fit').hidden = m !== 'fit'; return; }
   if (e.target.id === 'su-race') { q('su-pickl').hidden = e.target.value === 'fivek'; const was = RACE_LIST.find((r) => rid(r) === q('su-pick').value), keep = was && was[3].includes({ tenk: 't', half: 'h', fivek: '5' }[e.target.value]) ? rid(was) : '';
     if (was && !keep) { q('su-date').value = ''; q('su-name').value = ''; }
     q('su-pick').innerHTML = pickOptions(e.target.value, keep); q('su-pnote').textContent = pickNote(keep, e.target.value); return; }

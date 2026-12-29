@@ -46,11 +46,14 @@ html, body { overflow-x: clip; } #main { touch-action: pan-y pinch-zoom; }
   --line: #d8cfe5;
   --rail: #d3c8e3;
   --line-2: #b9abcf;
-  --accent: #45c9b6;
-  --accent-ink: #0e2b28;
+  --accent: #0f7f70;
+  --accent-ink: #ffffff;
+  --now: #c24b27;
+  --now-ink: #ffffff;
+  --cut: #a48fd6;
   --blue: #6240bd;
   --c-easy: #1c776b;
-  --c-quality: #b0482b;
+  --c-quality: #8a5800;
   --c-long: #6240bd;
   --c-parkrun: #665c7c;
   --c-test: #a62d6b;
@@ -64,15 +67,15 @@ html, body { overflow-x: clip; } #main { touch-action: pan-y pinch-zoom; }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --bg: #180d2a; --surface: #25163d; --surface-2: #35224f; --ink: #f3edfb; --muted: #b6a9cc; --line: #3d2b5b; --rail: #4d3a6e; --line-2: #6a5590;
-    --accent: #6fe0cf; --accent-ink: #0e2b28; --blue: #b79bff;
-    --c-easy: #6fe0cf; --c-quality: #ffab88; --c-long: #b79bff; --c-parkrun: #b6a9cc; --c-test: #ff9ccb; --c-race: #f3edfb; --ok: #b4e04e; --bad: #ff9d92;
+    --accent: #6fe0cf; --accent-ink: #0e2b28; --now: #ff9a73; --now-ink: #2a1204; --cut: #6b54a0; --blue: #b79bff;
+    --c-easy: #6fe0cf; --c-quality: #ffcf70; --c-long: #b79bff; --c-parkrun: #b6a9cc; --c-test: #ff9ccb; --c-race: #f3edfb; --ok: #b4e04e; --bad: #ff9d92;
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
   --bg: #180d2a; --surface: #25163d; --surface-2: #35224f; --ink: #f3edfb; --muted: #b6a9cc; --line: #3d2b5b; --rail: #4d3a6e; --line-2: #6a5590;
-    --accent: #6fe0cf; --accent-ink: #0e2b28; --blue: #b79bff;
-    --c-easy: #6fe0cf; --c-quality: #ffab88; --c-long: #b79bff; --c-parkrun: #b6a9cc; --c-test: #ff9ccb; --c-race: #f3edfb; --ok: #b4e04e; --bad: #ff9d92;
+    --accent: #6fe0cf; --accent-ink: #0e2b28; --now: #ff9a73; --now-ink: #2a1204; --cut: #6b54a0; --blue: #b79bff;
+    --c-easy: #6fe0cf; --c-quality: #ffcf70; --c-long: #b79bff; --c-parkrun: #b6a9cc; --c-test: #ff9ccb; --c-race: #f3edfb; --ok: #b4e04e; --bad: #ff9d92;
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
@@ -118,7 +121,7 @@ h3 { font-family: var(--f-display); font-weight: 700; font-size: 22px; line-heig
 .pill::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--k, var(--muted)); }
 .k-easy { --k: var(--c-easy); } .k-quality { --k: var(--c-quality); } .k-long { --k: var(--c-long); }
 .k-parkrun { --k: var(--c-parkrun); } .k-test { --k: var(--c-test); } .k-race { --k: var(--c-race); }
-.today { background: var(--accent); color: var(--accent-ink); border-radius: 999px; padding: 1px 8px; font-family: var(--f-body); font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
+.today { background: var(--now); color: var(--now-ink); border-radius: 999px; padding: 1px 8px; font-family: var(--f-body); font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
 .miles { font-family: var(--f-display); font-weight: 800; font-size: 24px; line-height: 1; white-space: nowrap; }
 .miles small { font-family: var(--f-body); font-size: 12px; font-weight: 600; color: var(--muted); margin-left: 3px; }
 .steps { margin: 0; padding: 0; list-style: none; display: grid; gap: 3px; font-size: 14px; }
@@ -143,8 +146,8 @@ h3 { font-family: var(--f-display); font-weight: 700; font-size: 22px; line-heig
 .col { height: 100%; display: flex; flex-direction: column; justify-content: flex-end; border: 0; background: none; padding: 0; position: relative; }
 .col .opt { background: var(--surface-2); border-radius: 2px 2px 0 0; }
 .col .core { background: var(--blue); }
-.col.cut .core { background: var(--c-easy); }
-.col.cur .core { background: var(--accent); }
+.col.cut .core { background: var(--cut); }
+.col.cur .core { background: var(--now); }
 .col.sel::after { content: ""; position: absolute; left: -1px; right: -1px; bottom: -6px; height: 3px; background: var(--ink); border-radius: 2px; }
 .col .opt:first-child { border-radius: 2px 2px 0 0; }
 .col .core:last-child { border-radius: 2px; }
@@ -252,7 +255,7 @@ details ol { margin: 0 0 4px; padding-left: 20px; display: grid; gap: 6px; font-
 .srow { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 60px; border: 0; border-top: 1px solid var(--line); background: none; text-align: left; padding: 8px 0; color: var(--ink); } .srow .ico { color: var(--blue); width: 24px; height: 24px; } .srow b { display: block; font-size: 16px; } .srow span { font-size: 13px; color: var(--muted); } .srow > div { min-width: 0; }
 .set { display: grid; gap: 22px; } .set h2 { margin-bottom: 2px; } .set .grp { display: grid; gap: 10px; } .set .grp.t { gap: 0; } .set h3 { margin-bottom: 4px; } .set ol { margin: 0 0 12px; padding-left: 20px; display: grid; gap: 6px; font-size: 14px; } .sure { border-top: 1px solid var(--line); padding: 12px 0; display: grid; gap: 6px; } .btn.danger { color: var(--bad); text-decoration-color: var(--bad); }
 .gp { border-top: 0; padding-top: 0; } .gp .big { font-family: var(--f-display); font-weight: 800; font-size: 54px; line-height: 1; font-variant-numeric: tabular-nums; } .gp .rowx { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; } .gp .fitn { min-height: 42px; font-size: 14px; } .gp .pcs { display: grid; grid-template-columns: 1fr auto auto; gap: 8px 14px; font-size: 14px; font-variant-numeric: tabular-nums; align-items: baseline; } .gp .pcs b { text-align: right; } .gp .pcs span:nth-child(3n+2) { color: var(--muted); text-align: right; } .gp .pcs .h { font-size: 12px; color: var(--muted); font-weight: 600; text-align: right; } .gp .ends { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-top: -8px; }
-.sr { -webkit-appearance: none; appearance: none; width: 100%; height: 44px; margin: 0; background: none; cursor: pointer; touch-action: pan-y; } .sr::-webkit-slider-runnable-track { height: 10px; border-radius: 5px; background: linear-gradient(90deg, #45c9b6 var(--p), var(--rail) var(--p)); } .sr::-moz-range-track { height: 10px; border-radius: 5px; background: linear-gradient(90deg, #45c9b6 var(--p), var(--rail) var(--p)); } .sr::-webkit-slider-thumb { -webkit-appearance: none; width: 30px; height: 30px; margin-top: -10px; border-radius: 50%; border: 2px solid #2a1745; background: radial-gradient(circle, #1f8f80 0 5px, #fff6ee 5.6px); box-shadow: 0 2px 5px rgba(42, 23, 69, .35); } .sr::-moz-range-thumb { width: 26px; height: 26px; border-radius: 50%; border: 2px solid #2a1745; background: radial-gradient(circle, #1f8f80 0 5px, #fff6ee 5.6px); }
+.sr { -webkit-appearance: none; appearance: none; width: 100%; height: 44px; margin: 0; background: none; cursor: pointer; touch-action: pan-y; } .sr::-webkit-slider-runnable-track { height: 10px; border-radius: 5px; background: linear-gradient(90deg, var(--accent) var(--p), var(--rail) var(--p)); } .sr::-moz-range-track { height: 10px; border-radius: 5px; background: linear-gradient(90deg, var(--accent) var(--p), var(--rail) var(--p)); } .sr::-webkit-slider-thumb { -webkit-appearance: none; width: 30px; height: 30px; margin-top: -10px; border-radius: 50%; border: 2px solid #2a1745; background: radial-gradient(circle, #1f8f80 0 5px, #fff6ee 5.6px); box-shadow: 0 2px 5px rgba(42, 23, 69, .35); } .sr::-moz-range-thumb { width: 26px; height: 26px; border-radius: 50%; border: 2px solid #2a1745; background: radial-gradient(circle, #1f8f80 0 5px, #fff6ee 5.6px); }
 .btn:disabled { opacity: .45; cursor: default; }
 .shp { display: grid; gap: 12px; } .shp img { width: 100%; border-radius: 14px; display: block; aspect-ratio: 4 / 5; background: #2a1745; }
 .bigger .app { zoom: 1.12; } .bigger .hb { margin-inline: -14.2px; } .suhb .hb-top .who b { font-size: 20px; }
@@ -664,7 +667,7 @@ function missClick(a, el) {
 }
 
 /* ---------- Onpace 2.0: mark, symbols, settings, goal slider, share picture ---------- */
-const VERSION = '2.1.0', APP = { id: 'leeds', log: LS_KEY, unit: 'lhp-unit', runs: 'lhp-runs', look: 'lhp-look', big: 'lhp-big', goal: 'lhp-goal' }, HOME = 'lumleymot.github.io/onpace/start';
+const VERSION = '2.2.0', APP = { id: 'leeds', log: LS_KEY, unit: 'lhp-unit', runs: 'lhp-runs', look: 'lhp-look', big: 'lhp-big', goal: 'lhp-goal' }, HOME = 'lumleymot.github.io/onpace/start';
 const MARK = `<path d="M11.8 73.6A37 37 0 1 1 84.1 73.6" fill="none" stroke="#5b4283" stroke-width="7" stroke-linecap="round"/><path d="M11.8 73.6A37 37 0 0 1 70.7 36.8" fill="none" stroke="#6fe0cf" stroke-width="7" stroke-linecap="round"/><circle cx="70.8" cy="36.8" r="8" fill="#fff6ee"/><circle cx="70.8" cy="36.8" r="3.4" fill="#1f8f80"/><g transform="translate(11.5 21.1) scale(.76)"><path d="M12 74V61C12 39 28 22 48 22S84 39 84 61V74Q84 77.5 80.5 77.5H15.5Q12 77.5 12 74Z" fill="#b94a30"/><path d="M39.5 26.5H56.5L61.5 39L48 47L34.5 39Z" fill="#ffb08c"/><path d="M34 28.5L29.5 40.5L18 44C21 37 27 31.5 34 28.5ZM62 28.5L66.5 40.5L78 44C75 37 69 31.5 62 28.5Z" fill="#f0835d"/><path d="M16.5 48.5L28 45L31 58L27 73.5H16V63C16 58 15.7 52.5 16.5 48.5ZM79.5 48.5L68 45L65 58L69 73.5H80V63C80 58 80.3 52.5 79.5 48.5Z" fill="#ffb08c"/><path d="M48 42C61 42 69 50 69 60.5C69 71 61 77.5 48 77.5S27 71 27 60.5C27 50 35 42 48 42Z" fill="#c8f25c"/><path d="M21 77.5C15.5 77.5 14 72.5 17.5 70C21 67.7 26.5 68.5 28.5 72C30 75 28.5 77.5 25.5 77.5ZM75 77.5C80.5 77.5 82 72.5 78.5 70C75 67.7 69.5 68.5 67.5 72C66 75 67.5 77.5 70.5 77.5Z" fill="#8cba36"/><circle cx="38" cy="59.5" r="10.4" fill="#fff6ee"/><circle cx="58" cy="59.5" r="10.4" fill="#fff6ee"/><circle cx="38.6" cy="59.5" r="4.8" fill="#2a1745"/><circle cx="57.4" cy="59.5" r="4.8" fill="#2a1745"/><path d="M44.3 71.5Q48 74.5 51.7 71.5" fill="none" stroke="#2a1745" stroke-width="2.3" stroke-linecap="round"/></g>`;
 const mark = () => '<svg viewBox="4 20 88 66" aria-hidden="true">' + MARK + '</svg>';
 const ICO = {
@@ -897,7 +900,7 @@ function planView() {
       <div><h2>Weekly distance</h2><p class="sub">Tap a bar to see that week below. Weeks 1 to 19, 28 Dec to 9 May.</p></div>
       <div class="chart" role="group" aria-label="Weekly mileage">${cols}</div>
       <div class="phases"><span style="--s:6">Base</span><span style="--s:6">Build</span><span style="--s:5">Specific</span><span style="--s:2">Taper</span></div>
-      <div class="legend"><span><i style="background:var(--blue)"></i>Core runs</span><span><i style="background:var(--c-easy)"></i>Cutback</span><span><i style="background:var(--accent)"></i>This week</span><span><i style="background:var(--surface-2);border:1px solid var(--line)"></i>With optional parkruns</span></div>
+      <div class="legend"><span><i style="background:var(--blue)"></i>Core runs</span><span><i style="background:var(--cut)"></i>Cutback</span><span><i style="background:var(--now)"></i>This week</span><span><i style="background:var(--surface-2);border:1px solid var(--line)"></i>With optional parkruns</span></div>
       <div class="wkpeek" style="display:grid;gap:8px;border-top:1px solid var(--line);padding-top:12px">
         <div class="lvl-h"><b>Week ${sel.n}</b><span class="mono">from ${dm(pd(sel.start))} · ${esc(sel.phase)} · ${dist(wkCore(sel))} ${U()} key</span></div>
         <ul class="list">${sel.sessions.map((s) => `<li><span>${s.day} · ${esc(s.title)}${isOpt(s) ? ' (optional)' : ''}${isDone(s.id) ? ' · logged' : isSkip(s.id) ? ' · skipped' : ''}</span><span class="mono">${dist(s.miles)} ${U()}</span></li>`).join('')}</ul>
