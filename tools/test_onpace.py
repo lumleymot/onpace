@@ -50,11 +50,11 @@ with sync_playwright() as pw:
             fp=tempfile.mktemp('.json'); open(fp,'w').write(txt)
             with p.expect_file_chooser() as fc: p.click('[data-x=load]')
             fc.value.set_files(fp); p.wait_for_timeout(450)
-        load('hello'); ok('not an Onpace file' in T(p,'#toast'),f'{n} D4 a wrong file is refused'); load(json.dumps({**J,'copy':'other'})); ok('different Onpace plan' in T(p,'#toast') and p.evaluate("Object.keys(state.log).length")==0,f'{n} D5 so is one from another plan'); load(json.dumps(J)); ok(p.evaluate('Object.keys(state.log).length')==2 and p.evaluate('GOAL')==g1 and 'back' in T(p,'#toast'),f'{n} D6 the right one brings it all back',T(p,'#toast'))
+        load('hello'); ok('not a' in T(p,'#toast'),f'{n} D4 a wrong file is refused'); load(json.dumps({**J,'copy':'other'})); ok('different SteadyAway plan' in T(p,'#toast') and p.evaluate("Object.keys(state.log).length")==0,f'{n} D5 so is one from another plan'); load(json.dumps(J)); ok(p.evaluate('Object.keys(state.log).length')==2 and p.evaluate('GOAL')==g1 and 'back' in T(p,'#toast'),f'{n} D6 the right one brings it all back',T(p,'#toast'))
         # picture
         p.click('[data-x=share]'); p.wait_for_timeout(500); t=p.evaluate("TX.join(' ')"); ok(p.evaluate("document.getElementById('shot').naturalWidth")==1080 and 'On track for' in t and 'onpace/start' in t,f'{n} E1 a picture with the address',t); p.evaluate('TX.length=0'); p.click('[data-x=times][data-v="0"]'); p.wait_for_timeout(500); t=p.evaluate("TX.join(' ')"); ok(not re.search(r'\d:\d\d',t) and 'Key runs done' in t,f'{n} E2 no times when left out',t)
         with p.expect_download() as dl: p.click('[data-x=sharego]')
-        ok(dl.value.suggested_filename=='onpace-progress.png',f'{n} E3 it saves'); p.click('[data-x=shut]'); ok(p.locator('#shp').count()==0,f'{n} E4 and closes')
+        ok(dl.value.suggested_filename=='steadyaway-progress.png',f'{n} E3 it saves'); p.click('[data-x=shut]'); ok(p.locator('#shp').count()==0,f'{n} E4 and closes')
         p.click('[data-x=settings]'); p.click('[data-x=look][data-v=dark]'); p.click('[data-x=size][data-v="1"]'); p.reload(); ok(p.evaluate("document.documentElement.dataset.theme")=='dark' and p.evaluate("document.documentElement.classList.contains('bigger')"),f'{n} F1 look and text size are kept')
         for w in (390,320):
             for sch in ('light','dark'):

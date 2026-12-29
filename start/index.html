@@ -26,12 +26,12 @@ html, body { overflow-x: clip; } #main { touch-action: pan-y pinch-zoom; }
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <style>.sbtint{position:fixed;top:0;left:0;right:0;height:12px;z-index:9;pointer-events:none;background-color:#2a1745;-webkit-background-clip:text;background-clip:text}@media print{.sbtint{display:none}}</style>
-<meta name="apple-mobile-web-app-title" content="Onpace">
+<meta name="apple-mobile-web-app-title" content="SteadyAway">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 </head><body>
-<title>Onpace</title>
+<title>SteadyAway</title>
 <link rel="preload" href="lib/public-sans.woff2" as="font" type="font/woff2" crossorigin>
 <style>@font-face { font-family: "Public Sans"; src: url(lib/public-sans.woff2) format("woff2"); font-weight: 100 900; font-display: swap; } @font-face { font-family: "Big Shoulders Display"; src: url(lib/big-shoulders.woff2) format("woff2"); font-weight: 100 900; font-display: swap; }</style>
 <style>
@@ -271,7 +271,7 @@ details ol { margin: 0 0 4px; padding-left: 20px; display: grid; gap: 6px; font-
 @media (prefers-reduced-motion: reduce) { .route .r1 { transition: none; } }
 .su #su-err { color: #a3261c; font-size: 15px; } @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .su #su-err { color: #ff9d92; } } :root[data-theme="dark"] .su #su-err { color: #ff9d92; }
 .su .tm input:focus-visible, .su .dst input:focus-visible { outline: none; } .tm:focus-within, .dst:focus-within { border-bottom-color: var(--accent); }
-/* Onpace 2.0 */
+/* SteadyAway 2.0 */
 .top, .hb { grid-template-columns: minmax(0, 1fr); } .hb { padding-inline: 16px; } .hb-top .ib:last-child { margin-right: -10px; } .hb-top { min-width: 0; text-transform: none; letter-spacing: 0; font-size: 13px; align-items: center; } .hb-top .who { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; } .hb-top .who svg { width: 56px; height: 56px; flex: none; margin: -6px 0 -6px -8px; } .hb-top .who div { min-width: 0; } .hb-top .who b { display: block; font-family: var(--f-display); font-weight: 800; font-size: 24px; line-height: 1.2; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .hb-top .who span { color: #c3b5db; font-weight: 500; }
 .ib { width: 44px; height: 44px; flex: none; border: 0; border-radius: 12px; background: none; color: var(--ink); display: inline-grid; place-items: center; padding: 0; } .ib[hidden] { display: none; } .ib svg, .ico { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; display: block; flex: none; } .hb .ib { color: #6fe0cf; } .ib:hover { background: color-mix(in srgb, var(--accent) 18%, transparent); } .card .ib { color: var(--muted); }
 .card .actions { align-items: center; } .btn .ico { display: inline-block; vertical-align: -5px; margin-right: 6px; width: 20px; height: 20px; }
@@ -309,6 +309,7 @@ details ol { margin: 0 0 4px; padding-left: 20px; display: grid; gap: 6px; font-
 .tabs button { text-transform: none; letter-spacing: 0; font-size: 13px; font-weight: 600; min-height: 58px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; } .tabs button[aria-selected="true"] { font-weight: 700; } .tabs button[aria-selected="true"] .ico { color: var(--accent); }
 /* 2.5: how it felt, pause */
 .feel { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; font-size: 14px; color: var(--ink-2, var(--muted)); } .feel span { flex: 1 0 100%; } .feel button { min-height: 44px; border: 0; border-bottom: 3px solid var(--line); background: none; color: var(--ink); font: inherit; font-weight: 500; padding: 0 2px; cursor: pointer; } .feel button[aria-pressed="true"] { border-bottom-color: var(--accent); font-weight: 700; } .srow.pz { border-top: 1px solid var(--line); }
+.tg { font-style: normal; } @media (max-width: 345px) { .hb-top .who .tg { display: none; } }
 </style>
 
 <!-- iPhone reads the status bar colour from this strip. It paints nothing itself. -->
@@ -690,7 +691,7 @@ function hero() {
   for (let i = 0; i < 10; i++) segs += `<i class="${i < filled ? 'on' : ''}"></i>`;
   const why = e.from + (e.missed ? ' ' + e.missed + ' of ' + e.recent + ' key runs in the last six weeks missed or skipped, which adds ' + mmss(e.pen) + '.' : '');
   return `<div class="hb ${state.flash ? 'flash' : ''}">
-    <div class="hb-top"><div class="who">${mark()}<div><b>${esc(SU.raceName || RACES[SU.race].name)}</b><span>Onpace · ${days} ${days === 1 ? 'day' : 'days'} to go</span></div></div>${ib('share', 'share', 'Share your progress')}${state.tab === 'settings' ? ib('back', 'x', 'Close settings') : ib('settings', 'gear', 'Settings')}</div>
+    <div class="hb-top"><div class="who">${mark()}<div><b>${esc(SU.raceName || RACES[SU.race].name)}</b><span>SteadyAway · ${days} ${days === 1 ? 'day' : 'days'}<i class="tg"> to go</i></span></div></div>${ib('share', 'share', 'Share your progress')}${state.tab === 'settings' ? ib('back', 'x', 'Close settings') : ib('settings', 'gear', 'Settings')}</div>
     <div class="dial">
       <svg viewBox="0 0 340 196" role="img" aria-label="On track for ${hmm(e.sec)} against a goal of ${hmm(GOAL)}">${ticks}
         <path d="M40 176 A130 130 0 0 1 300 176" fill="none" stroke="#4a3370" stroke-width="10" stroke-linecap="round"/>
@@ -861,7 +862,7 @@ function setupView() {
       <div class="q"><b>How far do you run?</b><div class="two">${distIn('su-weekly', 'In a normal week', v.weekly == null ? null : v.weekly, '0.0', km)}${distIn('su-longest', 'Longest last month', v.longest == null ? null : v.longest, '0.0', km)}</div></div></div>
     <div ${st(2)}>
       <div class="q" id="su-goall" ${mode === 'fit' ? 'hidden' : ''}><b>What are you aiming for?</b><div class="fld"><label for="su-goal">Your target time</label><div class="tm"><input type="text" inputmode="numeric" data-tm id="su-goal" value="${v.goalSec && mode !== 'fit' ? hms(v.goalSec) : ''}" placeholder="0:00:00"><small>h : mm : ss</small></div></div><p class="sub" id="su-hint"></p></div>
-      <p id="su-fit" ${mode === 'fit' ? '' : 'hidden'}>Nothing to fill in. Onpace aims for 5% quicker than you are now, so you can see your fitness change.</p>
+      <p id="su-fit" ${mode === 'fit' ? '' : 'hidden'}>Nothing to fill in. SteadyAway aims for 5% quicker than you are now, so you can see your fitness change.</p>
       <div id="su-sum"></div></div>
     <div ${st(3)}>
       <div class="q"><b>How many runs a week?</b>${choose('su-runs', [['three', 'Three', 'A fourth easy run is there if you want it'], ['ramp', 'Three, building to four', 'Every other week from week 4, every week from week 8'], ['step', 'Three, then four', 'Four from week 7 onwards'], ['four', 'Four', 'Four from the first week']], v.runs || 'three', 'rows')}</div>
@@ -874,7 +875,7 @@ function setupView() {
 }
 function suSmall() {
   const n = state.sstep || 0;
-  return n === STEPS.length - 1 ? (SETUP ? 'Building again starts a new plan and clears your logged runs. ' : '') + 'Onpace is a planning aid, not coaching or medical advice. If you are new to running or have a health condition, check with a doctor first.' : n === 0 ? 'Your answers stay on this device.' : '';
+  return n === STEPS.length - 1 ? (SETUP ? 'Building again starts a new plan and clears your logged runs. ' : '') + 'SteadyAway is a planning aid, not coaching or medical advice. If you are new to running or have a health condition, check with a doctor first.' : n === 0 ? 'Your answers stay on this device.' : '';
 }
 function suNav() {
   const n = state.sstep || 0, last = n === STEPS.length - 1;
@@ -890,7 +891,7 @@ function suBad(n) {
   if (n === 0 && g('su-mode') === 'race') {
     if (!/^\d{4}-\d\d-\d\d$/.test(g('su-date'))) return 'Choose your race day.';
     const m0 = new Date(); m0.setHours(0, 0, 0, 0);
-    if (weeksFor({ raceDate: g('su-date'), start: isoD(mondayOf(m0)) }) < MIN_WEEKS) return 'That race is under six weeks away. Onpace needs at least six weeks to build a plan.';
+    if (weeksFor({ raceDate: g('su-date'), start: isoD(mondayOf(m0)) }) < MIN_WEEKS) return 'That race is under six weeks away. SteadyAway needs at least six weeks to build a plan.';
   }
   if (n === 1 && !(toSec(g('su-ntime')) >= 600)) return 'Enter a time for where you are now, like 25:30 or 1:52:00.';
   return '';
@@ -934,7 +935,7 @@ function buildFromForm() {
   const su = { pv: 2, mode, len, race, raceName: mode === 'race' ? g('su-name').trim().slice(0, 30) : RACES[race].name + ' goal run', raceDate, start: isoD(mondayOf(now)), created: isoD(now), nowKey: g('su-ndist'), nowMi: DISTS[g('su-ndist')][1], nowSec: toSec(g('su-ntime')),
     weekly: toMi(g('su-weekly')) || 0, longest: toMi(g('su-longest')) || 0, runs: RUNS[g('su-runs')] ? g('su-runs') : 'three', longDay: g('su-long') === 'Sat' ? 'Sat' : 'Sun', unit, watch: g('su-watch') === 'none' ? 'none' : 'garmin' };
   const weeks = weeksFor(su);
-  if (weeks < MIN_WEEKS) return err('That race is under six weeks away. Onpace needs at least six weeks to build a plan.', 0);
+  if (weeks < MIN_WEEKS) return err('That race is under six weeks away. SteadyAway needs at least six weeks to build a plan.', 0);
   if (weeks > MAX_WEEKS) su.start = isoD(addDays(mondayOf(parseD(raceDate)), -7 * (LATE_START - 1)));
   if (!su.nowSec || su.nowSec < 600) return err('Enter a time for where you are now, like 25:30 or 1:52:00.', 1);
   const base = riegel(su.nowSec, su.nowMi, RACES[race].mi);
@@ -946,7 +947,7 @@ function buildFromForm() {
   const kept = Object.keys(state.log).filter(isDone).length;
   if (kept && !state.sure) { state.sure = true; return err('You have ' + kept + ' logged ' + (kept === 1 ? 'run' : 'runs') + '. A new plan clears them. Tap Build my plan again to go ahead, or Week to keep your plan.'); }
   try { localStorage.setItem(SETUP_KEY, JSON.stringify(su)); localStorage.setItem('onpace-start-unit', su.unit); localStorage.setItem('onpace-start-runs', su.runs); localStorage.removeItem(LS_KEY); }
-  catch (e) { return err('This browser will not let Onpace save your set-up. Turn off private browsing and try again.'); }
+  catch (e) { return err('This browser will not let SteadyAway save your set-up. Turn off private browsing and try again.'); }
   location.replace(location.pathname);
 }
 
@@ -976,7 +977,7 @@ function setSoft() {
 }
 function setFeel(id, v) {
   const r = state.log[id]; if (!r || !r.done) return; if (r.feel === v) delete r.feel; else r.feel = v; r.at = Date.now(); persist(id); render(false);
-  const n = Object.keys(soft).find((k) => soft[k] === id); toast(r.feel === 'hard' ? (n ? 'Your next hard run, ' + shortD(byId[n].date) + ', is now an easy one.' : 'Noted. Keep the next few days easy.') : r.feel ? 'Noted.' : 'Cleared.');
+  const n = Object.keys(soft).find((k) => soft[k] === id); toast(r.feel === 'hard' ? (n ? 'Steady away. Your next hard run, ' + shortD(byId[n].date) + ', is now an easy one.' : 'Steady away. Keep the next few days easy.') : r.feel ? 'Noted.' : 'Cleared.');
 }
 function feelRow(s) {
   if (s.kind === 'race') return ''; const v = (state.log[s.id] || {}).feel, n = Object.keys(soft).find((k) => soft[k] === s.id);
@@ -1101,8 +1102,8 @@ function missClick(a, el) {
   return true;
 }
 
-/* ---------- Onpace 2.0: mark, symbols, settings, goal slider, share picture ---------- */
-const VERSION = '2.5.0', APP = { id: 'start', log: LS_KEY, unit: 'onpace-start-unit', runs: 'onpace-start-runs', look: 'onpace-start-look', big: 'onpace-start-big', setup: SETUP_KEY }, HOME = 'lumleymot.github.io/onpace/start';
+/* ---------- SteadyAway 2.0: mark, symbols, settings, goal slider, share picture ---------- */
+const VERSION = '2.6.0', APP = { id: 'start', log: LS_KEY, unit: 'onpace-start-unit', runs: 'onpace-start-runs', look: 'onpace-start-look', big: 'onpace-start-big', setup: SETUP_KEY }, HOME = 'lumleymot.github.io/onpace/start';
 const MARK = `<path d="M11.8 73.6A37 37 0 1 1 84.1 73.6" fill="none" stroke="#5b4283" stroke-width="7" stroke-linecap="round"/><path d="M11.8 73.6A37 37 0 0 1 70.7 36.8" fill="none" stroke="#6fe0cf" stroke-width="7" stroke-linecap="round"/><circle cx="70.8" cy="36.8" r="8" fill="#fff6ee"/><circle cx="70.8" cy="36.8" r="3.4" fill="#1f8f80"/><g transform="translate(11.5 21.1) scale(.76)"><path d="M12 74V61C12 39 28 22 48 22S84 39 84 61V74Q84 77.5 80.5 77.5H15.5Q12 77.5 12 74Z" fill="#b94a30"/><path d="M39.5 26.5H56.5L61.5 39L48 47L34.5 39Z" fill="#ffb08c"/><path d="M34 28.5L29.5 40.5L18 44C21 37 27 31.5 34 28.5ZM62 28.5L66.5 40.5L78 44C75 37 69 31.5 62 28.5Z" fill="#f0835d"/><path d="M16.5 48.5L28 45L31 58L27 73.5H16V63C16 58 15.7 52.5 16.5 48.5ZM79.5 48.5L68 45L65 58L69 73.5H80V63C80 58 80.3 52.5 79.5 48.5Z" fill="#ffb08c"/><path d="M48 42C61 42 69 50 69 60.5C69 71 61 77.5 48 77.5S27 71 27 60.5C27 50 35 42 48 42Z" fill="#c8f25c"/><path d="M21 77.5C15.5 77.5 14 72.5 17.5 70C21 67.7 26.5 68.5 28.5 72C30 75 28.5 77.5 25.5 77.5ZM75 77.5C80.5 77.5 82 72.5 78.5 70C75 67.7 69.5 68.5 67.5 72C66 75 67.5 77.5 70.5 77.5Z" fill="#8cba36"/><circle cx="38" cy="59.5" r="10.4" fill="#fff6ee"/><circle cx="58" cy="59.5" r="10.4" fill="#fff6ee"/><circle cx="38.6" cy="59.5" r="4.8" fill="#2a1745"/><circle cx="57.4" cy="59.5" r="4.8" fill="#2a1745"/><path d="M44.3 71.5Q48 74.5 51.7 71.5" fill="none" stroke="#2a1745" stroke-width="2.3" stroke-linecap="round"/></g>`;
 const mark = () => '<svg viewBox="4 20 88 66" aria-hidden="true">' + MARK + '</svg>';
 const ICO = {
@@ -1134,7 +1135,7 @@ function settingsView() {
     <div class="grp t"><h3>Your training log</h3><p class="sub">${n ? n + (n === 1 ? ' run' : ' runs') + ' logged, kept on this device only.' : 'Nothing logged yet. Runs are kept on this device only.'}</p>
       ${srow('save', 'file', 'Save a file', 'A backup, or to move to another phone')}${srow('load', 'open', 'Open a file', 'Replaces what is here now')}
       ${n ? (state.sureClear ? `<div class="sure" id="sure"><b>Clear ${n} logged ${n === 1 ? 'run' : 'runs'}?</b><span class="sub">This cannot be undone. Your plan stays.</span><div class="actions"><button class="btn" data-x="clearno">Keep them</button><button class="btn danger" data-x="clearyes">Clear them</button></div></div>` : srow('clear', 'bin', 'Clear logged runs', 'Your plan stays as it is')) : ''}</div>
-    <div class="grp t"><h3>Help and sharing</h3>${srow('how', 'idea', 'How it works')}${state.how ? '<ol id="how"><li><b>Week.</b> Run what it says, then tap Log this run.</li><li><b>The dial.</b> It shows the time you are on track for. Test runs move it on, missed key runs pull it back.</li><li><b>How it felt.</b> Say a run was too hard and your next hard one becomes easy.</li><li><b>Points.</b> Each planned run earns a set amount. Running further earns no more, and an easier run in place of a hard one earns the same.</li><li><b>Paces.</b> Slide your goal to see what it asks of you.</li></ol>' : ''}${srow('tell', 'share', 'Tell someone about Onpace', 'Sends the link, not your runs')}</div>
+    <div class="grp t"><h3>Help and sharing</h3>${srow('how', 'idea', 'How it works')}${state.how ? '<ol id="how"><li><b>Week.</b> Run what it says, then tap Log this run.</li><li><b>The dial.</b> It shows the time you are on track for. Test runs move it on, missed key runs pull it back.</li><li><b>How it felt.</b> Say a run was too hard and your next hard one becomes easy.</li><li><b>Points.</b> Each planned run earns a set amount. Running further earns no more, and an easier run in place of a hard one earns the same.</li><li><b>Paces.</b> Slide your goal to see what it asks of you.</li></ol>' : ''}${srow('tell', 'share', 'Tell someone about SteadyAway', 'Sends the link, not your runs')}</div>
     <div class="grp"><h3>About</h3><p class="sub">No sign-up. A planning aid, not coaching or medical advice. If you are new to running or have a health condition, check with a doctor first. Version ${VERSION}.</p></div></section>`;
 }
 
@@ -1143,15 +1144,15 @@ function saveLog() {
   const o = { app: 'Onpace', v: 1, copy: APP.id, saved: new Date().toISOString(), log: state.log, unit: state.unit, runs: state.runs };
   if (APP.setup) o.setup = SETUP; if (APP.goal) o.goal = GOAL;
   const u = URL.createObjectURL(new Blob([JSON.stringify(o)], { type: 'application/json' })), l = document.createElement('a');
-  l.href = u; l.download = 'onpace-' + todayISO + '.json'; document.body.appendChild(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); toast('Saved ' + l.download + '. Look in your downloads.');
+  l.href = u; l.download = 'steadyaway-' + todayISO + '.json'; document.body.appendChild(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); toast('Saved ' + l.download + '. Look in your downloads.');
 }
 function readLog(text) {
-  let o; try { o = JSON.parse(text); } catch (e) { return 'That is not an Onpace file.'; }
-  if (!o || o.app !== 'Onpace' || !o.log || typeof o.log !== 'object' || Array.isArray(o.log)) return 'That is not an Onpace file.';
-  if (o.copy !== APP.id) return 'That file is from a different Onpace plan.';
+  let o; try { o = JSON.parse(text); } catch (e) { return 'That is not a SteadyAway file.'; }
+  if (!o || o.app !== 'Onpace' || !o.log || typeof o.log !== 'object' || Array.isArray(o.log)) return 'That is not a SteadyAway file.';
+  if (o.copy !== APP.id) return 'That file is from a different SteadyAway plan.';
   if (APP.setup && !(o.setup && /^\d{4}-\d\d-\d\d$/.test(o.setup.raceDate) && /^\d{4}-\d\d-\d\d$/.test(o.setup.start) && o.setup.nowSec > 0 && o.setup.goalSec > 0 && RACES[o.setup.race])) return 'That file has no plan in it.';
   const log = {}; Object.keys(o.log).forEach((k) => { const v = o.log[k]; if ((k === 'ease' || /^r\d\d-[a-z]{3}$/.test(k)) && v && typeof v === 'object') log[k] = v; });
-  if (!keep(APP.log, JSON.stringify(log))) return 'This browser will not let Onpace save. Turn off private browsing and try again.';
+  if (!keep(APP.log, JSON.stringify(log))) return 'This browser will not let SteadyAway save. Turn off private browsing and try again.';
   if (o.unit === 'km' || o.unit === 'mi') keep(APP.unit, o.unit); if (RUNS[o.runs]) keep(APP.runs, o.runs);
   if (APP.setup) keep(APP.setup, JSON.stringify(o.setup)); if (APP.goal && o.goal > 0) keep(APP.goal, String(o.goal));
   return '';
@@ -1173,7 +1174,7 @@ function goalPaces(goal) {
 }
 function goalRead(g) {
   const pc = (BASE - g) / BASE * 100, e = estimate(), gap = e.sec - g;
-  const note = pc < 0.5 ? 'The same as where you started.' : (Math.round(pc * 10) / 10) + '% quicker than where you started. ' + (pc < 3 ? 'A steady aim.' : pc <= 6.5 ? 'About what Onpace suggests.' : pc <= 9 ? 'More than Onpace suggests. Expect to need most of the hard runs.' : 'Close to the most Onpace allows. A lot would have to go right.');
+  const note = pc < 0.5 ? 'The same as where you started.' : (Math.round(pc * 10) / 10) + '% quicker than where you started. ' + (pc < 3 ? 'A steady aim.' : pc <= 6.5 ? 'About what SteadyAway suggests.' : pc <= 9 ? 'More tha SteadyAway suggests. Expect to need most of the hard runs.' : 'Close to the most SteadyAway allows. A lot would have to go right.');
   return { note, gap: gap > 30 ? mmss(gap) + ' to find from what you are on track for.' : gap < -30 ? mmss(-gap) + ' slower than you are on track for.' : 'What you are on track for now.' };
 }
 function goalPanel() {
@@ -1220,21 +1221,21 @@ function drawShot() {
     x.fillStyle = '#f5f2f9'; x.beginPath(); x.moveTo(0, 900); x.arcTo(0, 860, 60, 860, 50); x.lineTo(1030, 860); x.arcTo(1080, 860, 1080, 910, 50); x.lineTo(1080, 1350); x.lineTo(0, 1350); x.closePath(); x.fill();
     const wk = weekOfDate(today), S = [[t.doneReq + ' / ' + t.req, 'key runs'], [String(Math.round(t.miles * (state.unit === 'km' ? KM : 1))), (state.unit === 'km' ? 'km' : 'miles') + ' logged'], [wk + ' / ' + PLAN.weeks.length, 'weeks']];
     S.forEach((q, i) => { const px = 190 + i * 350; say(q[0], px, 1030, 86, 800, '#201634', 'center', D); say(q[1], px, 1086, 32, 500, '#5c5370', 'center'); });
-    say('Try Onpace free', 72, 1282, 34, 800, '#201634'); say(HOME, 1008, 1282, 31, 600, '#6240bd', 'right');
+    say('Try SteadyAway free', 72, 1282, 34, 800, '#201634'); say(HOME, 1008, 1282, 31, 600, '#6240bd', 'right');
     shotURL = c.toDataURL('image/png'); im.src = shotURL;
   };
   logo.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="880" height="660" viewBox="4 20 88 66">' + MARK + '</svg>');
 }
 function shareGo() {
   if (!shotURL) return; const b = atob(shotURL.split(',')[1]), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i);
-  const f = new File([u], 'onpace-progress.png', { type: 'image/png' });
+  const f = new File([u], 'steadyaway-progress.png', { type: 'image/png' });
   let can = false; try { can = !!(navigator.canShare && navigator.canShare({ files: [f] })); } catch (e) { can = false; }
   if (can) { navigator.share({ files: [f] }).catch((e) => { if (e && e.name !== 'AbortError') toast('Your phone would not open the share list. Press and hold the picture to save it.'); }); return; }
   const l = document.createElement('a'); l.href = shotURL; l.download = f.name; document.body.appendChild(l); l.click(); l.remove(); toast('Saved the picture. Look in your downloads.');
 }
 function tell() {
   const u = 'https://' + HOME + '/?setup';
-  if (navigator.share) { navigator.share({ title: 'Onpace', text: 'A running plan built around your race.', url: u }).catch((e) => { if (e && e.name !== 'AbortError') toast('The link is ' + HOME); }); return; }
+  if (navigator.share) { navigator.share({ title: 'SteadyAway', text: 'A running plan built around your race.', url: u }).catch((e) => { if (e && e.name !== 'AbortError') toast('The link is ' + HOME); }); return; }
   if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(u).then(() => toast('Link copied.'), () => toast('The link is ' + HOME)); else toast('The link is ' + HOME);
 }
 document.addEventListener('input', (e) => { if (e.target.id === 'gp-s') { tryGoal = GMAX - +e.target.value; goalLive(); } });
@@ -1509,8 +1510,8 @@ document.addEventListener('click', (e) => {
   else if (a === 'goto') { state.week = +el.dataset.n; render(false); }
   else if (a === 'openweek') { state.tab = 'week'; render(true); }
   else if (a === 'dl') { const s = byId[id]; if (!state.dl) return; state.dl.save({ filename: s.file, data: new Blob([fitBytes(s)], { type: 'application/octet-stream' }) }).then(() => toast('Saved ' + s.file + '. Copy it to your watch with the cable.')).catch(() => toast('Could not save the file. Try again.')); }
-  else if (a === 'weekdl') { const wk = PLAN.weeks[state.week - 1]; saveZip('onpace-week-' + String(wk.n).padStart(2, '0') + '.zip', wk.sessions.filter((x) => !isSkip(x.id))); }
-  else if (a === 'alldl') saveZip('onpace-all-workouts.zip', sessionsAll);
+  else if (a === 'weekdl') { const wk = PLAN.weeks[state.week - 1]; saveZip('steadyaway-week-' + String(wk.n).padStart(2, '0') + '.zip', wk.sessions.filter((x) => !isSkip(x.id))); }
+  else if (a === 'alldl') saveZip('steadyaway-all-workouts.zip', sessionsAll);
 });
 /* time boxes: the number pad has no colon, so the colons are added as you type */
 document.addEventListener('input', (e) => {

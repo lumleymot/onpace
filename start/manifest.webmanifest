@@ -1,6 +1,6 @@
 {
- "name": "Onpace",
- "short_name": "Onpace",
+ "name": "SteadyAway",
+ "short_name": "SteadyAway",
  "description": "A running plan built around your race, with a dial that shows what you are on track for.",
  "start_url": "./",
  "scope": "./",

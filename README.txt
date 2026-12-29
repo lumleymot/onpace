@@ -1,4 +1,4 @@
-Onpace, standalone copy. Built 29 Dec 2026.
+SteadyAway, standalone copy. Built 29 Dec 2026.
 
 What this is
 A copy of the running app that works on its own, outside Claude, with its own icon and name on a phone home screen.
