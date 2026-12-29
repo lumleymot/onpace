@@ -12,6 +12,14 @@
 .ease { border-left: 3px solid var(--accent); padding: 2px 0 2px 14px; display: grid; gap: 6px; }
 .ease h3 { margin: 0; font-size: 18px; } .ease p { margin: 0; font-size: 14px; }
 .note.clash { color: var(--ink); font-weight: 600; }
+/* week arrows and swipe */
+.weeknav { grid-template-columns: 64px 1fr 64px; }
+.weeknav .iconbtn { width: 64px; min-width: 64px; height: 60px; min-height: 60px; font-size: 46px; line-height: 1; }
+#main { overflow-x: clip; touch-action: pan-y pinch-zoom; }
+@media (prefers-reduced-motion: no-preference) {
+  .from-r { animation: wk-r .2s ease-out; } .from-l { animation: wk-l .2s ease-out; }
+  @keyframes wk-r { from { transform: translateX(36px); opacity: .3; } } @keyframes wk-l { from { transform: translateX(-36px); opacity: .3; } }
+}
 </style><meta name="theme-color" content="#0a1428">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -818,6 +826,27 @@ function render(scrollTop) {
   if (scrollTop) window.scrollTo(0, 0);
 }
 
+/* ---------- moving between weeks ---------- */
+function goWeek(step) {
+  const n = Math.min(PLAN.weeks.length, Math.max(1, state.week + step));
+  if (n === state.week) { toast(step < 0 ? 'This is the first week.' : 'This is the last week.'); return; }
+  state.week = n; state.panel = null; render(false);
+  const wrap = $('.sessions-wrap'); if (!wrap) return;
+  if (wrap.getBoundingClientRect().top < 0) window.scrollTo(0, wrap.getBoundingClientRect().top + window.scrollY - 8);
+  wrap.classList.add(step > 0 ? 'from-r' : 'from-l');
+}
+let sw = null;
+const swMain = document.getElementById('main');
+swMain.addEventListener('touchstart', (e) => {
+  const t = e.touches[0], edge = 24;
+  sw = state.tab === 'week' && e.touches.length === 1 && t.clientX > edge && t.clientX < window.innerWidth - edge && !e.target.closest('input, select') ? { x: t.clientX, y: t.clientY, at: Date.now() } : null;
+}, { passive: true });
+swMain.addEventListener('touchcancel', () => { sw = null; });
+swMain.addEventListener('touchend', (e) => {
+  if (!sw) return; const t = e.changedTouches[0], dx = t.clientX - sw.x, dy = t.clientY - sw.y, quick = Date.now() - sw.at < 800; sw = null;
+  if (quick && Math.abs(dx) > 60 && Math.abs(dx) > 2 * Math.abs(dy)) goWeek(dx < 0 ? 1 : -1);
+}, { passive: true });
+
 /* ---------- events ---------- */
 document.addEventListener('click', (e) => {
   const tab = e.target.closest('[data-tab]');
@@ -829,8 +858,8 @@ document.addEventListener('click', (e) => {
   if (a === 'runs') { state.runs = RUNS[el.dataset.r] ? el.dataset.r : 'three'; try { localStorage.setItem('lhp-runs', state.runs); } catch (err) { /* storage blocked */ } render(false); return; }
   if (a === 'unit') { state.unit = el.dataset.u === 'km' ? 'km' : 'mi'; try { localStorage.setItem('lhp-unit', state.unit); } catch (err) { /* storage blocked */ } render(false); return; }
   if (a === 'toggle') setDone(id, !isDone(id));
-  else if (a === 'prev') { state.week = Math.max(1, state.week - 1); render(true); }
-  else if (a === 'next') { state.week = Math.min(PLAN.weeks.length, state.week + 1); render(true); }
+  else if (a === 'prev') goWeek(-1);
+  else if (a === 'next') goWeek(1);
   else if (a === 'thisweek') { state.week = weekOfDate(today); render(true); }
   else if (a === 'goto') { state.week = +el.dataset.n; render(false); }
   else if (a === 'openweek') { state.tab = 'week'; render(true); }
