@@ -1,4 +1,18 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><meta name="theme-color" content="#0a1428">
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}/* missed, moved and eased runs */
+.btn.quiet, .card.done .btn.quiet { color: var(--muted); font-weight: 500; }
+.card.skip::before { border-style: dashed; border-color: var(--muted); background: var(--bg); }
+.card.skip h3, .card.skip .steps, .card.skip .miles { color: var(--muted); }
+.sk { font-size: 14px; color: var(--muted); margin-right: 14px; }
+.ask { display: grid; gap: 6px; border-top: 1px solid var(--line); padding-top: 10px; font-size: 14px; }
+.days { display: grid; grid-template-columns: repeat(7, 1fr); }
+.days button { border: 0; background: none; color: var(--ink); min-height: 48px; padding: 0; font: inherit; font-weight: 600; border-bottom: 2px solid var(--line); }
+.days button small { display: block; font-weight: 400; font-size: 12px; color: var(--muted); }
+.days button:disabled { color: var(--muted); opacity: .45; }
+.days button.here { color: var(--ink); opacity: 1; border-bottom-color: var(--accent); }
+.ease { border-left: 3px solid var(--accent); padding: 2px 0 2px 14px; display: grid; gap: 6px; }
+.ease h3 { margin: 0; font-size: 18px; } .ease p { margin: 0; font-size: 14px; }
+.note.clash { color: var(--ink); font-weight: 600; }
+</style><meta name="theme-color" content="#0a1428">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -276,14 +290,16 @@ function persist(id) {
   });
 }
 function setDone(id, done) {
-  if (done) state.log[id] = { done: true, miles: state.log[id] ? state.log[id].miles : null, time: state.log[id] ? state.log[id].time || null : null, at: Date.now() };
+  const r = state.log[id] || {}, z = byId[id].ez; state.panel = null;
+  if (done) { state.log[id] = { done: true, miles: r.miles == null ? null : r.miles, time: r.time || null, at: Date.now() }; if (r.date) state.log[id].date = r.date; if (z) state.log[id].ez = { m: z.m, mi: byId[id].miles }; }
+  else if (r.date) state.log[id] = { done: false, date: r.date, at: Date.now() };
   else delete state.log[id];
   cue(id, done);
   persist(id); render();
 }
 function setMiles(id, val) {
-  const n = parseFloat(val) / (state.unit === 'km' ? KM : 1);
-  state.log[id] = { done: true, miles: isNaN(n) ? null : Math.round(n * 10) / 10, time: state.log[id] ? state.log[id].time || null : null, at: Date.now() };
+  const n = parseFloat(val) / (state.unit === 'km' ? KM : 1), r = state.log[id] || {};
+  state.log[id] = { ...r, done: true, miles: isNaN(n) ? null : Math.round(n * 10) / 10, time: r.time || null, at: Date.now() };
   persist(id); render(false);
 }
 
@@ -300,7 +316,7 @@ async function initCaps() {
         state.coll = coll; state.backend = 'db';
         coll.onSnapshot((snap) => {
           const next = {};
-          snap.docs.forEach((d) => { const v = d.data(); if (v && v.done && byId[d.id]) next[d.id] = v; });
+          snap.docs.forEach((d) => { const v = d.data(); if (v && (d.id === 'ease' || (byId[d.id] && (v.done || v.skip || v.date)))) next[d.id] = v; });
           state.log = next; render(false);
         }, () => { state.backend = 'local'; state.log = local; render(false); });
       }
@@ -318,7 +334,7 @@ async function saveZip(filename, list) {
   if (!state.dl || typeof JSZip === 'undefined') { toast('Saving files is not available in this view.'); return; }
   try {
     const zip = new JSZip();
-    list.forEach((s) => zip.file(s.file, b64(s.fit)));
+    list.forEach((s) => zip.file(s.file, s.fit ? b64(s.fit) : fitBytes(s)));
     const blob = await zip.generateAsync({ type: 'blob' });
     await state.dl.save({ filename, data: blob });
     toast('Saved ' + filename + '. Unzip it, then import the .fit files.');
@@ -369,7 +385,7 @@ const LVL = (L) => 50 * (L - 1) * (L + 4);
 function score() {
   let p = 0, bonus = 0;
   sessionsAll.forEach((s) => { if (isDone(s.id)) p += pts(s); });
-  PLAN.weeks.forEach((w) => { const req = w.sessions.filter((s) => !isOpt(s)); if (req.length && req.every((s) => isDone(s.id))) bonus += 50; });
+  PLAN.weeks.forEach((w) => { if (weekFull(w)) bonus += 50; });
   const total = p + bonus; let lvl = 1;
   while (lvl < 10 && total >= LVL(lvl + 1)) lvl++;
   return { total, bonus, lvl, lo: LVL(lvl), hi: lvl < 10 ? LVL(lvl + 1) : null };
@@ -393,7 +409,7 @@ function cue(id, done) {
   const s = byId[id]; if (!s) return;
   if (!done) { toast('Removed from your log.'); return; }
   const sc = score(), w = PLAN.weeks[wkNum(s) - 1];
-  const full = w.sessions.filter((x) => !isOpt(x)).every((x) => isDone(x.id));
+  const full = weekFull(w);
   toast('Logged. +' + pts(s) + ' points.' + (full ? ' Week complete, +50.' : '') + (sc.hi ? ' ' + (sc.hi - sc.total) + ' to Level ' + (sc.lvl + 1) + '.' : ''));
 }
 function setTime(id, val) {
@@ -422,7 +438,7 @@ function hero() {
   const filled = sc.hi ? Math.floor((sc.total - sc.lo) / (sc.hi - sc.lo) * 10) : 10;
   let segs = '';
   for (let i = 0; i < 10; i++) segs += `<i class="${i < filled ? 'on' : ''}"></i>`;
-  const why = e.from + (e.missed ? ' ' + e.missed + ' of ' + e.recent + ' key sessions in the last six weeks not ticked, which adds ' + mmss(e.pen) + '.' : '');
+  const why = e.from + (e.missed ? ' ' + e.missed + ' of ' + e.recent + ' key runs in the last six weeks missed or skipped, which adds ' + mmss(e.pen) + '.' : '');
   return `<div class="hb ${state.flash ? 'flash' : ''}">
     <div class="hb-top"><span><b style="color:#f5c21b;letter-spacing:.14em">Onpace</b> · Leeds Half · ${days} ${days === 1 ? 'day' : 'days'} to go</span>
       <span class="unit"><button data-a="unit" data-u="mi" aria-pressed="${state.unit === 'mi'}">mi</button><button data-a="unit" data-u="km" aria-pressed="${state.unit === 'km'}">km</button></span></div>
@@ -449,6 +465,156 @@ function hero() {
   </div>`;
 }
 
+function fitBytes(s) {
+  const out = [];
+  const u8 = (v) => out.push(v & 255), u16 = (v) => { u8(v); u8(v >> 8); }, u32 = (v) => { v = v >>> 0; u8(v); u8(v >>> 8); u8(v >>> 16); u8(v >>> 24); };
+  const str = (t, n) => { const b = Array.from(new TextEncoder().encode(t)).slice(0, n - 1); for (let i = 0; i < n; i++) u8(i < b.length ? b[i] : 0); };
+  const def = (local, global, fields) => { u8(0x40 | local); u8(0); u8(0); u16(global); u8(fields.length); fields.forEach((f) => { u8(f[0]); u8(f[1]); u8(f[2]); }); };
+  def(0, 0, [[0, 1, 0x00], [1, 2, 0x84], [2, 2, 0x84], [3, 4, 0x8c], [4, 4, 0x86]]);
+  u8(0); u8(5); u16(255); u16(0); u32(0x4f6e7061); u32(Math.floor(Date.now() / 1000) - 631065600);
+  const flat = [];
+  const one = (x) => flat.push(x);
+  s.st.forEach((x) => { if (x.k === 'r') { const first = flat.length; x.steps.forEach(one); flat.push({ k: 'rep', first, n: x.n }); } else one(x); });
+  def(1, 26, [[4, 1, 0x00], [6, 2, 0x84], [8, 40, 0x07]]);
+  u8(1); u8(1); u16(flat.length); str(s.wname || s.title, 40);
+  def(2, 27, [[254, 2, 0x84], [0, 24, 0x07], [1, 1, 0x00], [2, 4, 0x86], [3, 1, 0x00], [4, 4, 0x86], [5, 4, 0x86], [6, 4, 0x86], [7, 1, 0x00]]);
+  flat.forEach((x, i) => {
+    u8(2); u16(i);
+    if (x.k === 'rep') { str('', 24); u8(6); u32(x.first); u8(0xff); u32(x.n); u32(0xffffffff); u32(0xffffffff); u8(0xff); return; }
+    str(x.name, 24);
+    if (x.k === 'd') { u8(1); u32(Math.round(x.mi * 160934.4)); } else { u8(0); u32(Math.round(x.sec * 1000)); }
+    if (x.pace) { u8(0); u32(0); u32(Math.round(1609344 / x.pace[1])); u32(Math.round(1609344 / x.pace[0])); } else { u8(2); u32(0); u32(0xffffffff); u32(0xffffffff); }
+    u8(x.inten);
+  });
+  const T = [0x0000, 0xcc01, 0xd801, 0x1400, 0xf001, 0x3c00, 0x2800, 0xe401, 0xa001, 0x6c00, 0x7800, 0xb401, 0x5000, 0x9c01, 0x8801, 0x4400];
+  const crc = (bytes) => { let c = 0; bytes.forEach((b) => { let t = T[c & 15]; c = (c >> 4) & 0x0fff; c = c ^ t ^ T[b & 15]; t = T[c & 15]; c = (c >> 4) & 0x0fff; c = c ^ t ^ T[(b >> 4) & 15]; }); return c; };
+  const n = out.length, head = [14, 0x20, 0x54, 0x08, n & 255, (n >> 8) & 255, (n >> 16) & 255, (n >>> 24) & 255, 0x2e, 0x46, 0x49, 0x54];
+  const hc = crc(head); head.push(hc & 255, hc >> 8);
+  const all = head.concat(out), fc = crc(all); all.push(fc & 255, fc >> 8);
+  return new Uint8Array(all);
+}
+const EASYP = () => [510, 555, '8:30–9:15/mi'], LONG0 = () => 6.3;
+/* ---------- missed, moved and eased runs ----------
+   log[id].skip  busy, tired or ill       log[id].date  the day it was moved to
+   log[id].ez    what was shown when an eased run was logged
+   log.ease      { hold, from, to, cap, by, seen } */
+const HARD = { quality: 1, long: 1, test: 1, race: 1 };
+const DAY3 = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+const plusD = (isoS, n) => { const d = pd(isoS); d.setDate(d.getDate() + n); return iso(d); };
+const isSkip = (id) => !!(state.log[id] && state.log[id].skip && !state.log[id].done);
+sessionsAll.forEach((s) => { s.o = { date: s.date, day: s.day, kind: s.kind, title: s.title, miles: s.miles, note: s.note, steps: s.steps, st: s.st, fit: s.fit }; });
+/* After an easier spell each long run is at most 1.5 miles above the longest so far. */
+let capMi = {};
+function setCaps() {
+  capMi = {}; const e = state.log.ease; if (!e || e.hold || !e.to || !e.cap) return;
+  let top = e.cap;
+  sessionsAll.filter((s) => s.o.kind === 'long' && s.date > e.to).sort((a, b) => (a.date < b.date ? -1 : 1)).forEach((s) => {
+    const lim = Math.round((top + 1.5) * 2) / 2, mi = Math.min(s.o.miles, lim); if (s.o.miles > lim) capMi[s.id] = mi; top = Math.max(top, mi); });
+}
+function easeMode(s) {
+  const e = state.log.ease; if (!e || s.o.kind === 'race' || s.o.kind === 'parkrun') return null;
+  if (e.hold && s.date >= e.from && s.date <= plusD(todayISO, 13)) return HARD[s.o.kind] ? { m: 'easy' } : null;
+  if (e.to && !e.hold && s.date >= e.from && s.date <= e.to) return HARD[s.o.kind] ? { m: 'easy' } : null;
+  if (e.to && !e.hold && capMi[s.id]) return { m: 'cap', mi: capMi[s.id] };
+  return null;
+}
+function applyAdj() {
+  sessionsAll.forEach((s) => { s.date = (state.log[s.id] || {}).date || s.o.date; });
+  setCaps();
+  sessionsAll.forEach((s) => {
+    const r = state.log[s.id] || {}, o = s.o;
+    s.date = r.date || o.date; s.day = DOW[pd(s.date).getDay()]; s.moved = s.date !== o.date;
+    const z = r.done ? r.ez || null : easeMode(s); s.ez = z;
+    if (!z) { s.kind = o.kind; s.title = o.title; s.miles = o.miles; s.note = o.note; s.steps = o.steps; s.st = o.st; s.fit = o.fit; return; }
+    const mi = z.mi || Math.max(2, Math.round(o.miles * (o.kind === 'long' ? 0.7 : 0.6) * 2) / 2), p = EASYP();
+    s.miles = mi; s.steps = [mi + ' mi easy @ ' + p[2]]; s.st = [{ k: 'd', name: 'Easy', mi, pace: p, inten: 0 }]; s.fit = null;
+    s.kind = z.m === 'cap' ? 'long' : 'easy'; s.title = z.m === 'cap' ? 'Long run' : 'Easy run';
+    s.note = z.m === 'cap' ? 'Shorter than the ' + dist(o.miles) + ' ' + U() + ' first planned, while you build back up.' : 'In place of ' + o.title + '. Conversational all the way.';
+  });
+  PLAN.weeks.forEach((w) => w.sessions.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0)));
+}
+/* One skipped run does not lose the week's bonus if the rest are done. */
+function weekFull(w) {
+  const req = w.sessions.filter((s) => !isOpt(s)), left = req.filter((s) => !isDone(s.id));
+  return req.length > 0 && (!left.length || (left.length === 1 && req.length >= 3 && isSkip(left[0].id)));
+}
+function missStreak() {
+  const e = state.log.ease || {}, after = [e.seen || '', e.to || ''].sort().pop();
+  const past = sessionsAll.filter((s) => !isOpt(s) && s.o.kind !== 'race' && s.date < todayISO).sort((a, b) => (a.date < b.date ? 1 : -1));
+  const lastDone = sessionsAll.filter((s) => isDone(s.id)).map((s) => s.date).sort().pop() || '';
+  return past.filter((s) => s.date > after && s.date > lastDone && !isDone(s.id));
+}
+const weekSize = () => Math.max(3, PLAN.weeks[weekOfDate(today) - 1].sessions.filter((s) => !isOpt(s)).length);
+function longLately() {
+  const since = plusD(todayISO, -42); let m = 0;
+  sessionsAll.forEach((s) => { if (isDone(s.id) && s.date >= since) { const r = state.log[s.id]; m = Math.max(m, r.miles != null ? r.miles : s.miles); } });
+  return Math.max(3, m || LONG0());
+}
+function setEase(v) { if (v) state.log.ease = v; else delete state.log.ease; persist('ease'); }
+function startEase(weeks) { setEase({ from: todayISO, to: plusD(todayISO, 7 * weeks - 1), cap: longLately(), seen: todayISO, at: Date.now() }); }
+const shortD = (i) => dlong(pd(i));
+function easeBanner() {
+  const e = state.log.ease;
+  if (e && e.hold) return `<div class="ease"><h3>Hard runs are off for now</h3><p>Rest until you feel well. When you run again, keep it easy. Everything here is an easy run until you say you are ready. If an injury is not settling, or you have a fever or chest symptoms, get it checked before you run.</p><div class="actions"><button class="btn primary" data-a="ready">I'm ready to train</button></div></div>`;
+  if (e && e.to && todayISO <= e.to) return `<div class="ease"><h3>Easing back in until ${shortD(e.to)}</h3><p>Hard runs are easy ones and the long run is shorter. After that, long runs build back up from where you left off.</p><div class="actions"><button class="btn" data-a="easeoff">Go back to the full plan</button></div></div>`;
+  const n = missStreak().length, wk = weekSize();
+  if (n < wk || todayISO >= PLAN.race) return '';
+  const two = n >= 2 * wk;
+  return `<div class="ease"><h3>${two ? 'You have missed two weeks or more' : 'You have missed about a week'}</h3><p>${n} key runs in a row are not logged. If you ran them, log them and this goes away. If not, do not try to catch up. ${two ? 'Two easier weeks' : 'One easier week'} will get you going again.</p><div class="actions"><button class="btn primary" data-a="easeon" data-n="${two ? 2 : 1}">Ease back in</button><button class="btn" data-a="easeno">Carry on as planned</button></div></div>`;
+}
+const WHY = { busy: 'Busy', tired: 'Tired', ill: 'Ill or injured' };
+function skipRun(id, why) {
+  if (!WHY[why]) return; const r = state.log[id] || {};
+  state.log[id] = { ...r, done: false, skip: why, at: Date.now() }; state.panel = null;
+  if (why === 'ill') { setEase({ hold: true, from: byId[id].date < todayISO ? byId[id].date : todayISO, by: id, at: Date.now() }); }
+  const w = PLAN.weeks[wkNum(byId[id]) - 1];
+  toast(why === 'ill' ? 'Skipped. Hard runs are off until you say you are ready.' : 'Skipped. No need to make it up, carry on with the next one.' + (weekFull(w) ? ' Week complete, +50.' : ''));
+  persist(id); render(false);
+}
+function unskip(id) {
+  const r = { ...state.log[id] }, e = state.log.ease; delete r.skip;
+  if (r.date) state.log[id] = r; else delete state.log[id];
+  if (e && e.hold && e.by === id) setEase(null);
+  toast('Back in your plan.'); persist(id); render(false);
+}
+function moveRun(id, day) {
+  const s = byId[id], r = { ...(state.log[id] || {}) };
+  if (day === s.o.date) delete r.date; else r.date = day;
+  if (r.date || r.done || r.skip) state.log[id] = { ...r, at: Date.now() }; else delete state.log[id];
+  state.panel = null; applyAdj();
+  toast('Moved to ' + shortD(day) + '.'); persist(id); render(false);
+}
+function clash(s) {
+  if (!s.moved || !HARD[s.kind] || isDone(s.id) || isSkip(s.id)) return '';
+  const near = sessionsAll.find((x) => x !== s && HARD[x.kind] && !isSkip(x.id) && !(isOpt(x) && !isDone(x.id)) && Math.abs(Math.round((pd(x.date) - pd(s.date)) / DAY_MS)) === 1);
+  return near ? `<p class="note clash">This is next to your ${esc(near.title.toLowerCase())} on ${shortD(near.date)}. Two hard days together is a lot. Pick another day if you can.</p>` : '';
+}
+function missRow(s) {
+  if (s.kind === 'race' || isDone(s.id)) return '';
+  if (isSkip(s.id)) return `<div class="actions"><span class="sk">Skipped · ${esc(WHY[state.log[s.id].skip] || '').toLowerCase()}</span><button class="btn" data-a="unskip" data-id="${s.id}">Undo skip</button></div>`;
+  const p = state.panel && state.panel.id === s.id ? state.panel.t : '';
+  if (p === 'skip') return `<div class="ask"><b>What got in the way?</b><div class="actions">${Object.keys(WHY).map((k) => `<button class="btn" data-a="why" data-id="${s.id}" data-w="${k}">${WHY[k]}</button>`).join('')}<button class="btn quiet" data-a="panel" data-id="${s.id}" data-t="">Cancel</button></div></div>`;
+  if (p === 'move') {
+    const w = PLAN.weeks[wkNum(s) - 1];
+    return `<div class="ask"><b>Move it to</b><div class="days">${DAY3.map((d, i) => { const day = plusD(w.start, i), busy = w.sessions.find((x) => x !== s && x.date === day && !isOpt(x) && !isSkip(x.id)), off = !!busy || day >= PLAN.race;
+      return `<button data-a="moveto" data-id="${s.id}" data-d="${day}" ${off || day === s.date ? 'disabled' : ''} class="${day === s.date ? 'here' : ''}" aria-label="${shortD(day)}${busy ? ', already has a run' : ''}">${d}<small>${pd(day).getDate()}</small></button>`; }).join('')}</div><p class="sub">Greyed out days already have a key run.</p><div class="actions"><button class="btn quiet" data-a="panel" data-id="${s.id}" data-t="">Cancel</button></div></div>`;
+  }
+  return `<div class="actions"><button class="btn quiet" data-a="panel" data-id="${s.id}" data-t="move">Move</button>${isOpt(s) ? '' : `<button class="btn quiet" data-a="panel" data-id="${s.id}" data-t="skip">Skip</button>`}</div>`;
+}
+function missClick(a, el) {
+  const id = el.dataset.id;
+  if (a === 'panel') { state.panel = el.dataset.t ? { id, t: el.dataset.t } : null; render(false); }
+  else if (a === 'why') skipRun(id, el.dataset.w);
+  else if (a === 'unskip') unskip(id);
+  else if (a === 'moveto') moveRun(id, el.dataset.d);
+  else if (a === 'easeon') { startEase(+el.dataset.n || 1); state.week = weekOfDate(today); toast('Easier runs until ' + shortD(state.log.ease.to) + '.'); render(true); }
+  else if (a === 'easeno') { setEase({ ...(state.log.ease || {}), seen: todayISO, at: Date.now() }); toast('Carrying on. Your next run is as planned.'); render(false); }
+  else if (a === 'easeoff') { setEase({ seen: todayISO, at: Date.now() }); toast('Back on the full plan.'); render(false); }
+  else if (a === 'ready') { const two = missStreak().length >= 2 * weekSize(); startEase(two ? 2 : 1); state.week = weekOfDate(today); toast('Good. ' + (two ? 'Two easier weeks' : 'One easier week') + ' first, until ' + shortD(state.log.ease.to) + '.'); render(true); }
+  else return false;
+  return true;
+}
+
 /* ---------- rendering ---------- */
 const paceWrap = (t) => esc(t).replace(/(\d+:\d\d–\d+:\d\d\/(?:mi|km))/g, '<span class="pace">$1</span>');
 const isDone = (id) => !!(state.log[id] && state.log[id].done);
@@ -456,19 +622,19 @@ const isDone = (id) => !!(state.log[id] && state.log[id].done);
 function sessionCard(s) {
   const d = pd(s.date), done = isDone(s.id), rec = state.log[s.id];
   const isToday = s.date === todayISO;
-  return `<article class="card ${done ? 'done' : ''} ${state.flash === s.id ? 'flash' : ''}" id="s-${s.id}">
+  return `<article class="card ${done ? 'done' : ''} ${isSkip(s.id) ? 'skip' : ''} ${state.flash === s.id ? 'flash' : ''}" id="s-${s.id}">
     <div class="head">
-      <div class="when"><span>${dlong(d)}</span>${s.day === 'Tue' ? '<span>or Mon / Wed</span>' : ''}<span class="pill k-${s.kind}">${KIND[s.kind]}</span>${isOpt(s) ? '<span>Optional</span>' : ''}${isToday ? '<span class="today">Today</span>' : ''}</div>
+      <div class="when"><span>${dlong(d)}</span>${s.moved ? '<span>Moved</span>' : ''}<span class="pill k-${s.kind}">${KIND[s.kind]}</span>${isOpt(s) ? '<span>Optional</span>' : ''}${isToday ? '<span class="today">Today</span>' : ''}</div>
       <div class="miles">${dist(s.miles)}<small>${U()}</small><span class="pts ${done ? 'got' : ''}">${done ? '+' : ''}${pts(s)} pts</span></div>
     </div>
     <h3>${esc(s.title)}</h3>
     <ul class="steps">${s.steps.map((x) => `<li>${paceWrap(conv(x))}</li>`).join('')}</ul>
-    ${s.note ? `<p class="note">${esc(s.note)}</p>` : ''}
-    <div class="actions">
+    ${s.note ? `<p class="note">${esc(s.note)}</p>` : ''}${clash(s)}
+    ${isSkip(s.id) ? missRow(s) : `<div class="actions">
       <button class="btn ${done ? 'on' : 'primary'}" data-a="toggle" data-id="${s.id}" aria-pressed="${done}">${done ? 'Logged · undo' : 'Log this run'}</button>
       ${done ? `<label class="milesin">Actual <input type="number" inputmode="decimal" step="0.1" min="0" id="m-${s.id}" data-a="miles" data-id="${s.id}" value="${rec && rec.miles != null ? (state.unit === 'km' ? (rec.miles * KM).toFixed(1) : rec.miles) : ''}" placeholder="${dist(s.miles)}"> ${U()}</label>${s.kind === 'test' || s.kind === 'race' ? `<label class="milesin">Time <input type="text" inputmode="numeric" data-tm data-a="time" data-id="${s.id}" value="${rec && rec.time ? esc(rec.time) : ''}" placeholder="0:00:00"></label>` : ''}` : ''}
       <button class="btn" data-a="dl" data-id="${s.id}" ${state.dl ? '' : 'hidden'}>Garmin file</button>
-    </div>
+    </div>${missRow(s)}`}
   </article>`;
 }
 
@@ -491,7 +657,8 @@ function weekView() {
         <button class="btn" data-a="weekdl" ${state.dl ? '' : 'hidden'}>Save week for Garmin</button>
       </span>
     </div>
-    ${wk.note ? `<p class="weeknote">${esc(wk.note)}</p>` : ''}
+    ${wk.n === cur ? easeBanner() : ''}
+    ${wk.note && !wk.sessions.some((x) => x.ez && x.ez.m === 'easy') ? `<p class="weeknote">${esc(wk.note)}</p>` : ''}
     <div class="sessions">${wk.sessions.map(sessionCard).join('')}</div>
   </section>`;
 }
@@ -524,7 +691,7 @@ function planView() {
       <div class="legend"><span><i style="background:var(--blue)"></i>Core runs</span><span><i style="background:var(--c-easy)"></i>Cutback</span><span><i style="background:var(--accent)"></i>This week</span><span><i style="background:var(--surface-2);border:1px solid var(--line)"></i>With optional parkruns</span></div>
       <div class="wkpeek" style="display:grid;gap:8px;border-top:1px solid var(--line);padding-top:12px">
         <div class="lvl-h"><b>Week ${sel.n}</b><span class="mono">from ${dm(pd(sel.start))} · ${esc(sel.phase)} · ${dist(wkCore(sel))} ${U()} key</span></div>
-        <ul class="list">${sel.sessions.map((s) => `<li><span>${s.day} · ${esc(s.title)}${isOpt(s) ? ' (optional)' : ''}${isDone(s.id) ? ' · logged' : ''}</span><span class="mono">${dist(s.miles)} ${U()}</span></li>`).join('')}</ul>
+        <ul class="list">${sel.sessions.map((s) => `<li><span>${s.day} · ${esc(s.title)}${isOpt(s) ? ' (optional)' : ''}${isDone(s.id) ? ' · logged' : isSkip(s.id) ? ' · skipped' : ''}</span><span class="mono">${dist(s.miles)} ${U()}</span></li>`).join('')}</ul>
         <div class="actions"><button class="btn primary" data-a="openweek">Open week ${sel.n}</button></div>
       </div>
     </div>
@@ -644,6 +811,7 @@ function updateHeaderOld() {
 }
 
 function render(scrollTop) {
+  applyAdj();
   $('#main').innerHTML = state.tab === 'week' ? weekView() : state.tab === 'plan' ? planView() : pacesView();
   document.querySelectorAll('.tabs button').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === state.tab)));
   updateHeader();
@@ -657,6 +825,7 @@ document.addEventListener('click', (e) => {
   const el = e.target.closest('[data-a]');
   if (!el) return;
   const a = el.dataset.a, id = el.dataset.id;
+  if (missClick(a, el)) return;
   if (a === 'runs') { state.runs = RUNS[el.dataset.r] ? el.dataset.r : 'three'; try { localStorage.setItem('lhp-runs', state.runs); } catch (err) { /* storage blocked */ } render(false); return; }
   if (a === 'unit') { state.unit = el.dataset.u === 'km' ? 'km' : 'mi'; try { localStorage.setItem('lhp-unit', state.unit); } catch (err) { /* storage blocked */ } render(false); return; }
   if (a === 'toggle') setDone(id, !isDone(id));
@@ -666,7 +835,7 @@ document.addEventListener('click', (e) => {
   else if (a === 'goto') { state.week = +el.dataset.n; render(false); }
   else if (a === 'openweek') { state.tab = 'week'; render(true); }
   else if (a === 'dl') { const s = byId[id]; saveZip(s.file.replace(/\.fit$/, '.zip'), [s]); }
-  else if (a === 'weekdl') { const wk = PLAN.weeks[state.week - 1]; saveZip('leeds-half-reset-week-' + String(wk.n).padStart(2, '0') + '.zip', wk.sessions); }
+  else if (a === 'weekdl') { const wk = PLAN.weeks[state.week - 1]; saveZip('leeds-half-reset-week-' + String(wk.n).padStart(2, '0') + '.zip', wk.sessions.filter((x) => !isSkip(x.id))); }
   else if (a === 'alldl') saveZip('leeds-half-reset-all-workouts.zip', sessionsAll);
 });
 /* time boxes: the number pad has no colon, so the colons are added as you type */
