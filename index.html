@@ -1,0 +1,689 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><meta name="theme-color" content="#0a1428">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Onpace">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+</head><body>
+<title>Onpace</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&family=IBM+Plex+Mono:wght@400;500&family=Public+Sans:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: one narrow column, big countdown on top, three tabs pinned to the bottom (Week, Plan, Paces). */
+:root {
+  --bg: #edf0f6;
+  --surface: #ffffff;
+  --surface-2: #e4e9f2;
+  --ink: #0d1a33;
+  --muted: #55627b;
+  --line: #d2d9e6;
+  --accent: #f2b705;
+  --accent-ink: #1a1400;
+  --blue: #1f4db8;
+  --c-easy: #23806f;
+  --c-quality: #a96a00;
+  --c-long: #1f4db8;
+  --c-parkrun: #6b778d;
+  --c-test: #7a4fd0;
+  --c-race: #0d1a33;
+  --ok: #1f8a4c;
+  --f-display: "Big Shoulders Display", "Arial Narrow", Impact, sans-serif;
+  --f-body: "Public Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0a111f; --surface: #121b30; --surface-2: #1a2540; --ink: #e8edf8; --muted: #93a0ba; --line: #26324d;
+    --accent: #f5c21b; --accent-ink: #1a1400; --blue: #7ea1f5;
+    --c-easy: #4fc3ad; --c-quality: #f0b44a; --c-long: #7ea1f5; --c-parkrun: #93a0ba; --c-test: #b497f0; --c-race: #e8edf8; --ok: #4fc57f;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0a111f; --surface: #121b30; --surface-2: #1a2540; --ink: #e8edf8; --muted: #93a0ba; --line: #26324d;
+  --accent: #f5c21b; --accent-ink: #1a1400; --blue: #7ea1f5;
+  --c-easy: #4fc3ad; --c-quality: #f0b44a; --c-long: #7ea1f5; --c-parkrun: #93a0ba; --c-test: #b497f0; --c-race: #e8edf8; --ok: #4fc57f;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 15px; line-height: 1.45; padding-inline: 16px; padding-block: 18px 96px; }
+.app { max-width: 640px; margin-inline: auto; display: flex; flex-direction: column; gap: 18px; }
+button { font: inherit; color: inherit; cursor: pointer; }
+button:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+h1, h2, h3, p { margin: 0; }
+h2 { font-family: var(--f-display); font-weight: 800; font-size: 26px; line-height: 1.05; text-wrap: balance; letter-spacing: .01em; }
+h3 { font-family: var(--f-display); font-weight: 700; font-size: 22px; line-height: 1.1; text-wrap: balance; }
+.eyebrow { font-size: 12px; font-weight: 600; letter-spacing: .09em; text-transform: uppercase; color: var(--muted); }
+.mono { font-family: var(--f-mono); font-variant-numeric: tabular-nums; }
+
+/* header */
+.top { display: grid; gap: 12px; }
+.hero { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.count { display: flex; align-items: baseline; gap: 8px; }
+.count .n { font-family: var(--f-display); font-weight: 800; font-size: 84px; line-height: .85; font-variant-numeric: tabular-nums; }
+.count .u { font-size: 13px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.goal { text-align: right; display: grid; gap: 2px; }
+.goal b { font-family: var(--f-display); font-size: 40px; line-height: .9; font-weight: 800; }
+.goal span { font-size: 12px; color: var(--muted); }
+.prog { display: grid; gap: 6px; }
+.prog .row { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; color: var(--muted); flex-wrap: wrap; }
+.bar { height: 8px; border-radius: 4px; background: var(--surface-2); overflow: hidden; }
+.bar > i { display: block; height: 100%; background: var(--accent); border-radius: 4px; }
+
+/* week */
+.weeknav { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; gap: 8px; }
+.weeknav .mid { text-align: center; display: grid; gap: 2px; }
+.iconbtn { width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); font-size: 20px; line-height: 1; }
+.iconbtn:disabled { opacity: .35; cursor: default; }
+.sub { color: var(--muted); font-size: 13px; }
+.weekmeta { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; justify-content: space-between; }
+.weeknote { color: var(--muted); font-size: 14px; max-width: 60ch; }
+.sessions { display: grid; gap: 12px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px; display: grid; gap: 10px; min-width: 0; }
+.card.done { background: var(--surface-2); }
+.card.done h3 { color: var(--muted); }
+.card .head { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.when { font-family: var(--f-mono); font-size: 12px; color: var(--muted); display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.pill { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--k, var(--muted)); }
+.pill::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--k, var(--muted)); }
+.k-easy { --k: var(--c-easy); } .k-quality { --k: var(--c-quality); } .k-long { --k: var(--c-long); }
+.k-parkrun { --k: var(--c-parkrun); } .k-test { --k: var(--c-test); } .k-race { --k: var(--c-race); }
+.today { background: var(--accent); color: var(--accent-ink); border-radius: 999px; padding: 1px 8px; font-family: var(--f-body); font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
+.miles { font-family: var(--f-display); font-weight: 800; font-size: 24px; line-height: 1; white-space: nowrap; }
+.miles small { font-family: var(--f-body); font-size: 12px; font-weight: 600; color: var(--muted); margin-left: 3px; }
+.steps { margin: 0; padding: 0; list-style: none; display: grid; gap: 3px; font-size: 14px; }
+.steps li { padding-left: 14px; position: relative; overflow-wrap: anywhere; }
+.steps li::before { content: ""; position: absolute; left: 2px; top: .62em; width: 5px; height: 5px; border-radius: 50%; background: var(--line); }
+.pace { font-family: var(--f-mono); font-size: 12.5px; background: var(--surface-2); border-radius: 5px; padding: 1px 5px; white-space: nowrap; }
+.card.done .pace { background: var(--surface); }
+.note { font-size: 13.5px; color: var(--muted); max-width: 62ch; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.btn { min-height: 44px; padding: 0 16px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); font-weight: 600; font-size: 14px; }
+.card.done .btn { background: var(--surface); }
+.btn.primary { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.btn.on { background: var(--ok); border-color: var(--ok); color: #fff; }
+.btn.accent { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.btn[hidden] { display: none; }
+.milesin { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); }
+.milesin input { width: 72px; min-height: 44px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--ink); font-family: var(--f-mono); font-size: 15px; padding: 0 8px; }
+
+/* plan chart */
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px; display: grid; gap: 12px; min-width: 0; }
+.chart { display: grid; grid-template-columns: repeat(19, minmax(0, 1fr)); gap: 3px; align-items: end; height: 150px; }
+.col { height: 100%; display: flex; flex-direction: column; justify-content: flex-end; border: 0; background: none; padding: 0; position: relative; }
+.col .opt { background: var(--surface-2); border-radius: 2px 2px 0 0; }
+.col .core { background: var(--blue); }
+.col.cut .core { background: var(--c-easy); }
+.col.cur .core { background: var(--accent); }
+.col.sel::after { content: ""; position: absolute; left: -1px; right: -1px; bottom: -6px; height: 3px; background: var(--ink); border-radius: 2px; }
+.col .opt:first-child { border-radius: 2px 2px 0 0; }
+.col .core:last-child { border-radius: 2px; }
+.phases { display: grid; grid-template-columns: repeat(19, minmax(0, 1fr)); gap: 3px; margin-top: 4px; }
+.phases span { grid-column: span var(--s); font-size: 10.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); border-top: 1px solid var(--line); padding-top: 4px; white-space: nowrap; overflow: hidden; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12px; color: var(--muted); }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; }
+.stat { display: grid; gap: 2px; }
+.stat b { font-family: var(--f-display); font-size: 34px; line-height: 1; font-weight: 800; }
+.stat span { font-size: 12px; color: var(--muted); }
+.list { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; }
+.list li { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); font-size: 14px; flex-wrap: wrap; }
+.list li:first-child { border-top: 0; }
+.list .mono { color: var(--muted); font-size: 13px; }
+.tablewrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { text-align: left; padding: 9px 10px 9px 0; border-top: 1px solid var(--line); vertical-align: top; }
+th { font-size: 11px; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); border-top: 0; font-weight: 700; }
+td.mono { white-space: nowrap; font-size: 13px; }
+details summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; }
+details ol { margin: 0 0 4px; padding-left: 20px; display: grid; gap: 6px; font-size: 14px; }
+.empty-note { color: var(--muted); font-size: 13px; }
+
+/* tabs + toast */
+.tabs { position: fixed; left: 0; right: 0; bottom: 0; display: flex; justify-content: center; background: var(--surface); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom, 0px); z-index: 5; }
+.tabs .in { display: flex; width: 100%; max-width: 640px; }
+.tabs button { flex: 1; min-height: 56px; border: 0; background: none; font-weight: 700; font-size: 13px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); position: relative; }
+.tabs button[aria-selected="true"] { color: var(--ink); }
+.tabs button[aria-selected="true"]::before { content: ""; position: absolute; top: 0; left: 24%; right: 24%; height: 3px; background: var(--accent); border-radius: 0 0 3px 3px; }
+.toast { position: fixed; left: 16px; right: 16px; bottom: calc(72px + env(safe-area-inset-bottom, 0px)); margin-inline: auto; max-width: 420px; background: var(--ink); color: var(--bg); border-radius: 12px; padding: 12px 14px; font-size: 14px; text-align: center; z-index: 6; }
+.toast[hidden] { display: none; }
+@media (prefers-reduced-motion: no-preference) { .bar > i { transition: width .3s; } }
+@media (min-width: 560px) { .count .n { font-size: 104px; } }
+
+/* step 1: dial band, level, timeline, text actions */
+.top { gap: 14px; }
+.hb { background: #0a1428; color: #e8edf8; margin: -18px -16px 0; padding: 18px 20px 18px; display: grid; gap: 8px; }
+.hb-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 11px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: #a9b5cc; }
+.unit { display: flex; gap: 2px; }
+.unit button { min-width: 40px; min-height: 44px; border: 0; background: none; font-family: var(--f-mono); font-size: 13px; color: #a9b5cc; text-transform: none; letter-spacing: 0; }
+.unit button[aria-pressed="true"] { color: #f5c21b; text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 2px; }
+.dial { position: relative; width: 100%; max-width: 340px; margin: 0 auto; aspect-ratio: 340 / 196; }
+.dial svg { width: 100%; height: 100%; display: block; }
+.dial-c { position: absolute; left: 0; right: 0; top: 40%; text-align: center; display: grid; gap: 2px; justify-items: center; }
+.dial-c span { font-size: 11px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: #a9b5cc; }
+.dial-c b { font-family: var(--f-display); font-weight: 800; font-size: clamp(54px, 19vw, 76px); line-height: .88; font-variant-numeric: tabular-nums; }
+.dl { position: absolute; font-family: var(--f-mono); font-size: 11px; color: #a9b5cc; }
+.dl.l { left: 3%; top: 92%; } .dl.r { right: 3%; top: 92%; } .dl.g { right: 0; top: 28%; color: #e8edf8; }
+.hb-why { font-size: 12.5px; color: #a9b5cc; text-align: center; max-width: 46ch; margin-inline: auto; }
+.hb-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; border-top: 1px solid #1c2947; padding-top: 12px; }
+.hb-stats div { display: grid; gap: 1px; }
+.hb-stats b { font-family: var(--f-display); font-weight: 800; font-size: 24px; line-height: 1; font-variant-numeric: tabular-nums; }
+.hb-stats b.y { color: #f5c21b; }
+.hb-stats span { font-size: 11.5px; color: #a9b5cc; }
+.lvl { display: grid; gap: 7px; }
+.lvl-h { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.lvl-h b { font-family: var(--f-display); font-weight: 800; font-size: 22px; line-height: 1; }
+.lvl-h span { font-size: 12px; color: var(--muted); }
+.segs { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 3px; }
+.segs i { height: 6px; border-radius: 3px; background: var(--surface-2); }
+.segs i.on { background: var(--accent); }
+.sessions { gap: 0; }
+.card, .card.done { background: none; border: 0; border-radius: 0; border-left: 2px solid var(--line); margin-left: 6px; padding: 0 0 20px 18px; position: relative; }
+.card.done { border-left-color: var(--ok); }
+.card:last-child { border-left-color: transparent; }
+.card::before { content: ""; position: absolute; left: -8px; top: 3px; width: 14px; height: 14px; box-sizing: border-box; border-radius: 50%; border: 2.5px solid var(--ink); background: var(--bg); }
+.card.done::before { border-color: var(--ok); background: var(--ok); }
+.card.done h3 { color: var(--ink); }
+.card.done .pace { background: var(--surface-2); }
+.miles { display: flex; align-items: baseline; gap: 3px; }
+.pts { font-family: var(--f-mono); font-size: 12.5px; font-weight: 500; color: var(--muted); margin-left: 10px; }
+.pts.got { color: var(--ok); }
+.panel { background: none; border: 0; border-top: 1px solid var(--line); border-radius: 0; padding: 14px 0 0; }
+.btn, .card.done .btn { min-height: 44px; padding: 0; margin-right: 14px; border: 0; border-radius: 0; background: none; font-weight: 600; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 6px; text-decoration-color: var(--muted); }
+.btn.primary, .btn.accent { background: none; color: var(--ink); font-weight: 700; text-decoration-thickness: 3px; text-decoration-color: var(--accent); }
+.btn.on, .card.done .btn.on { background: none; color: var(--ok); font-weight: 700; text-decoration: none; }
+.iconbtn { border: 0; background: none; font-size: 26px; }
+.milesin input { background: var(--bg); }
+@keyframes lhp-pop { 0% { transform: scale(1); } 35% { transform: scale(1.18); } 100% { transform: scale(1); } }
+@keyframes lhp-ring { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--ok) 55%, transparent); } 100% { box-shadow: 0 0 0 14px transparent; } }
+@keyframes lhp-glow { 0% { color: #f5c21b; } 100% { color: inherit; } }
+@media (prefers-reduced-motion: no-preference) {
+  .card.flash::before { animation: lhp-ring .9s ease-out; }
+  .card.flash .pts { display: inline-block; animation: lhp-pop .5s ease-out; }
+  .card.flash .btn.on { display: inline-block; animation: lhp-pop .5s ease-out; }
+  .hb.flash .hb-stats b { display: inline-block; transform-origin: left center; animation: lhp-pop .6s ease-out; }
+  .hb.flash .dial-c b { animation: lhp-glow 1.2s ease-out; }
+}
+.toast { border-left: 4px solid var(--accent); text-align: left; }
+</style>
+
+<div class="app">
+  <header class="top" id="top">
+    <p class="eyebrow" id="evt">Leeds Half Marathon · Sun 9 May 2027</p>
+    <div class="hero">
+      <div class="count"><span class="n mono" id="days">-</span><span class="u">days to go</span></div>
+      <div class="goal"><span>A goal</span><b>1:36</b><span>7:19 per mile</span></div>
+    </div>
+    <div class="prog">
+      <div class="row"><span id="progL">Week 1 of 30</span><span id="progR"></span></div>
+      <div class="bar" aria-hidden="true"><i id="progBar" style="width:0%"></i></div>
+    </div>
+  </header>
+  <main id="main"></main>
+</div>
+<nav class="tabs" aria-label="Sections"><div class="in" role="tablist">
+  <button role="tab" data-tab="week" aria-selected="true">Week</button>
+  <button role="tab" data-tab="plan" aria-selected="false">Plan</button>
+  <button role="tab" data-tab="paces" aria-selected="false">Paces</button>
+</div></nav>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>
+const PLAN = {"start":"2026-12-28","race":"2027-05-09","weeks":[{"n":1,"start":"2026-12-28","phase":"Base","note":"Reset week. Everything easy. The aim is three runs.","sessions":[{"id":"r01-tue","day":"Tue","date":"2026-12-29","kind":"easy","title":"Easy + strides","miles":4.0,"opt":false,"flex":false,"note":"Easy run, then 4 relaxed strides of 20 seconds. Fast and tall, not sprinting.","steps":["3.2 mi easy @ 8:30\u20139:15/mi","4 \u00d7 (20 s stride @ 6:45\u20137:10/mi, 45 s easy)","0.3 mi cool-down"],"fit":"DCDmUu0BAAAuRklUQAAAAAAFAAEAAQKEAgKEAwSMBASGAAX/AAAAZGVlTJAqlkVAAAAaAAMEAQAGAoQIMgcAAQUAUjAxIFR1ZSBFYXN5ICsgc3RyaWRlcwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAbAAn+AoQAMgcBAQACBIYDAQAEBIYFBIYGBIYHAQAAAABFYXN5AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGu2wcAAAAAAABUCwAAVAwAAAAAAQBTdHJpZGUAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgTgAAAAAAAACfDgAAhg8AAAVAAAAbAAf+AoQAMgcBAQACBIYDAQAEBIYHAQAAAgBFYXN5AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADIrwAAAgAAAAAEQAAAGwAE/gKEAQEAAgSGBASGAAMABgEAAAAEAAAAQAAAGwAH/gKEADIHAQEAAgSGAwEABASGBwEAAAQAQ29vbC1kb3duAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABmLwAAAIAAAAAAwkc","file":"R01-Tue-Easy---strides.fit"},{"id":"r01-thu","day":"Thu","date":"2026-12-31","kind":"easy","title":"Easy","miles":3.5,"opt":false,"flex":false,"note":"Conversational. Slower is fine. The range is a ceiling more than a target.","steps":["3.5 mi easy @ 8:30\u20139:15/mi"],"fit":"DCDmUtEAAAAuRklUQAAAAAAFAAEAAQKEAgKEAwSMBASGAAX/AAAAZGVlTJAqlkVAAAAaAAMEAQAGAoQIMgcAAQEAUjAxIFRodSBFYXN5AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAbAAn+AoQAMgcBAQACBIYDAQAEBIYFBIYGBIYHAQAAAABFYXN5AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFGmAgAAAAAAABUCwAAVAwAAABJmg==","file":"R01-Thu-Easy.fit"},{"id":"r01-sat","day":"Sat","date":"2027-01-02","kind":"parkrun","title":"Parkrun (easy)","miles":4.1,"opt":true,"flex":true,"note":"Easy, no racing.","steps":["0.6 mi warm-up","3.1 mi parkrun easy @ 8:30\u20139:15/mi","0.4 mi cool-down"],"fit":"DCDmUocBAAAuRklUQAAAAAAFAAEAAQKEAgKEAwSMBASGAAX/AAAAZGVlTJAqlkVAAAAaAAMEAQAGAoQIMgcAAQMAUjAxIFNhdCBQYXJrcnVuIChlYXN5KQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAbAAf+AoQAMgcBAQACBIYDAQAEBIYHAQAAAABXYXJtLXVwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAExeQEAAgAAAAACQAAAGwAJ/gKEADIHAQEAAgSGAwEABASGBQSGBgSGBwEAAAEAUGFya3J1biBlYXN5AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB0ZwHAAAAAAAAVAsAAFQMAAAAQAAAGwAH/gKEADIHAQEAAgSGAwEABASGBwEAAAIAQ29vbC1kb3duAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABdvsAAAIAAAAAAwwz","file":"R01-Sat-Parkrun--easy-.fit"},{"id":"r01-sun","day":"Sun","date":"2027-01-03","kind":"long","title":"Long run","miles":6,"opt":false,"flex":false,"note":"Easy all the way.","steps":["6 mi easy @ 8:30\u20139:15/mi"],"fit":"DCDmUtEAAAAuRklUQAAAAAAFAAEAAQKEAgKEAwSMBASGAAX/AAAAZGVlTJAqlkVAAAAaAAMEAQAGAoQIMgcAAQEAUjAxIFN1biBMb25nIHJ1bgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAbAAn+AoQAMgcBAQACBIYDAQAEBIYFBIYGBIYHAQAAAABFYXN5AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHmuw4AAAAAAABUCwAAVAwAAADE6A==","file":"R01-Sun-Long-run.fit"}]},{"n":2,"start":"2027-01-04","phase":"Base","note":"","sessions":[{"id":"r02-tue","day":"Tue","date":"2027-01-05","kind":"easy","title":"Easy + strides","miles":4.5,"opt":false,"flex":false,"note":"Easy run, then 4 relaxed strides of 20 seconds. Fast and tall, not sprinting.","steps":["3.7 mi easy @ 8:30\u20139:15/mi","4 \u00d7 (20 s stride @ 6:45\u20137:10/mi, 45 s easy)","0.3 mi cool-down"],"fit":"DCDmUu0BAAAuRklUQAAAAAAFAAEAAQKEAgKEAwSMBASGAAX/AAAAZGVlTJAqlkVAAAAaAAMEAQAGAoQIMgcAAQUAUjAyIFR1ZSBFYXN5ICsgc3RyaWRlcwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAbAAn+AoQAMgcBAQACBIYDAQAEBIYFBIYGBIYHAQAAAABFYXN5AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEBFgkAAAAAAABUCwAAVAwAAAAAAQBTdHJpZGUAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgTgAAAAAAAACfDgAAhg8AAAVAAAAbAAf+AoQAMgcBAQACBIYDAQAEBIYHAQAAAgBFYXN5AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADIrwAAAgAAAAAEQAAAGwAE/gKEAQEAAgSGBASGAAMABgEAAAAEAAAAQAAAGwAH/gKEADIHAQEAAgSGAwEABASGBwEAAAQAQ29vbC1kb3duAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABmLwAAAIAAAAAA/rg","file":"R02-Tue-Easy---strides.fit"},{"id":"r02-thu","day":"Thu","date":"2027-01-07","kind":"easy","title":"Easy","miles":4,"opt":false,"flex":false,"note":"Conversational. Slower is fine. The range is a ceiling more than a target.","steps":["4 mi easy @ 8:30\u20139:15/mi"],"fit":"DCDmUtEAAAAuRklUQAAAAAAFAAEAAQKEAgKEAwSMBASGAAX/AAAAZGVlTJAqlkVAAAAaAAMEAQAGAoQIMgcAAQEAUjAyIFRodSBFYXN5AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAbAAn+AoQAMgcBAQACBIYDAQAEBIYFBIYGBIYHAQAAAABFYXN5AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGa0gkAAAAAAABUCwAAVAwAAADaUQ==","file":"R02-Thu-Easy.fit"},{"id":"r02-sat","day":"Sat","date":"2027-01-09","kind":"parkrun","title":"Parkrun (easy)","miles":4.1,"opt":true,"flex":true,"note":"Easy, no racing.","steps":["0.6 mi warm-up","3.1 mi parkrun easy @ 8:30\u20139:15/mi","0.4 mi cool-down"],"fit":"DCDmUocBAAAuRklUQAAAAAAFAAEAAQKEAgKEAwSMBASGAAX/AAAAZGVlTJAqlkVAAAAaAAMEAQAGAoQIMgcAAQMAUjAyIFNhdCBQYXJrcnVuIChlYXN5KQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAbAAf+AoQAMgcBAQACBIYDAQAEBIYHAQAAAABXYXJtLXVwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAExeQEAAgAAAAACQAAAGwAJ/gKEADIHAQEAAgSGAwEABASGBQSGBgSGBwEAAAEAUGFya3J1biBlYXN5AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB0ZwHAAAAAAAAVAsAAFQMAAAAQAAAGwAH/gKEADIHAQEAAgSGAwEABASGBwEAAAIAQ29vbC1kb3duAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABdvsAAAIAAAAAA/nd","file":"R02-Sat-Parkrun--easy-.fit"},{"id":"r02-sun","day":"Sun","date":"2027-01-10","kind":"long","title":"Long run","miles":7,"opt":false,"flex":false,"note":"Easy all the way.","steps":["7 mi easy @ 8:30\u20139:15/mi"],"fit":"DCDmUtEAAAAuRklUQAAAAAAFAAEAAQKEAgKEAwSMBASGAAX/AAAAZGVlTJAqlkVAAAAaAAMEAQAGAoQIMgcAAQEAUjAyIFN1biBMb25nIHJ1bgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAbAAn+AoQAMgcBAQACBIYDAQAEBIYFBIYGBIYHAQAAAABFYXN5AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGNMBEAAAAAAABUCwAAVAwAAABItQ==","file":"R02-Sun-Long-run.fit"}]},{"n":3,"start":"2027-01-11","phase":"Base","note":"First faster running.","sessions":[{"id":"r03-tue","day":"Tue","date":"2027-01-12","kind":"quality","title":"Fartlek 8 \u00d7 60 s","miles":4.4,"opt":false,"flex":false,"note":"Eight 1-minute pushes at about 10k effort, 1 minute easy between. Controlled, not flat out.","steps":["1.25 mi warm-up","8 \u00d7 (60 s hard @ 7:15\u20137:25/mi, 60 s easy)","1.25 mi cool-down"],"fit":"DCDmUgACAAAuRklUQAAAAAAFAAEAAQKEAgKEAwSMBASGAAX/AAAAZGVlTJAqlkVAAAAaAAMEAQAGAoQIMgcAAQUAUjAzIFR1ZSBGYXJ0bGVrIDggw5cgNjAgcwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAbAAf+AoQAMgcBAQACBIYDAQAEBIYHAQAAAABXYXJtLXVwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHQEQMAAgAAAAACQAAAGwAJ/gKEADIHAQEAAgSGAwEABASGBQSGBgSGBwEAAAEASGFyZAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAYOoAAAAAAAAAIQ4AAHQOAAAFQAAAGwAH/gKEADIHAQEAAgSGAwEABASGBwEAAAIARWFzeQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAYOoAAAIAAAAABEAAABsABP4ChAEBAAIEhgQEhgADAAYBAAAACAAAAEAAABsAB/4ChAAyBwEBAAIEhgMBAAQEhgcBAAAEAENvb2wtZG93bgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAdARAwACAAAAAAOTUQ==","file":"R03-Tue-Fartlek-8---60-s.fit"},{"id":"r03-thu","day":"Thu","date":"2027-01-14","kind":"easy","title":"Easy","miles":4,"opt":false,"flex":false,"note":"Conversational. Slower is fine. The range is a ceiling more than a target.","steps":["4 mi easy @ 8:30\u20139:15/mi"],"fit":"DCDmUtEAAAAuRklUQAAAAAAFAAEAAQKEAgKEAwSMBASGAAX/AAAAZGVlTJAqlkVAAAAaAAMEAQAGAoQIMgcAAQEAUjAzIFRodSBFYXN5AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAbAAn+AoQAMgcBAQACBIYDAQAEBIYFBIYGBIYHAQAAAABFYXN5AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGa0gkAAAAAAABUCwAAVAwAAACx7A==","file":"R03-Thu-Easy.fit"},{"id":"r03-sat","day":"Sat","date":"2027-01-16","kind":"parkrun","title":"Parkrun (easy)","miles":4.1,"opt":true,"flex":true,"note":"Easy, no racing.","steps":["0.6 mi warm-up","3.1 mi parkrun easy @ 8:30\u20139:15/mi","0.4 mi cool-down"],"fit":"DCDmUocBAAAuRklUQAAAAAAFAAEAAQKEAgKEAwSMBASGAAX/AAAAZGVlTJAqlkVAAAAaAAMEAQAGAoQIMgcAAQMAUjAzIFNhdCBQYXJrcnVuIChlYXN5KQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAbAAf+AoQAMgcBAQACBIYDAQAEBIYHAQAAAABXYXJtLXVwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAExeQEAAgAAAAACQAAAGwAJ/gKEADIHAQEAAgSGAwEABASGBQSGBgSGBwEAAAEAUGFya3J1biBlYXN5AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB0ZwHAAAAAAAAVAsAAFQMAAAAQAAAGwAH/gKEADIHAQEAAgSGAwEABASGBwEAAAIAQ29vbC1kb3duAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABdvsAAAIAAAAAA6tH","file":"R03-Sat-Parkrun--easy-.fit"},{"id":"r03-sun","day":"Sun","date":"2027-01-17","kind":"long","title":"Long run","miles":8,"opt":false,"flex":false,"note":"Easy all the way.","steps":["8 mi easy @ 8:30\u20139:15/mi"],"fit":"DCDmUtEAAAAuRklUQAAAAAAFAAEAAQKEAgKEAwSMBASGAAX/AAAAZGVlTJAqlkVAAAAaAAMEAQAGAoQIMgcAAQEAUjAzIFN1biBMb25nIHJ1bgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAbAAn+AoQAMgcBAQACBIYDAQAEBIYFBIYGBIYHAQAAAABFYXN5AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEzpRMAAAAAAABUCwAAVAwAAACZGQ==","file":"R03-Sun-Long-run.fit"}]},{"n":4,"start":"2027-01-18","phase":"Base","note":"Cutback week, with the first test on Saturday.","sessions":[{"id":"r04-tue","day":"Tue","date":"2027-01-19","kind":"easy","title":"Easy + strides","miles":4.0,"opt":false,"flex":false,"note":"Easy run, then 4 relaxed strides of 20 seconds. Fast and tall, not sprinting.","steps":["3.2 mi easy @ 8:30\u20139:15/mi","4 \u00d7 (20 s stride @ 6:45\u20137:10/mi, 45 s easy)","0.3 mi cool-down"],"fit":"DCDmUu0BAAAuRklUQAAAAAAFAAEAAQKEAgKEAwSMBASGAAX/AAAAZGVlTJAqlkVAAAAaAAMEAQAGAoQIMgcAAQUAUjA0IFR1ZSBFYXN5ICsgc3RyaWRlcwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAbAAn+AoQAMgcBAQACBIYDAQAEBIYFBIYGBIYHAQAAAABFYXN5AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGu2wcAAAAAAABUCwAAVAwAAAAAAQBTdHJpZGUAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgTgAAAAAAAACfDgAAhg8AAAVAAAAbAAf+AoQAMgcBAQACBIYDAQAEBIYHAQAAAgBFYXN5AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADIrwAAAgAAAAAEQAAAGwAE/gKEAQEAAgSGBASGAAMABgEAAAAEAAAAQAAAGwAH/gKEADIHAQEAAgSGAwEABASGBwEAAAQAQ29vbC1kb3duAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABmLwAAAIAAAAAA/MI","file":"R04-Tue-Easy---strides.fit"},{"id":"r04-thu","day":"Thu","date":"2027-01-21","kind":"easy","title":"Easy","miles":3.5,"opt":false,"flex":false,"note":"Conversational. Slower is fine. The range is a ceiling more than a target.","steps":["3.5 mi easy @ 8:30\u20139:15/mi"],"fit":"DCDmUtEAAAAuRklUQAAAAAAFAAEAAQKEAgKEAwSMBASGAAX/AAAAZGVlTJAqlkVAAAAaAAMEAQAGAoQIMgcAAQEAUjA0IFRodSBFYXN5AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAbAAn+AoQAMgcBAQACBIYDAQAEBIYFBIYGBIYHAQAAAABFYXN5AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFGmAgAAAAAAABUCwAAVAwAAACIUg==","file":"R04-Thu-Easy.fit"},{"id":"r04-sat","day":"Sat","date":"2027-01-23","kind":"test","title":"Parkrun time trial","miles":4.6,"opt":false,"flex":false,"note":"Test 1. Aim for 22:45 or better and start controlled. Enter your time here afterwards and the dial moves.","steps":["1 mi warm-up","3.1 mi parkrun effort @ 7:15\u20137:30/mi","0.5 mi cool-down"],"fit":"DCDmUocBAAAuRklUQAAAAAAFAAEAAQKEAgKEAwSMBASGAAX/AAAAZGVlTJAqlkVAAAAaAAMEAQAGAoQIMgcAAQMAUjA0IFNhdCBQYXJrcnVuIHRpbWUgdHJpYWwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAbAAf+AoQAMgcBAQACBIYDAQAEBIYHAQAAAABXYXJtLXVwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGmdAIAAgAAAAACQAAAGwAJ/gKEADIHAQEAAgSGAwEABASGBQSGBgSGBwEAAAEAUGFya3J1biBlZmZvcnQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB0ZwHAAAAAAAA+A0AAHQOAAAFQAAAGwAH/gKEADIHAQEAAgSGAwEABASGBwEAAAIAQ29vbC1kb3duAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABUzoBAAIAAAAAA4UX","file":"R04-Sat-Parkrun-time-trial.fit"},{"id":"r04-sun","day":"Sun","date":"2027-01-24","kind":"long","title":"Long run","miles":6,"opt":false,"flex":false,"note":"Easy all the way.","steps":["6 mi easy @ 8:30\u20139:15/mi"],"fit":"DCDmUtEAAAAuRklUQAAAAAAFAAEAAQKEAgKEAwSMBASGAAX/AAAAZGVlTJAqlkVAAAAaAAMEAQAGAoQIMgcAAQEAUjA0IFN1biBMb25nIHJ1bgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAbAAn+AoQAMgcBAQACBIYDAQAEBIYFBIYGBIYHAQAAAABFYXN5AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHmuw4AAAAAAABUCwAAVAwAAAAFIA==","file":"R04-Sun-Long-run.fit"}]},{"n":5,"start":"2027-01-25","phase":"Base","note":"","sessions":[{"id":"r05-tue","day":"Tue","date":"2027-01-26","kind":"quality","title":"Fartlek 6 \u00d7 2 min","miles":5.1,"opt":false,"flex":false,"note":"Six 2-minute efforts at 10k effort with 90 seconds easy.","steps":["1.25 mi warm-up","6 \u00d7 (2 min hard @ 7:15\u20137:25/mi, 90 s easy)","1.25 mi cool-down"],"fit":"DCDmUgACAAAuRklUQAAAAAAFAAEAAQKEAgKEAwSMBASGAAX/AAAAZGVlTJAqlkVAAAAaAAMEAQAGAoQIMgcAAQUAUjA1IFR1ZSBGYXJ0bGVrIDYgw5cgMiBtaW4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAbAAf+AoQAMgcBAQACBIYDAQAEBIYHAQAAAABXYXJtLXVwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHQEQMAAgAAAAACQAAAGwAJ/gKEADIHAQEAAgSGAwEABASGBQSGBgSGBwEAAAEASGFyZAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwNQBAAAAAAAAIQ4AAHQOAAAFQAAAGwAH/gKEADIHAQEAAgSGAwEABASGBwEAAAIARWFzeQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAkF8BAAIAAAAABEAAABsABP4ChAEBAAIEhgQEhgADAAYBAAAABgAAAEAAABsAB/4ChAAyBwEBAAIEhgMBAAQEhgcBAAAEAENvb2wtZG93bgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAdARAwACAAAAAANk2A==","file":"R05-Tue-Fartlek-6---2-min.fit"},{"id":"r05-thu","day":"Thu","date":"2027-01-28","kind":"easy","title":"Easy","miles":4.5,"opt":false,"flex":false,"note":"Conversational. Slower is fine. The range is a ceiling more than a target.","steps":["4.5 mi easy @ 8:30\u20139:15/mi"],"fit":"DCDmUtEAAAAuRklUQAAAAAAFAAEAAQKEAgKEAwSMBASGAAX/AAAAZGVlTJAqlkVAAAAaAAMEAQAGAoQIMgcAAQEAUjA1IFRodSBFYXN5AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAbAAn+AoQAMgcBAQACBIYDAQAEBIYFBIYGBIYHAQAAAABFYXN5AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHtDAsAAAAAAABUCwAAVAwAAADd9g==","file":"R05-Thu-Easy.fit"},{"id":"r05-sat","day":"Sat","date":"2027-01-30","kind":"parkrun","title":"Parkrun (easy)","miles":4.1,"opt":true,"flex":true,"note":"Easy, no racing.","steps":["0.6 mi warm-up","3.1 mi parkrun easy @ 8:30\u20139:15/mi","0.4 mi cool-down"],"fit":"DCDmUocBAAAuRklUQAAAAAAFAAEAAQKEAgKEAwSMBASGAAX/AAAAZGVlTJAqlkVAAAAaAAMEAQAGAoQIMgcAAQMAUjA1IFNhdCBQYXJrcnVuIChlYXN5KQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAbAAf+AoQAMgcBAQACBIYDAQAEBIYHAQAAAABXYXJtLXVwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAExeQEAAgAAAAACQAAAGwAJ/gKEADIHAQEAAgSGAwEABASGBQSGBgSGBwEAAAEAUGFya3J1biBlYXN5AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB0ZwHAAAAAAAAVAsAAFQMAAAAQAAAGwAH/gKEADIHAQEAAgSGAwEABASGBwEAAAIAQ29vbC1kb3duAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABdvsAAAIAAAAAA0La","file":"R05-Sat-Parkrun--easy-.fit"},{"id":"r05-sun","day":"Sun","date":"2027-01-31","kind":"long","title":"Long run","miles":9,"opt":false,"flex":false,"note":"Easy all the way.","steps":["9 mi easy @ 8:30\u20139:15/mi"],"fit":"DCDmUtEAAAAuRklUQAAAAAAFAAEAAQKEAgKEAwSMBASGAAX/AAAAZGVlTJAqlkVAAAAaAAMEAQAGAoQIMgcAAQEAUjA1IFN1biBMb25nIHJ1bgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAbAAn+AoQAMgcBAQACBIYDAQAEBIYFBIYGBIYHAQAAAABFYXN5AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHaGRYAAAAAAABUCwAAVAwAAABxiQ==","file":"R05-Sun-Long-run.fit"}]},{"n":6,"start":"2027-02-01","phase":"Base","note":"","sessions":[{"id":"r06-tue","day":"Tue","date":"2027-02-02","kind":"quality","title":"Fartlek 5 \u00d7 3 min","miles":5.6,"opt":false,"flex":false,"note":"Five 3-minute efforts at 10k effort, 2 minutes easy between.","steps":["1.25 mi warm-up","5 \u00d7 (3 min hard @ 7:15\u20137:25/mi, 2 min easy)","1.25 mi cool-down"],"fit":"DCDmUgACAAAuRklUQAAAAAAFAAEAAQKEAgKEAwSMBASGAAX/AAAAZGVlTJAqlkVAAAAaAAMEAQAGAoQIMgcAAQUAUjA2IFR1ZSBGYXJ0bGVrIDUgw5cgMyBtaW4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAbAAf+AoQAMgcBAQACBIYDAQAEBIYHAQAAAABXYXJtLXVwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHQEQMAAgAAAAACQAAAGwAJ/gKEADIHAQEAAgSGAwEABASGBQSGBgSGBwEAAAEASGFyZAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIL8CAAAAAAAAIQ4AAHQOAAAFQAAAGwAH/gKEADIHAQEAAgSGAwEABASGBwEAAAIARWFzeQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwNQBAAIAAAAABEAAABsABP4ChAEBAAIEhgQEhgADAAYBAAAABQAAAEAAABsAB/4ChAAyBwEBAAIEhgMBAAQEhgcBAAAEAENvb2wtZG93bgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAdARAwACAAAAAAM2/w==","file":"R06-Tue-Fartlek-5---3-min.fit"},{"id":"r06-thu","day":"Thu","date":"2027-02-04","kind":"easy","title":"Easy","miles":4.5,"opt":false,"flex":false,"note":"Conversational. Slower is fine. The range is a ceiling more than a target.","steps":["4.5 mi easy @ 8:30\u20139:15/mi"],"fit":"DCDmUtEAAAAuRklUQAAAAAAFAAEAAQKEAgKEAwSMBASGAAX/AAAAZGVlTJAqlkVAAAAaAAMEAQAGAoQIMgcAAQEAUjA2IFRodSBFYXN5AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAbAAn+AoQAMgcBAQACBIYDAQAEBIYFBIYGBIYHAQAAAABFYXN5AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHtDAsAAAAAAABUCwAAVAwAAABjcQ==","file":"R06-Thu-Easy.fit"},{"id":"r06-sat","day":"Sat","date":"2027-02-06","kind":"parkrun","title":"Parkrun (easy)","miles":4.1,"opt":true,"flex":true,"note":"Easy, no racing.","steps":["0.6 mi warm-up","3.1 mi parkrun easy @ 8:30\u20139:15/mi","0.4 mi cool-down"],"fit":"DCDmUocBAAAuRklUQAAAAAAFAAEAAQKEAgKEAwSMBASGAAX/AAAAZGVlTJAqlkVAAAAaAAMEAQAGAoQIMgcAAQMAUjA2IFNhdCBQYXJrcnVuIChlYXN5KQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAbAAf+AoQAMgcBAQACBIYDAQAEBIYHAQAAAABXYXJtLXVwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAExeQEAAgAAAAACQAAAGwAJ/gKEADIHAQEAAgSGAwEABASGBQSGBgSGBwEAAAEAUGFya3J1biBlYXN5AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB0ZwHAAAAAAAAVAsAAFQMAAAAQAAAGwAH/gKEADIHAQEAAgSGAwEABASGBwEAAAIAQ29vbC1kb3duAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABdvsAAAIAAAAAA7c0","file":"R06-Sat-Parkrun--easy-.fit"},{"id":"r06-sun","day":"Sun","date":"2027-02-07","kind":"long","title":"Long run","miles":10,"opt":false,"flex":false,"note":"Easy, then the last 1 mi steady.","steps":["9 mi easy @ 8:30\u20139:15/mi","1 mi steady @ 8:05\u20138:20/mi"],"fit":"DCDmUhkBAAAuRklUQAAAAAAFAAEAAQKEAgKEAwSMBASGAAX/AAAAZGVlTJAqlkVAAAAaAAMEAQAGAoQIMgcAAQIAUjA2IFN1biBMb25nIHJ1bgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAbAAn+AoQAMgcBAQACBIYDAQAEBIYFBIYGBIYHAQAAAABFYXN5AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHaGRYAAAAAAABUCwAAVAwAAAAAAQBTdGVhZHkAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGmdAIAAAAAAACTDAAA9gwAAABdFA==","file":"R06-Sun-Long-run.fit"}]},{"n":7,"start":"2027-02-08","phase":"Build","note":"Build phase starts. One threshold session a week from here.","sessions":[{"id":"r07-tue","day":"Tue","date":"2027-02-09","kind":"quality","title":"Threshold 3 \u00d7 1 mile","miles":6.5,"opt":false,"flex":false,"note":"Comfortably hard: you could say a few words, not a sentence.","steps":["1.5 mi warm-up","3 \u00d7 (1 mi threshold @ 7:30\u20137:40/mi, 90 s jog)","1.5 mi cool-down"],"fit":"DCDmUgACAAAuRklUQAAAAAAFAAEAAQKEAgKEAwSMBASGAAX/AAAAZGVlTJAqlkVAAAAaAAMEAQAGAoQIMgcAAQUAUjA3IFR1ZSBUaHJlc2hvbGQgMyDDlyAxIG1pbGUAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAbAAf+AoQAMgcBAQACBIYDAQAEBIYHAQAAAABXYXJtLXVwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH6rgMAAgAAAAACQAAAGwAJ/gKEADIHAQEAAgSGAwEABASGBQSGBgSGBwEAAAEAVGhyZXNob2xkAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABpnQCAAAAAAAAqw0AAPgNAAAFQAAAGwAH/gKEADIHAQEAAgSGAwEABASGBwEAAAIASm9nAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAkF8BAAIAAAAABEAAABsABP4ChAEBAAIEhgQEhgADAAYBAAAAAwAAAEAAABsAB/4ChAAyBwEBAAIEhgMBAAQEhgcBAAAEAENvb2wtZG93bgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAfquAwACAAAAAANeag==","file":"R07-Tue-Threshold-3---1-mile.fit"},{"id":"r07-thu","day":"Thu","date":"2027-02-11","kind":"easy","title":"Easy","miles":5,"opt":false,"flex":false,"note":"Conversational. Slower is fine. The range is a ceiling more than a target.","steps":["5 mi easy @ 8:30\u20139:15/mi"],"fit":"DCDmUtEAAAAuRklUQAAAAAAFAAEAAQKEAgKEAwSMBASGAAX/AAAAZGVlTJAqlkVAAAAaAAMEAQAGAoQIMgcAAQEAUjA3IFRodSBFYXN5AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAbAAn+AoQAMgcBAQACBIYDAQAEBIYFBIYGBIYHAQAAAABFYXN5AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFARwwAAAAAAABUCwAAVAwAAAC8lQ==","file":"R07-Thu-Easy.fit"},{"id":"r07-sat","day":"Sat","date":"2027-02-13","kind":"parkrun","title":"Parkrun (easy)","miles":4.1,"opt":true,"flex":true,"note":"Easy, no racing.","steps":["0.6 mi warm-up","3.1 mi parkrun easy @ 8:30\u20139:15/mi","0.4 mi cool-down"],"fit":"DCDmUocBAAAuRklUQAAAAAAFAAEAAQKEAgKEAwSMBASGAAX/AAAAZGVlTJAqlkVAAAAaAAMEAQAGAoQIMgcAAQMAUjA3IFNhdCBQYXJrcnVuIChlYXN5KQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAbAAf+AoQAMgcBAQACBIYDAQAEBIYHAQAAAABXYXJtLXVwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAExeQEAAgAAAAACQAAAGwAJ/gKEADIHAQEAAgSGAwEABASGBQSGBgSGBwEAAAEAUGFya3J1biBlYXN5AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB0ZwHAAAAAAAAVAsAAFQMAAAAQAAAGwAH/gKEADIHAQEAAgSGAwEABASGBwEAAAIAQ29vbC1kb3duAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABdvsAAAIAAAAAA+Wu","file":"R07-Sat-Parkrun--easy-.fit"},{"id":"r07-sun","day":"Sun","date":"2027-02-14","kind":"long","title":"Long run","miles":11,"opt":false,"flex":false,"note":"Easy, then the last 2 mi steady.","steps":["9 mi easy @ 8:30\u20139:15/mi","2 mi steady @ 8:05\u20138:20/mi"],"fit":"DCDmUhkBAAAuRklUQAAAAAAFAAEAAQKEAgKEAwSMBASGAAX/AAAAZGVlTJAqlkVAAAAaAAMEAQAGAoQIMgcAAQIAUjA3IFN1biBMb25nIHJ1bgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAbAAn+AoQAMgcBAQACBIYDAQAEBIYFBIYGBIYHAQAAAABFYXN5AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHaGRYAAAAAAABUCwAAVAwAAAAAAQBTdGVhZHkAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFN6QQAAAAAAACTDAAA9gwAAAB4Qw==","file":"R07-Sun-Long-run.fit"}]},{"n":8,"start":"2027-02-15","phase":"Build","note":"Cutback week.","sessions":[{"id":"r08-tue","day":"Tue","date":"2027-02-16","kind":"easy","title":"Easy + strides","miles":4.5,"opt":false,"flex":false,"note":"Easy run, then 4 relaxed strides of 20 seconds. Fast and tall, not sprinting.","steps":["3.7 mi easy @ 8:30\u20139:15/mi","4 \u00d7 (20 s stride @ 6:45\u20137:10/mi, 45 s easy)","0.3 mi cool-down"],"fit":"DCDmUu0BAAAuRklUQAAAAAAFAAEAAQKEAgKEAwSMBASGAAX/AAAAZGVlTJAqlkVAAAAaAAMEAQAGAoQIMgcAAQUAUjA4IFR1ZSBFYXN5ICsgc3RyaWRlcwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAbAAn+AoQAMgcBAQACBIYDAQAEBIYFBIYGBIYHAQAAAABFYXN5AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEBFgkAAAAAAABUCwAAVAwAAAAAAQBTdHJpZGUAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgTgAAAAAAAACfDgAAhg8AAAVAAAAbAAf+AoQAMgcBAQACBIYDAQAEBIYHAQAAAgBFYXN5AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADIrwAAAgAAAAAEQAAAGwAE/gKEAQEAAgSGBASGAAMABgEAAAAEAAAAQAAAGwAH/gKEADIHAQEAAgSGAwEABASGBwEAAAQAQ29vbC1kb3duAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABmLwAAAIAAAAAAw7J","file":"R08-Tue-Easy---strides.fit"},{"id":"r08-thu","day":"Thu","date":"2027-02-18","kind":"easy","title":"Easy","miles":4,"opt":false,"flex":false,"note":"Conversational. Slower is fine. The range is a ceiling more than a target.","steps":["4 mi easy @ 8:30\u20139:15/mi"],"fit":"DCDmUtEAAAAuRklUQAAAAAAFAAEAAQKEAgKEAwSMBASGAAX/AAAAZGVlTJAqlkVAAAAaAAMEAQAGAoQIMgcAAQEAUjA4IFRodSBFYXN5AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAbAAn+AoQAMgcBAQACBIYDAQAEBIYFBIYGBIYHAQAAAABFYXN5AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGa0gkAAAAAAABUCwAAVAwAAABbgA==","file":"R08-Thu-Easy.fit"},{"id":"r08-sat","day":"Sat","date":"2027-02-20","kind":"parkrun","title":"Parkrun (easy)","miles":4.1,"opt":true,"flex":true,"note":"Easy, no racing.","steps":["0.6 mi warm-up","3.1 mi parkrun easy @ 8:30\u20139:15/mi","0.4 mi cool-down"],"fit":"DCDmUocBAAAuRklUQAAAAAAFAAEAAQKEAgKEAwSMBASGAAX/AAAAZGVlTJAqlkVAAAAaAAMEAQAGAoQIMgcAAQMAUjA4IFNhdCBQYXJrcnVuIChlYXN5KQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAbAAf+AoQAMgcBAQACBIYDAQAEBIYHAQAAAABXYXJtLXVwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAExeQEAAgAAAAACQAAAGwAJ/gKEADIHAQEAAgSGAwEABASGBQSGBgSGBwEAAAEAUGFya3J1biBlYXN5AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB0ZwHAAAAAAAAVAsAAFQMAAAAQAAAGwAH/gKEADIHAQEAAgSGAwEABASGBwEAAAIAQ29vbC1kb3duAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABdvsAAAIAAAAAA8E7","file":"R08-Sat-Parkrun--easy-.fit"},{"id":"r08-sun","day":"Sun","date":"2027-02-21","kind":"long","title":"Long run","miles":8,"opt":false,"flex":false,"note":"Easy all the way.","steps":["8 mi easy @ 8:30\u20139:15/mi"],"fit":"DCDmUtEAAAAuRklUQAAAAAAFAAEAAQKEAgKEAwSMBASGAAX/AAAAZGVlTJAqlkVAAAAaAAMEAQAGAoQIMgcAAQEAUjA4IFN1biBMb25nIHJ1bgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAbAAn+AoQAMgcBAQACBIYDAQAEBIYFBIYGBIYHAQAAAABFYXN5AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEzpRMAAAAAAABUCwAAVAwAAABzdQ==","file":"R08-Sun-Long-run.fit"}]},{"n":9,"start":"2027-02-22","phase":"Build","note":"10k test on Saturday. Keep Thursday very easy.","sessions":[{"id":"r09-tue","day":"Tue","date":"2027-02-23","kind":"quality","title":"Threshold 20 min","miles":5.6,"opt":false,"flex":false,"note":"Steady threshold effort. Even the whole way.","steps":["1.5 mi warm-up","20 min threshold @ 7:30\u20137:40/mi","1.5 mi cool-down"],"fit":"DCDmUocBAAAuRklUQAAAAAAFAAEAAQKEAgKEAwSMBASGAAX/AAAAZGVlTJAqlkVAAAAaAAMEAQAGAoQIMgcAAQMAUjA5IFR1ZSBUaHJlc2hvbGQgMjAgbWluAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAbAAf+AoQAMgcBAQACBIYDAQAEBIYHAQAAAABXYXJtLXVwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH6rgMAAgAAAAACQAAAGwAJ/gKEADIHAQEAAgSGAwEABASGBQSGBgSGBwEAAAEAVGhyZXNob2xkAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgE8SAAAAAAAAqw0AAPgNAAAFQAAAGwAH/gKEADIHAQEAAgSGAwEABASGBwEAAAIAQ29vbC1kb3duAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB+q4DAAIAAAAAAzgy","file":"R09-Tue-Threshold-20-min.fit"},{"id":"r09-thu","day":"Thu","date":"2027-02-25","kind":"easy","title":"Easy","miles":3.5,"opt":false,"flex":false,"note":"Conversational. Slower is fine. The range is a ceiling more than a target.","steps":["3.5 mi easy @ 8:30\u20139:15/mi"],"fit":"DCDmUtEAAAAuRklUQAAAAAAFAAEAAQKEAgKEAwSMBASGAAX/AAAAZGVlTJAqlkVAAAAaAAMEAQAGAoQIMgcAAQEAUjA5IFRodSBFYXN5AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAbAAn+AoQAMgcBAQACBIYDAQAEBIYFBIYGBIYHAQAAAABFYXN5AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFGmAgAAAAAAABUCwAAVAwAAAAdcQ==","file":"R09-Thu-Easy.fit"},{"id":"r09-sat","day":"Sat","date":"2027-02-27","kind":"test","title":"10k time trial","miles":8.2,"opt":false,"flex":false,"note":"Test 2. Race it or time-trial it on a flat route. Aim for 46:30 or better.","steps":["1.5 mi warm-up","6.2 mi 10k effort @ 7:25\u20137:35/mi","0.5 mi cool-down"],"fit":"DCDmUocBAAAuRklUQAAAAAAFAAEAAQKEAgKEAwSMBASGAAX/AAAAZGVlTJAqlkVAAAAaAAMEAQAGAoQIMgcAAQMAUjA5IFNhdCAxMGsgdGltZSB0cmlhbAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAbAAf+AoQAMgcBAQACBIYDAQAEBIYHAQAAAABXYXJtLXVwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH6rgMAAgAAAAACQAAAGwAJ/gKEADIHAQEAAgSGAwEABASGBQSGBgSGBwEAAAEAMTBrIGVmZm9ydAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABoTkPAAAAAAAA0Q0AACEOAAAFQAAAGwAH/gKEADIHAQEAAgSGAwEABASGBwEAAAIAQ29vbC1kb3duAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABUzoBAAIAAAAAA1wm","file":"R09-Sat-10k-time-trial.fit"},{"id":"r09-sun","day":"Sun","date":"2027-02-28","kind":"long","title":"Easy recovery run","miles":7,"opt":false,"flex":false,"note":"Easy and flat after the test.","steps":["7 mi easy @ 8:30\u20139:15/mi"],"fit":"DCDmUtEAAAAuRklUQAAAAAAFAAEAAQKEAgKEAwSMBASGAAX/AAAAZGVlTJAqlkVAAAAaAAMEAQAGAoQIMgcAAQEAUjA5IFN1biBFYXN5IHJlY292ZXJ5IHJ1bgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAbAAn+AoQAMgcBAQACBIYDAQAEBIYFBIYGBIYHAQAAAABFYXN5AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGNMBEAAAAAAABUCwAAVAwAAABhfA==","file":"R09-Sun-Easy-recovery-run.fit"}]},{"n":10,"start":"2027-03-01","phase":"Build","note":"","sessions":[{"id":"r10-tue","day":"Tue","date":"2027-03-02","kind":"quality","title":"Threshold 4 \u00d7 1 mile","miles":7.6,"opt":false,"flex":false,"note":"","steps":["1.5 mi warm-up","4 \u00d7 (1 mi threshold @ 7:30\u20137:40/mi, 90 s jog)","1.5 mi cool-down"],"fit":"DCDmUgACAAAuRklUQAAAAAAFAAEAAQKEAgKEAwSMBASGAAX/AAAAZGVlTJAqlkVAAAAaAAMEAQAGAoQIMgcAAQUAUjEwIFR1ZSBUaHJlc2hvbGQgNCDDlyAxIG1pbGUAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAbAAf+AoQAMgcBAQACBIYDAQAEBIYHAQAAAABXYXJtLXVwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH6rgMAAgAAAAACQAAAGwAJ/gKEADIHAQEAAgSGAwEABASGBQSGBgSGBwEAAAEAVGhyZXNob2xkAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABpnQCAAAAAAAAqw0AAPgNAAAFQAAAGwAH/gKEADIHAQEAAgSGAwEABASGBwEAAAIASm9nAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAkF8BAAIAAAAABEAAABsABP4ChAEBAAIEhgQEhgADAAYBAAAABAAAAEAAABsAB/4ChAAyBwEBAAIEhgMBAAQEhgcBAAAEAENvb2wtZG93bgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAfquAwACAAAAAANFRA==","file":"R10-Tue-Threshold-4---1-mile.fit"},{"id":"r10-thu","day":"Thu","date":"2027-03-04","kind":"quality","title":"Hill repeats 6 \u00d7 60 s","miles":4.8,"opt":false,"flex":false,"note":"Hard uphill effort, jog back down. Builds strength and helps cadence.","steps":["1.5 mi warm-up","6 \u00d7 (60 s hill hard, 90 s easy)","1.5 mi cool-down"],"fit":"DCDmUrwBAAAuRklUQAAAAAAFAAEAAQKEAgKEAwSMBASGAAX/AAAAZGVlTJAqlkVAAAAaAAMEAQAGAoQIMgcAAQUAUjEwIFRodSBIaWxsIHJlcGVhdHMgNiDDlyA2MCBzAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAbAAf+AoQAMgcBAQACBIYDAQAEBIYHAQAAAABXYXJtLXVwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH6rgMAAgAAAAACAAEASGlsbCBoYXJkAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAYOoAAAIAAAAABQACAEVhc3kAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAJBfAQACAAAAAARAAAAbAAT+AoQBAQACBIYEBIYAAwAGAQAAAAYAAABAAAAbAAf+AoQAMgcBAQACBIYDAQAEBIYHAQAABABDb29sLWRvd24AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH6rgMAAgAAAAADDjM=","file":"R10-Thu-Hill-repeats-6---60-s.fit"},{"id":"r10-sat","day":"Sat","date":"2027-03-06","kind":"parkrun","title":"Parkrun (easy)","miles":4.1,"opt":true,"flex":true,"note":"Easy, no racing.","steps":["0.6 mi warm-up","3.1 mi parkrun easy @ 8:30\u20139:15/mi","0.4 mi cool-down"],"fit":"DCDmUocBAAAuRklUQAAAAAAFAAEAAQKEAgKEAwSMBASGAAX/AAAAZGVlTJAqlkVAAAAaAAMEAQAGAoQIMgcAAQMAUjEwIFNhdCBQYXJrcnVuIChlYXN5KQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAbAAf+AoQAMgcBAQACBIYDAQAEBIYHAQAAAABXYXJtLXVwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAExeQEAAgAAAAACQAAAGwAJ/gKEADIHAQEAAgSGAwEABASGBQSGBgSGBwEAAAEAUGFya3J1biBlYXN5AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB0ZwHAAAAAAAAVAsAAFQMAAAAQAAAGwAH/gKEADIHAQEAAgSGAwEABASGBwEAAAIAQ29vbC1kb3duAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABdvsAAAIAAAAAA0VU","file":"R10-Sat-Parkrun--easy-.fit"},{"id":"r10-sun","day":"Sun","date":"2027-03-07","kind":"long","title":"Long run","miles":12,"opt":false,"flex":false,"note":"Easy, then the last 2 mi steady.","steps":["10 mi easy @ 8:30\u20139:15/mi","2 mi steady @ 8:05\u20138:20/mi"],"fit":"DCDmUhkBAAAuRklUQAAAAAAFAAEAAQKEAgKEAwSMBASGAAX/AAAAZGVlTJAqlkVAAAAaAAMEAQAGAoQIMgcAAQIAUjEwIFN1biBMb25nIHJ1bgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAbAAn+AoQAMgcBAQACBIYDAQAEBIYFBIYGBIYHAQAAAABFYXN5AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGAjhgAAAAAAABUCwAAVAwAAAAAAQBTdGVhZHkAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFN6QQAAAAAAACTDAAA9gwAAAADCw==","file":"R10-Sun-Long-run.fit"}]},{"n":11,"start":"2027-03-08","phase":"Build","note":"","sessions":[{"id":"r11-tue","day":"Tue","date":"2027-03-09","kind":"quality","title":"Threshold 2 \u00d7 2 miles","miles":7.4,"opt":false,"flex":false,"note":"","steps":["1.5 mi warm-up","2 \u00d7 (2 mi threshold @ 7:30\u20137:40/mi, 2 min jog)","1.5 mi cool-down"],"fit":"DCDmUgACAAAuRklUQAAAAAAFAAEAAQKEAgKEAwSMBASGAAX/AAAAZGVlTJAqlkVAAAAaAAMEAQAGAoQIMgcAAQUAUjExIFR1ZSBUaHJlc2hvbGQgMiDDlyAyIG1pbGVzAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAbAAf+AoQAMgcBAQACBIYDAQAEBIYHAQAAAABXYXJtLXVwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH6rgMAAgAAAAACQAAAGwAJ/gKEADIHAQEAAgSGAwEABASGBQSGBgSGBwEAAAEAVGhyZXNob2xkAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABTekEAAAAAAAAqw0AAPgNAAAFQAAAGwAH/gKEADIHAQEAAgSGAwEABASGBwEAAAIASm9nAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwNQBAAIAAAAABEAAABsABP4ChAEBAAIEhgQEhgADAAYBAAAAAgAAAEAAABsAB/4ChAAyBwEBAAIEhgMBAAQEhgcBAAAEAENvb2wtZG93bgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAfquAwACAAAAAAOqhw==","file":"R11-Tue-Threshold-2---2-miles.fit"},{"id":"r11-thu","day":"Thu","date":"2027-03-11","kind":"easy","title":"Easy","miles":5,"opt":false,"flex":false,"note":"Conversational. Slower is fine. The range is a ceiling more than a target.","steps":["5 mi easy @ 8:30\u20139:15/mi"],"fit":"DCDmUtEAAAAuRklUQAAAAAAFAAEAAQKEAgKEAwSMBASGAAX/AAAAZGVlTJAqlkVAAAAaAAMEAQAGAoQIMgcAAQEAUjExIFRodSBFYXN5AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAbAAn+AoQAMgcBAQACBIYDAQAEBIYFBIYGBIYHAQAAAABFYXN5AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFARwwAAAAAAABUCwAAVAwAAAA/NQ==","file":"R11-Thu-Easy.fit"},{"id":"r11-sat","day":"Sat","date":"2027-03-13","kind":"parkrun","title":"Parkrun (easy)","miles":4.1,"opt":true,"flex":true,"note":"Easy, no racing.","steps":["0.6 mi warm-up","3.1 mi parkrun easy @ 8:30\u20139:15/mi","0.4 mi cool-down"],"fit":"DCDmUocBAAAuRklUQAAAAAAFAAEAAQKEAgKEAwSMBASGAAX/AAAAZGVlTJAqlkVAAAAaAAMEAQAGAoQIMgcAAQMAUjExIFNhdCBQYXJrcnVuIChlYXN5KQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAbAAf+AoQAMgcBAQACBIYDAQAEBIYHAQAAAABXYXJtLXVwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAExeQEAAgAAAAACQAAAGwAJ/gKEADIHAQEAAgSGAwEABASGBQSGBgSGBwEAAAEAUGFya3J1biBlYXN5AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB0ZwHAAAAAAAAVAsAAFQMAAAAQAAAGwAH/gKEADIHAQEAAgSGAwEABASGBwEAAAIAQ29vbC1kb3duAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABdvsAAAIAAAAAAxfO","file":"R11-Sat-Parkrun--easy-.fit"},{"id":"r11-sun","day":"Sun","date":"2027-03-14","kind":"long","title":"Long run","miles":13,"opt":false,"flex":false,"note":"Easy, then the last 2 mi steady.","steps":["11 mi easy @ 8:30\u20139:15/mi","2 mi steady @ 8:05\u20138:20/mi"],"fit":"DCDmUhkBAAAuRklUQAAAAAAFAAEAAQKEAgKEAwSMBASGAAX/AAAAZGVlTJAqlkVAAAAaAAMEAQAGAoQIMgcAAQIAUjExIFN1biBMb25nIHJ1bgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAbAAn+AoQAMgcBAQACBIYDAQAEBIYFBIYGBIYHAQAAAABFYXN5AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEmAxsAAAAAAABUCwAAVAwAAAAAAQBTdGVhZHkAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFN6QQAAAAAAACTDAAA9gwAAACF1g==","file":"R11-Sun-Long-run.fit"}]},{"n":12,"start":"2027-03-15","phase":"Build","note":"Cutback week.","sessions":[{"id":"r12-tue","day":"Tue","date":"2027-03-16","kind":"easy","title":"Easy + strides","miles":5.0,"opt":false,"flex":false,"note":"Easy run, then 4 relaxed strides of 20 seconds. Fast and tall, not sprinting.","steps":["4.2 mi easy @ 8:30\u20139:15/mi","4 \u00d7 (20 s stride @ 6:45\u20137:10/mi, 45 s easy)","0.3 mi cool-down"],"fit":"DCDmUu0BAAAuRklUQAAAAAAFAAEAAQKEAgKEAwSMBASGAAX/AAAAZGVlTJAqlkVAAAAaAAMEAQAGAoQIMgcAAQUAUjEyIFR1ZSBFYXN5ICsgc3RyaWRlcwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAbAAn+AoQAMgcBAQACBIYDAQAEBIYFBIYGBIYHAQAAAABFYXN5AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFUUAoAAAAAAABUCwAAVAwAAAAAAQBTdHJpZGUAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgTgAAAAAAAACfDgAAhg8AAAVAAAAbAAf+AoQAMgcBAQACBIYDAQAEBIYHAQAAAgBFYXN5AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADIrwAAAgAAAAAEQAAAGwAE/gKEAQEAAgSGBASGAAMABgEAAAAEAAAAQAAAGwAH/gKEADIHAQEAAgSGAwEABASGBwEAAAQAQ29vbC1kb3duAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABmLwAAAIAAAAAA3jW","file":"R12-Tue-Easy---strides.fit"},{"id":"r12-thu","day":"Thu","date":"2027-03-18","kind":"easy","title":"Easy","miles":4,"opt":false,"flex":false,"note":"Conversational. Slower is fine. The range is a ceiling more than a target.","steps":["4 mi easy @ 8:30\u20139:15/mi"],"fit":"DCDmUtEAAAAuRklUQAAAAAAFAAEAAQKEAgKEAwSMBASGAAX/AAAAZGVlTJAqlkVAAAAaAAMEAQAGAoQIMgcAAQEAUjEyIFRodSBFYXN5AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAbAAn+AoQAMgcBAQACBIYDAQAEBIYFBIYGBIYHAQAAAABFYXN5AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGa0gkAAAAAAABUCwAAVAwAAAAmvg==","file":"R12-Thu-Easy.fit"},{"id":"r12-sat","day":"Sat","date":"2027-03-20","kind":"parkrun","title":"Parkrun (easy)","miles":4.1,"opt":true,"flex":true,"note":"Easy, no racing.","steps":["0.6 mi warm-up","3.1 mi parkrun easy @ 8:30\u20139:15/mi","0.4 mi cool-down"],"fit":"DCDmUocBAAAuRklUQAAAAAAFAAEAAQKEAgKEAwSMBASGAAX/AAAAZGVlTJAqlkVAAAAaAAMEAQAGAoQIMgcAAQMAUjEyIFNhdCBQYXJrcnVuIChlYXN5KQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAbAAf+AoQAMgcBAQACBIYDAQAEBIYHAQAAAABXYXJtLXVwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAExeQEAAgAAAAACQAAAGwAJ/gKEADIHAQEAAgSGAwEABASGBQSGBgSGBwEAAAEAUGFya3J1biBlYXN5AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB0ZwHAAAAAAAAVAsAAFQMAAAAQAAAGwAH/gKEADIHAQEAAgSGAwEABASGBwEAAAIAQ29vbC1kb3duAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABdvsAAAIAAAAAA+Ig","file":"R12-Sat-Parkrun--easy-.fit"},{"id":"r12-sun","day":"Sun","date":"2027-03-21","kind":"long","title":"Long run","miles":9,"opt":false,"flex":false,"note":"Easy all the way.","steps":["9 mi easy @ 8:30\u20139:15/mi"],"fit":"DCDmUtEAAAAuRklUQAAAAAAFAAEAAQKEAgKEAwSMBASGAAX/AAAAZGVlTJAqlkVAAAAaAAMEAQAGAoQIMgcAAQEAUjEyIFN1biBMb25nIHJ1bgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAbAAn+AoQAMgcBAQACBIYDAQAEBIYFBIYGBIYHAQAAAABFYXN5AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHaGRYAAAAAAABUCwAAVAwAAACZlA==","file":"R12-Sun-Long-run.fit"}]},{"n":13,"start":"2027-03-22","phase":"Specific","note":"Specific phase. Long runs now finish at half-marathon pace.","sessions":[{"id":"r13-tue","day":"Tue","date":"2027-03-23","kind":"quality","title":"Threshold 25 min","miles":6.4,"opt":false,"flex":false,"note":"Steady threshold effort. Even the whole way.","steps":["1.5 mi warm-up","25 min threshold @ 7:20\u20137:30/mi","1.5 mi cool-down"],"fit":"DCDmUocBAAAuRklUQAAAAAAFAAEAAQKEAgKEAwSMBASGAAX/AAAAZGVlTJAqlkVAAAAaAAMEAQAGAoQIMgcAAQMAUjEzIFR1ZSBUaHJlc2hvbGQgMjUgbWluAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAbAAf+AoQAMgcBAQACBIYDAQAEBIYHAQAAAABXYXJtLXVwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH6rgMAAgAAAAACQAAAGwAJ/gKEADIHAQEAAgSGAwEABASGBQSGBgSGBwEAAAEAVGhyZXNob2xkAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAYOMWAAAAAAAA+A0AAEoOAAAFQAAAGwAH/gKEADIHAQEAAgSGAwEABASGBwEAAAIAQ29vbC1kb3duAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB+q4DAAIAAAAAA8Mp","file":"R13-Tue-Threshold-25-min.fit"},{"id":"r13-thu","day":"Thu","date":"2027-03-25","kind":"quality","title":"Intervals 5 \u00d7 800 m","miles":6.3,"opt":false,"flex":false,"note":"About 5k effort. The last rep should match the first.","steps":["1.5 mi warm-up","5 \u00d7 (0.5 mi 800 m @ 7:00\u20137:10/mi, 90 s jog)","1.5 mi cool-down"],"fit":"DCDmUgACAAAuRklUQAAAAAAFAAEAAQKEAgKEAwSMBASGAAX/AAAAZGVlTJAqlkVAAAAaAAMEAQAGAoQIMgcAAQUAUjEzIFRodSBJbnRlcnZhbHMgNSDDlyA4MDAgbQAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAbAAf+AoQAMgcBAQACBIYDAQAEBIYHAQAAAABXYXJtLXVwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH6rgMAAgAAAAACQAAAGwAJ/gKEADIHAQEAAgSGAwEABASGBQSGBgSGBwEAAAEAODAwIG0AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABUzoBAAAAAAAAnw4AAPgOAAAFQAAAGwAH/gKEADIHAQEAAgSGAwEABASGBwEAAAIASm9nAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAkF8BAAIAAAAABEAAABsABP4ChAEBAAIEhgQEhgADAAYBAAAABQAAAEAAABsAB/4ChAAyBwEBAAIEhgMBAAQEhgcBAAAEAENvb2wtZG93bgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAfquAwACAAAAAAPT6A==","file":"R13-Thu-Intervals-5---800-m.fit"},{"id":"r13-sat","day":"Sat","date":"2027-03-27","kind":"parkrun","title":"Parkrun (easy)","miles":4.1,"opt":true,"flex":true,"note":"Easy, no racing.","steps":["0.6 mi warm-up","3.1 mi parkrun easy @ 8:30\u20139:15/mi","0.4 mi cool-down"],"fit":"DCDmUocBAAAuRklUQAAAAAAFAAEAAQKEAgKEAwSMBASGAAX/AAAAZGVlTJAqlkVAAAAaAAMEAQAGAoQIMgcAAQMAUjEzIFNhdCBQYXJrcnVuIChlYXN5KQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAbAAf+AoQAMgcBAQACBIYDAQAEBIYHAQAAAABXYXJtLXVwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAExeQEAAgAAAAACQAAAGwAJ/gKEADIHAQEAAgSGAwEABASGBQSGBgSGBwEAAAEAUGFya3J1biBlYXN5AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB0ZwHAAAAAAAAVAsAAFQMAAAAQAAAGwAH/gKEADIHAQEAAgSGAwEABASGBwEAAAIAQ29vbC1kb3duAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABdvsAAAIAAAAAA7C6","file":"R13-Sat-Parkrun--easy-.fit"},{"id":"r13-sun","day":"Sun","date":"2027-03-28","kind":"long","title":"Long run","miles":13,"opt":false,"flex":false,"note":"Easy, then the last 3 mi at half-marathon pace. Practise fuelling: a gel every 40 minutes.","steps":["10 mi easy @ 8:30\u20139:15/mi","3 mi half pace @ 7:44\u20137:52/mi"],"fit":"DCDmUhkBAAAuRklUQAAAAAAFAAEAAQKEAgKEAwSMBASGAAX/AAAAZGVlTJAqlkVAAAAaAAMEAQAGAoQIMgcAAQIAUjEzIFN1biBMb25nIHJ1bgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAbAAn+AoQAMgcBAQACBIYDAQAEBIYFBIYGBIYHAQAAAABFYXN5AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGAjhgAAAAAAABUCwAAVAwAAAAAAQBIYWxmIHBhY2UAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHzXQcAAAAAAABSDQAAjA0AAAW26Q==","file":"R13-Sun-Long-run.fit"}]},{"n":14,"start":"2027-03-29","phase":"Specific","note":"10 mile test on Sunday. A lighter Tuesday.","sessions":[{"id":"r14-tue","day":"Tue","date":"2027-03-30","kind":"quality","title":"Threshold 3 \u00d7 1 mile","miles":6.5,"opt":false,"flex":false,"note":"","steps":["1.5 mi warm-up","3 \u00d7 (1 mi threshold @ 7:20\u20137:30/mi, 90 s jog)","1.5 mi cool-down"],"fit":"DCDmUgACAAAuRklUQAAAAAAFAAEAAQKEAgKEAwSMBASGAAX/AAAAZGVlTJAqlkVAAAAaAAMEAQAGAoQIMgcAAQUAUjE0IFR1ZSBUaHJlc2hvbGQgMyDDlyAxIG1pbGUAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAbAAf+AoQAMgcBAQACBIYDAQAEBIYHAQAAAABXYXJtLXVwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH6rgMAAgAAAAACQAAAGwAJ/gKEADIHAQEAAgSGAwEABASGBQSGBgSGBwEAAAEAVGhyZXNob2xkAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABpnQCAAAAAAAA+A0AAEoOAAAFQAAAGwAH/gKEADIHAQEAAgSGAwEABASGBwEAAAIASm9nAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAkF8BAAIAAAAABEAAABsABP4ChAEBAAIEhgQEhgADAAYBAAAAAwAAAEAAABsAB/4ChAAyBwEBAAIEhgMBAAQEhgcBAAAEAENvb2wtZG93bgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAfquAwACAAAAAAPf6g==","file":"R14-Tue-Threshold-3---1-mile.fit"},{"id":"r14-thu","day":"Thu","date":"2027-04-01","kind":"easy","title":"Easy","miles":4,"opt":false,"flex":false,"note":"Conversational. Slower is fine. The range is a ceiling more than a target.","steps":["4 mi easy @ 8:30\u20139:15/mi"],"fit":"DCDmUtEAAAAuRklUQAAAAAAFAAEAAQKEAgKEAwSMBASGAAX/AAAAZGVlTJAqlkVAAAAaAAMEAQAGAoQIMgcAAQEAUjE0IFRodSBFYXN5AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAbAAn+AoQAMgcBAQACBIYDAQAEBIYFBIYGBIYHAQAAAABFYXN5AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGa0gkAAAAAAABUCwAAVAwAAABZ8Q==","file":"R14-Thu-Easy.fit"},{"id":"r14-sat","day":"Sat","date":"2027-04-03","kind":"parkrun","title":"Parkrun (easy)","miles":4.1,"opt":true,"flex":true,"note":"Easy, no racing.","steps":["0.6 mi warm-up","3.1 mi parkrun easy @ 8:30\u20139:15/mi","0.4 mi cool-down"],"fit":"DCDmUocBAAAuRklUQAAAAAAFAAEAAQKEAgKEAwSMBASGAAX/AAAAZGVlTJAqlkVAAAAaAAMEAQAGAoQIMgcAAQMAUjE0IFNhdCBQYXJrcnVuIChlYXN5KQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAbAAf+AoQAMgcBAQACBIYDAQAEBIYHAQAAAABXYXJtLXVwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAExeQEAAgAAAAACQAAAGwAJ/gKEADIHAQEAAgSGAwEABASGBQSGBgSGBwEAAAEAUGFya3J1biBlYXN5AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB0ZwHAAAAAAAAVAsAAFQMAAAAQAAAGwAH/gKEADIHAQEAAgSGAwEABASGBwEAAAIAQ29vbC1kb3duAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABdvsAAAIAAAAAAwu9","file":"R14-Sat-Parkrun--easy-.fit"},{"id":"r14-sun","day":"Sun","date":"2027-04-04","kind":"test","title":"10 mile test","miles":11.5,"opt":false,"flex":false,"note":"Test 3. Ten miles at 7:35 to 7:45 a mile, about 76:30. If this goes well, 1:42 is on.","steps":["1 mi warm-up","10 mi 10 mile effort @ 7:35\u20137:45/mi","0.5 mi cool-down"],"fit":"DCDmUocBAAAuRklUQAAAAAAFAAEAAQKEAgKEAwSMBASGAAX/AAAAZGVlTJAqlkVAAAAaAAMEAQAGAoQIMgcAAQMAUjE0IFN1biAxMCBtaWxlIHRlc3QAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAbAAf+AoQAMgcBAQACBIYDAQAEBIYHAQAAAABXYXJtLXVwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGmdAIAAgAAAAACQAAAGwAJ/gKEADIHAQEAAgSGAwEABASGBQSGBgSGBwEAAAEAMTAgbWlsZSBlZmZvcnQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABgI4YAAAAAAAAhQ0AANENAAAFQAAAGwAH/gKEADIHAQEAAgSGAwEABASGBwEAAAIAQ29vbC1kb3duAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABUzoBAAIAAAAAA96S","file":"R14-Sun-10-mile-test.fit"}]},{"n":15,"start":"2027-04-05","phase":"Specific","note":"","sessions":[{"id":"r15-tue","day":"Tue","date":"2027-04-06","kind":"quality","title":"Threshold 3 \u00d7 1.5 miles","miles":7.6,"opt":false,"flex":false,"note":"","steps":["1.25 mi warm-up","3 \u00d7 (1.5 mi threshold @ 7:20\u20137:30/mi, 2 min jog)","1.25 mi cool-down"],"fit":"DCDmUgACAAAuRklUQAAAAAAFAAEAAQKEAgKEAwSMBASGAAX/AAAAZGVlTJAqlkVAAAAaAAMEAQAGAoQIMgcAAQUAUjE1IFR1ZSBUaHJlc2hvbGQgMyDDlyAxLjUgbWlsZXMAAAAAAAAAAAAAAAAAAAAAAABAAAAbAAf+AoQAMgcBAQACBIYDAQAEBIYHAQAAAABXYXJtLXVwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHQEQMAAgAAAAACQAAAGwAJ/gKEADIHAQEAAgSGAwEABASGBQSGBgSGBwEAAAEAVGhyZXNob2xkAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB+q4DAAAAAAAA+A0AAEoOAAAFQAAAGwAH/gKEADIHAQEAAgSGAwEABASGBwEAAAIASm9nAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwNQBAAIAAAAABEAAABsABP4ChAEBAAIEhgQEhgADAAYBAAAAAwAAAEAAABsAB/4ChAAyBwEBAAIEhgMBAAQEhgcBAAAEAENvb2wtZG93bgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAdARAwACAAAAAAP9lw==","file":"R15-Tue-Threshold-3---1-5-miles.fit"},{"id":"r15-thu","day":"Thu","date":"2027-04-08","kind":"quality","title":"Intervals 5 \u00d7 1 km","miles":6.9,"opt":false,"flex":false,"note":"About 5k effort. The last rep should match the first.","steps":["1.5 mi warm-up","5 \u00d7 (0.62 mi 1 km @ 6:55\u20137:05/mi, 90 s jog)","1.5 mi cool-down"],"fit":"DCDmUgACAAAuRklUQAAAAAAFAAEAAQKEAgKEAwSMBASGAAX/AAAAZGVlTJAqlkVAAAAaAAMEAQAGAoQIMgcAAQUAUjE1IFRodSBJbnRlcnZhbHMgNSDDlyAxIGttAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAbAAf+AoQAMgcBAQACBIYDAQAEBIYHAQAAAABXYXJtLXVwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH6rgMAAgAAAAACQAAAGwAJ/gKEADIHAQEAAgSGAwEABASGBQSGBgSGBwEAAAEAMSBrbQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABw4UBAAAAAAAAyw4AACYPAAAFQAAAGwAH/gKEADIHAQEAAgSGAwEABASGBwEAAAIASm9nAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAkF8BAAIAAAAABEAAABsABP4ChAEBAAIEhgQEhgADAAYBAAAABQAAAEAAABsAB/4ChAAyBwEBAAIEhgMBAAQEhgcBAAAEAENvb2wtZG93bgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAfquAwACAAAAAAPKXw==","file":"R15-Thu-Intervals-5---1-km.fit"},{"id":"r15-sat","day":"Sat","date":"2027-04-10","kind":"parkrun","title":"Parkrun (easy)","miles":4.1,"opt":true,"flex":true,"note":"Easy, no racing.","steps":["0.6 mi warm-up","3.1 mi parkrun easy @ 8:30\u20139:15/mi","0.4 mi cool-down"],"fit":"DCDmUocBAAAuRklUQAAAAAAFAAEAAQKEAgKEAwSMBASGAAX/AAAAZGVlTJAqlkVAAAAaAAMEAQAGAoQIMgcAAQMAUjE1IFNhdCBQYXJrcnVuIChlYXN5KQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAbAAf+AoQAMgcBAQACBIYDAQAEBIYHAQAAAABXYXJtLXVwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAExeQEAAgAAAAACQAAAGwAJ/gKEADIHAQEAAgSGAwEABASGBQSGBgSGBwEAAAEAUGFya3J1biBlYXN5AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB0ZwHAAAAAAAAVAsAAFQMAAAAQAAAGwAH/gKEADIHAQEAAgSGAwEABASGBwEAAAIAQ29vbC1kb3duAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABdvsAAAIAAAAAA1kn","file":"R15-Sat-Parkrun--easy-.fit"},{"id":"r15-sun","day":"Sun","date":"2027-04-11","kind":"long","title":"Long run","miles":14,"opt":false,"flex":false,"note":"Easy, then the last 4 mi at half-marathon pace. Practise fuelling: a gel every 40 minutes.","steps":["10 mi easy @ 8:30\u20139:15/mi","4 mi half pace @ 7:44\u20137:52/mi"],"fit":"DCDmUhkBAAAuRklUQAAAAAAFAAEAAQKEAgKEAwSMBASGAAX/AAAAZGVlTJAqlkVAAAAaAAMEAQAGAoQIMgcAAQIAUjE1IFN1biBMb25nIHJ1bgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAbAAn+AoQAMgcBAQACBIYDAQAEBIYFBIYGBIYHAQAAAABFYXN5AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGAjhgAAAAAAABUCwAAVAwAAAAAAQBIYWxmIHBhY2UAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGa0gkAAAAAAABSDQAAjA0AAAX0jA==","file":"R15-Sun-Long-run.fit"}]},{"n":16,"start":"2027-04-12","phase":"Specific","note":"The biggest week.","sessions":[{"id":"r16-tue","day":"Tue","date":"2027-04-13","kind":"quality","title":"Threshold 5 \u00d7 1 mile","miles":7.8,"opt":false,"flex":false,"note":"The key session of the plan. Short 60 second jogs, even splits.","steps":["1 mi warm-up","5 \u00d7 (1 mi threshold @ 7:20\u20137:30/mi, 60 s jog)","1.25 mi cool-down"],"fit":"DCDmUgACAAAuRklUQAAAAAAFAAEAAQKEAgKEAwSMBASGAAX/AAAAZGVlTJAqlkVAAAAaAAMEAQAGAoQIMgcAAQUAUjE2IFR1ZSBUaHJlc2hvbGQgNSDDlyAxIG1pbGUAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAbAAf+AoQAMgcBAQACBIYDAQAEBIYHAQAAAABXYXJtLXVwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGmdAIAAgAAAAACQAAAGwAJ/gKEADIHAQEAAgSGAwEABASGBQSGBgSGBwEAAAEAVGhyZXNob2xkAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABpnQCAAAAAAAA+A0AAEoOAAAFQAAAGwAH/gKEADIHAQEAAgSGAwEABASGBwEAAAIASm9nAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAYOoAAAIAAAAABEAAABsABP4ChAEBAAIEhgQEhgADAAYBAAAABQAAAEAAABsAB/4ChAAyBwEBAAIEhgMBAAQEhgcBAAAEAENvb2wtZG93bgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAdARAwACAAAAAAMc3g==","file":"R16-Tue-Threshold-5---1-mile.fit"},{"id":"r16-thu","day":"Thu","date":"2027-04-15","kind":"easy","title":"Easy","miles":5,"opt":false,"flex":false,"note":"Conversational. Slower is fine. The range is a ceiling more than a target.","steps":["5 mi easy @ 8:30\u20139:15/mi"],"fit":"DCDmUtEAAAAuRklUQAAAAAAFAAEAAQKEAgKEAwSMBASGAAX/AAAAZGVlTJAqlkVAAAAaAAMEAQAGAoQIMgcAAQEAUjE2IFRodSBFYXN5AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAbAAn+AoQAMgcBAQACBIYDAQAEBIYFBIYGBIYHAQAAAABFYXN5AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFARwwAAAAAAABUCwAAVAwAAAArxw==","file":"R16-Thu-Easy.fit"},{"id":"r16-sat","day":"Sat","date":"2027-04-17","kind":"parkrun","title":"Parkrun (easy)","miles":4.1,"opt":true,"flex":true,"note":"Easy, no racing.","steps":["0.6 mi warm-up","3.1 mi parkrun easy @ 8:30\u20139:15/mi","0.4 mi cool-down"],"fit":"DCDmUocBAAAuRklUQAAAAAAFAAEAAQKEAgKEAwSMBASGAAX/AAAAZGVlTJAqlkVAAAAaAAMEAQAGAoQIMgcAAQMAUjE2IFNhdCBQYXJrcnVuIChlYXN5KQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAbAAf+AoQAMgcBAQACBIYDAQAEBIYHAQAAAABXYXJtLXVwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAExeQEAAgAAAAACQAAAGwAJ/gKEADIHAQEAAgSGAwEABASGBQSGBgSGBwEAAAEAUGFya3J1biBlYXN5AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB0ZwHAAAAAAAAVAsAAFQMAAAAQAAAGwAH/gKEADIHAQEAAgSGAwEABASGBwEAAAIAQ29vbC1kb3duAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABdvsAAAIAAAAAA6zJ","file":"R16-Sat-Parkrun--easy-.fit"},{"id":"r16-sun","day":"Sun","date":"2027-04-18","kind":"long","title":"Long run","miles":13,"opt":false,"flex":false,"note":"Easy, then the last 5 mi at half-marathon pace. Practise fuelling: a gel every 40 minutes.","steps":["8 mi easy @ 8:30\u20139:15/mi","5 mi half pace @ 7:44\u20137:52/mi"],"fit":"DCDmUhkBAAAuRklUQAAAAAAFAAEAAQKEAgKEAwSMBASGAAX/AAAAZGVlTJAqlkVAAAAaAAMEAQAGAoQIMgcAAQIAUjE2IFN1biBMb25nIHJ1bgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAbAAn+AoQAMgcBAQACBIYDAQAEBIYFBIYGBIYHAQAAAABFYXN5AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEzpRMAAAAAAABUCwAAVAwAAAAAAQBIYWxmIHBhY2UAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFARwwAAAAAAABSDQAAjA0AAAWGtA==","file":"R16-Sun-Long-run.fit"}]},{"n":17,"start":"2027-04-19","phase":"Specific","note":"Last full week. Volume starts to come down.","sessions":[{"id":"r17-tue","day":"Tue","date":"2027-04-20","kind":"quality","title":"Threshold 20 min","miles":5.7,"opt":false,"flex":false,"note":"Steady threshold effort. Even the whole way.","steps":["1.5 mi warm-up","20 min threshold @ 7:20\u20137:30/mi","1.5 mi cool-down"],"fit":"DCDmUocBAAAuRklUQAAAAAAFAAEAAQKEAgKEAwSMBASGAAX/AAAAZGVlTJAqlkVAAAAaAAMEAQAGAoQIMgcAAQMAUjE3IFR1ZSBUaHJlc2hvbGQgMjAgbWluAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAbAAf+AoQAMgcBAQACBIYDAQAEBIYHAQAAAABXYXJtLXVwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH6rgMAAgAAAAACQAAAGwAJ/gKEADIHAQEAAgSGAwEABASGBQSGBgSGBwEAAAEAVGhyZXNob2xkAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgE8SAAAAAAAA+A0AAEoOAAAFQAAAGwAH/gKEADIHAQEAAgSGAwEABASGBwEAAAIAQ29vbC1kb3duAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB+q4DAAIAAAAAA607","file":"R17-Tue-Threshold-20-min.fit"},{"id":"r17-thu","day":"Thu","date":"2027-04-22","kind":"easy","title":"Easy","miles":4.5,"opt":false,"flex":false,"note":"Conversational. Slower is fine. The range is a ceiling more than a target.","steps":["4.5 mi easy @ 8:30\u20139:15/mi"],"fit":"DCDmUtEAAAAuRklUQAAAAAAFAAEAAQKEAgKEAwSMBASGAAX/AAAAZGVlTJAqlkVAAAAaAAMEAQAGAoQIMgcAAQEAUjE3IFRodSBFYXN5AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAbAAn+AoQAMgcBAQACBIYDAQAEBIYFBIYGBIYHAQAAAABFYXN5AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHtDAsAAAAAAABUCwAAVAwAAAD0Iw==","file":"R17-Thu-Easy.fit"},{"id":"r17-sat","day":"Sat","date":"2027-04-24","kind":"parkrun","title":"Parkrun (easy)","miles":4.1,"opt":true,"flex":true,"note":"Easy, no racing.","steps":["0.6 mi warm-up","3.1 mi parkrun easy @ 8:30\u20139:15/mi","0.4 mi cool-down"],"fit":"DCDmUocBAAAuRklUQAAAAAAFAAEAAQKEAgKEAwSMBASGAAX/AAAAZGVlTJAqlkVAAAAaAAMEAQAGAoQIMgcAAQMAUjE3IFNhdCBQYXJrcnVuIChlYXN5KQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAbAAf+AoQAMgcBAQACBIYDAQAEBIYHAQAAAABXYXJtLXVwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAExeQEAAgAAAAACQAAAGwAJ/gKEADIHAQEAAgSGAwEABASGBQSGBgSGBwEAAAEAUGFya3J1biBlYXN5AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB0ZwHAAAAAAAAVAsAAFQMAAAAQAAAGwAH/gKEADIHAQEAAgSGAwEABASGBwEAAAIAQ29vbC1kb3duAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABdvsAAAIAAAAAA/5T","file":"R17-Sat-Parkrun--easy-.fit"},{"id":"r17-sun","day":"Sun","date":"2027-04-25","kind":"long","title":"Long run","miles":11,"opt":false,"flex":false,"note":"Easy, then the last 3 mi at half-marathon pace. Practise fuelling: a gel every 40 minutes.","steps":["8 mi easy @ 8:30\u20139:15/mi","3 mi half pace @ 7:44\u20137:52/mi"],"fit":"DCDmUhkBAAAuRklUQAAAAAAFAAEAAQKEAgKEAwSMBASGAAX/AAAAZGVlTJAqlkVAAAAaAAMEAQAGAoQIMgcAAQIAUjE3IFN1biBMb25nIHJ1bgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAbAAn+AoQAMgcBAQACBIYDAQAEBIYFBIYGBIYHAQAAAABFYXN5AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEzpRMAAAAAAABUCwAAVAwAAAAAAQBIYWxmIHBhY2UAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHzXQcAAAAAAABSDQAAjA0AAAUn3A==","file":"R17-Sun-Long-run.fit"}]},{"n":18,"start":"2027-04-26","phase":"Taper","note":"Taper. Less running, same sharpness.","sessions":[{"id":"r18-tue","day":"Tue","date":"2027-04-27","kind":"quality","title":"Half pace 3 \u00d7 1 mile","miles":6.0,"opt":false,"flex":false,"note":"Race pace practice. It should feel controlled.","steps":["1.5 mi warm-up","3 \u00d7 (1 mi half pace @ 7:44\u20137:52/mi, 90 s jog)","1 mi cool-down"],"fit":"DCDmUgACAAAuRklUQAAAAAAFAAEAAQKEAgKEAwSMBASGAAX/AAAAZGVlTJAqlkVAAAAaAAMEAQAGAoQIMgcAAQUAUjE4IFR1ZSBIYWxmIHBhY2UgMyDDlyAxIG1pbGUAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAbAAf+AoQAMgcBAQACBIYDAQAEBIYHAQAAAABXYXJtLXVwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH6rgMAAgAAAAACQAAAGwAJ/gKEADIHAQEAAgSGAwEABASGBQSGBgSGBwEAAAEASGFsZiBwYWNlAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABpnQCAAAAAAAAUg0AAIwNAAAFQAAAGwAH/gKEADIHAQEAAgSGAwEABASGBwEAAAIASm9nAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAkF8BAAIAAAAABEAAABsABP4ChAEBAAIEhgQEhgADAAYBAAAAAwAAAEAAABsAB/4ChAAyBwEBAAIEhgMBAAQEhgcBAAAEAENvb2wtZG93bgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAaZ0AgACAAAAAAMMvQ==","file":"R18-Tue-Half-pace-3---1-mile.fit"},{"id":"r18-thu","day":"Thu","date":"2027-04-29","kind":"easy","title":"Easy","miles":4,"opt":false,"flex":false,"note":"Conversational. Slower is fine. The range is a ceiling more than a target.","steps":["4 mi easy @ 8:30\u20139:15/mi"],"fit":"DCDmUtEAAAAuRklUQAAAAAAFAAEAAQKEAgKEAwSMBASGAAX/AAAAZGVlTJAqlkVAAAAaAAMEAQAGAoQIMgcAAQEAUjE4IFRodSBFYXN5AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAbAAn+AoQAMgcBAQACBIYDAQAEBIYFBIYGBIYHAQAAAABFYXN5AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGa0gkAAAAAAABUCwAAVAwAAACnbw==","file":"R18-Thu-Easy.fit"},{"id":"r18-sat","day":"Sat","date":"2027-05-01","kind":"parkrun","title":"Parkrun (easy)","miles":4.1,"opt":true,"flex":true,"note":"Easy, no racing.","steps":["0.6 mi warm-up","3.1 mi parkrun easy @ 8:30\u20139:15/mi","0.4 mi cool-down"],"fit":"DCDmUocBAAAuRklUQAAAAAAFAAEAAQKEAgKEAwSMBASGAAX/AAAAZGVlTJAqlkVAAAAaAAMEAQAGAoQIMgcAAQMAUjE4IFNhdCBQYXJrcnVuIChlYXN5KQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAbAAf+AoQAMgcBAQACBIYDAQAEBIYHAQAAAABXYXJtLXVwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAExeQEAAgAAAAACQAAAGwAJ/gKEADIHAQEAAgSGAwEABASGBQSGBgSGBwEAAAEAUGFya3J1biBlYXN5AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB0ZwHAAAAAAAAVAsAAFQMAAAAQAAAGwAH/gKEADIHAQEAAgSGAwEABASGBwEAAAIAQ29vbC1kb3duAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABdvsAAAIAAAAAA9rG","file":"R18-Sat-Parkrun--easy-.fit"},{"id":"r18-sun","day":"Sun","date":"2027-05-02","kind":"long","title":"Long run","miles":9,"opt":false,"flex":false,"note":"Easy all the way.","steps":["9 mi easy @ 8:30\u20139:15/mi"],"fit":"DCDmUtEAAAAuRklUQAAAAAAFAAEAAQKEAgKEAwSMBASGAAX/AAAAZGVlTJAqlkVAAAAaAAMEAQAGAoQIMgcAAQEAUjE4IFN1biBMb25nIHJ1bgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAbAAn+AoQAMgcBAQACBIYDAQAEBIYFBIYGBIYHAQAAAABFYXN5AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHaGRYAAAAAAABUCwAAVAwAAAAYRQ==","file":"R18-Sun-Long-run.fit"}]},{"n":19,"start":"2027-05-03","phase":"Taper","note":"Race week. Arrive fresh.","sessions":[{"id":"r19-tue","day":"Tue","date":"2027-05-04","kind":"easy","title":"Easy + strides","miles":4.0,"opt":false,"flex":false,"note":"Easy run, then 4 relaxed strides of 20 seconds. Fast and tall, not sprinting.","steps":["3.2 mi easy @ 8:30\u20139:15/mi","4 \u00d7 (20 s stride @ 6:45\u20137:10/mi, 45 s easy)","0.3 mi cool-down"],"fit":"DCDmUu0BAAAuRklUQAAAAAAFAAEAAQKEAgKEAwSMBASGAAX/AAAAZGVlTJAqlkVAAAAaAAMEAQAGAoQIMgcAAQUAUjE5IFR1ZSBFYXN5ICsgc3RyaWRlcwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAbAAn+AoQAMgcBAQACBIYDAQAEBIYFBIYGBIYHAQAAAABFYXN5AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGu2wcAAAAAAABUCwAAVAwAAAAAAQBTdHJpZGUAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgTgAAAAAAAACfDgAAhg8AAAVAAAAbAAf+AoQAMgcBAQACBIYDAQAEBIYHAQAAAgBFYXN5AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADIrwAAAgAAAAAEQAAAGwAE/gKEAQEAAgSGBASGAAMABgEAAAAEAAAAQAAAGwAH/gKEADIHAQEAAgSGAwEABASGBwEAAAQAQ29vbC1kb3duAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABmLwAAAIAAAAAAxzo","file":"R19-Tue-Easy---strides.fit"},{"id":"r19-thu","day":"Thu","date":"2027-05-06","kind":"easy","title":"Easy","miles":3,"opt":false,"flex":false,"note":"Conversational. Slower is fine. The range is a ceiling more than a target.","steps":["3 mi easy @ 8:30\u20139:15/mi"],"fit":"DCDmUtEAAAAuRklUQAAAAAAFAAEAAQKEAgKEAwSMBASGAAX/AAAAZGVlTJAqlkVAAAAaAAMEAQAGAoQIMgcAAQEAUjE5IFRodSBFYXN5AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAbAAn+AoQAMgcBAQACBIYDAQAEBIYFBIYGBIYHAQAAAABFYXN5AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHzXQcAAAAAAABUCwAAVAwAAADRLQ==","file":"R19-Thu-Easy.fit"},{"id":"r19-sat","day":"Sat","date":"2027-05-08","kind":"easy","title":"Shakeout","miles":1.5,"opt":true,"flex":false,"note":"Optional. Ten easy minutes and a few strides. Or rest.","steps":["1.5 mi easy @ 8:30\u20139:15/mi"],"fit":"DCDmUtEAAAAuRklUQAAAAAAFAAEAAQKEAgKEAwSMBASGAAX/AAAAZGVlTJAqlkVAAAAaAAMEAQAGAoQIMgcAAQEAUjE5IFNhdCBTaGFrZW91dAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAbAAn+AoQAMgcBAQACBIYDAQAEBIYFBIYGBIYHAQAAAABFYXN5AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH6rgMAAAAAAABUCwAAVAwAAABb8A==","file":"R19-Sat-Shakeout.fit"},{"id":"r19-sun","day":"Sun","date":"2027-05-09","kind":"race","title":"Leeds Half Marathon","miles":13.6,"opt":false,"flex":false,"note":"Race day. First three miles at 7:50 to 8:00, then settle at 7:44 to 7:52.","steps":["0.5 mi warm-up","13.1 mi half marathon @ 7:44\u20137:52/mi"],"fit":"DCDmUiwBAAAuRklUQAAAAAAFAAEAAQKEAgKEAwSMBASGAAX/AAAAZGVlTJAqlkVAAAAaAAMEAQAGAoQIMgcAAQIAUjE5IFN1biBMZWVkcyBIYWxmIE1hcmF0aG9uAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAbAAf+AoQAMgcBAQACBIYDAQAEBIYHAQAAAABXYXJtLXVwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFTOgEAAgAAAAACQAAAGwAJ/gKEADIHAQEAAgSGAwEABASGBQSGBgSGBwEAAAEASGFsZiBtYXJhdGhvbgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABUSsgAAAAAAAAUg0AAIwNAAAF4aY=","file":"R19-Sun-Leeds-Half-Marathon.fit"}]}]};
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const KIND = { easy: 'Easy', quality: 'Quality', long: 'Long run', parkrun: 'Parkrun', test: 'Test', race: 'Race day' };
+const DAY_MS = 86400000;
+
+const pd = (s) => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+const iso = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const dm = (d) => d.getDate() + ' ' + MON[d.getMonth()];
+const dlong = (d) => DOW[d.getDay()] + ' ' + dm(d);
+
+const today = new Date(); today.setHours(0, 0, 0, 0);
+const todayISO = iso(today);
+const startD = pd(PLAN.start), raceD = pd(PLAN.race);
+function weekOfDate(d) {
+  const w = Math.floor((d - startD) / DAY_MS / 7) + 1;
+  return Math.min(PLAN.weeks.length, Math.max(1, w));
+}
+
+const state = { tab: 'week', week: weekOfDate(today), log: {}, backend: 'local', coll: null, dl: null };
+const sessionsAll = PLAN.weeks.flatMap((w) => w.sessions);
+const byId = Object.fromEntries(sessionsAll.map((s) => [s.id, s]));
+
+/* ---------- storage: db when available, localStorage otherwise ---------- */
+const LS_KEY = 'leeds-half-plan-log';
+function lsRead() { try { return JSON.parse(localStorage.getItem(LS_KEY) || '{}') || {}; } catch (e) { return {}; } }
+function lsWrite() { try { localStorage.setItem(LS_KEY, JSON.stringify(state.log)); } catch (e) { /* storage blocked */ } }
+state.log = lsRead();
+
+const queue = {};
+function persist(id) {
+  if (state.backend !== 'db') { lsWrite(); return; }
+  const rec = state.log[id];
+  queue[id] = (queue[id] || Promise.resolve()).then(async () => {
+    try {
+      const ref = state.coll.doc(id);
+      if (rec) await ref.set(rec); else await ref.delete();
+    } catch (e) { toast('Could not save that. Check your connection and try again.'); }
+  });
+}
+function setDone(id, done) {
+  if (done) state.log[id] = { done: true, miles: state.log[id] ? state.log[id].miles : null, time: state.log[id] ? state.log[id].time || null : null, at: Date.now() };
+  else delete state.log[id];
+  cue(id, done);
+  persist(id); render();
+}
+function setMiles(id, val) {
+  const n = parseFloat(val) / (state.unit === 'km' ? KM : 1);
+  state.log[id] = { done: true, miles: isNaN(n) ? null : Math.round(n * 10) / 10, time: state.log[id] ? state.log[id].time || null : null, at: Date.now() };
+  persist(id); render(false);
+}
+
+async function initCaps() {
+  const claude = window.claude;
+  if (!claude || !claude.use) return;
+  try {
+    const [user, db] = await Promise.all([claude.use('user'), claude.use('db')]);
+    if (user && db) {
+      const uid = await user.id();
+      if (uid) {
+        const coll = db.collection('data/users/' + uid);
+        const local = state.log;
+        state.coll = coll; state.backend = 'db';
+        coll.onSnapshot((snap) => {
+          const next = {};
+          snap.docs.forEach((d) => { const v = d.data(); if (v && v.done && byId[d.id]) next[d.id] = v; });
+          state.log = next; render(false);
+        }, () => { state.backend = 'local'; state.log = local; render(false); });
+      }
+    }
+  } catch (e) { /* stay on local storage */ }
+  try {
+    state.dl = await claude.use('downloads');
+    render(false);
+  } catch (e) { state.dl = null; }
+}
+
+/* ---------- downloads ---------- */
+const b64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+async function saveZip(filename, list) {
+  if (!state.dl || typeof JSZip === 'undefined') { toast('Saving files is not available in this view.'); return; }
+  try {
+    const zip = new JSZip();
+    list.forEach((s) => zip.file(s.file, b64(s.fit)));
+    const blob = await zip.generateAsync({ type: 'blob' });
+    await state.dl.save({ filename, data: blob });
+    toast('Saved ' + filename + '. Unzip it, then import the .fit files.');
+  } catch (e) {
+    if (e && e.code === 'declined') return;
+    toast('Could not save the file. Try again.');
+  }
+}
+
+let toastT;
+function toast(msg) {
+  const t = $('#toast'); t.textContent = msg; t.hidden = false;
+  clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, 4500);
+}
+
+/* ---------- runs a week ---------- */
+const RUNS = { three: 'Three', ramp: 'Ramp to four', step: 'Step to four', four: 'Four' };
+const RUNS_HELP = { three: 'Tue, Thu and Sun count. Saturday parkrun stays optional all the way.', ramp: 'Saturday counts every other week from week 4, then every week from week 8.', step: 'Three runs until week 6. Saturday counts every week from week 7.', four: 'Saturday counts as a key run from week 1.' };
+try { state.runs = RUNS[localStorage.getItem('lhp-runs')] ? localStorage.getItem('lhp-runs') : 'three'; } catch (e) { state.runs = 'three'; }
+const wkNum = (s) => +s.id.slice(1, 3);
+function fourWeek(n) {
+  if (state.runs === 'four') return true;
+  if (state.runs === 'step') return n >= 7;
+  if (state.runs === 'ramp') return n >= 8 || (n >= 4 && n % 2 === 0);
+  return false;
+}
+const isOpt = (s) => s.opt && !(s.flex && fourWeek(wkNum(s)));
+const wkCore = (w) => w.sessions.reduce((a, s) => a + (isOpt(s) ? 0 : s.miles), 0);
+const wkTotal = (w) => w.sessions.reduce((a, s) => a + s.miles, 0);
+
+/* ---------- units, points, estimate ---------- */
+try { state.unit = localStorage.getItem('lhp-unit') === 'km' ? 'km' : 'mi'; } catch (e) { state.unit = 'mi'; }
+const KM = 1.609344;
+const U = () => state.unit;
+const dist = (mi) => (state.unit === 'km' ? mi * KM : mi).toFixed(1);
+const mmss = (sec) => { sec = Math.round(sec); return Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0'); };
+const hmm = (sec) => { const m = Math.round(sec / 60); return Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0'); };
+const toSec = (t) => { const p = String(t || '').trim().split(':').map(Number); if (p.length < 2 || p.length > 3 || p.some(isNaN)) return null; return p.reduce((a, b) => a * 60 + b, 0); };
+function conv(text) {
+  if (state.unit !== 'km') return text;
+  return text
+    .replace(/(\d+):(\d\d)–(\d+):(\d\d)\/mi/g, (m, a, b, c, d) => mmss((a * 60 + +b) / KM) + '–' + mmss((c * 60 + +d) / KM) + '/km')
+    .replace(/(\d+(?:\.\d+)?) mi\b/g, (m, a) => (a * KM).toFixed(1) + ' km');
+}
+const MULT = { quality: 1.5, long: 1.25, test: 1.5, race: 2 };
+const pts = (s) => { const r = state.log[s.id]; const mi = r && r.miles != null ? r.miles : s.miles; return Math.round(mi * 10 * (MULT[s.kind] || 1)); };
+const LVL = (L) => 50 * (L - 1) * (L + 4);
+function score() {
+  let p = 0, bonus = 0;
+  sessionsAll.forEach((s) => { if (isDone(s.id)) p += pts(s); });
+  PLAN.weeks.forEach((w) => { const req = w.sessions.filter((s) => !isOpt(s)); if (req.length && req.every((s) => isDone(s.id))) bonus += 50; });
+  const total = p + bonus; let lvl = 1;
+  while (lvl < 10 && total >= LVL(lvl + 1)) lvl++;
+  return { total, bonus, lvl, lo: LVL(lvl), hi: lvl < 10 ? LVL(lvl + 1) : null };
+}
+const BASE = 108 * 60, GOAL = 102 * 60, HALF = 13.109;
+const testMi = (s) => /10k/i.test(s.title) ? 6.214 : /10.?mi|ten/i.test(s.title) ? 10 : /parkrun|5k/i.test(s.title) ? 3.107 : null;
+function estimate() {
+  let sec = BASE, from = 'Starting from 1:48, where you are now. No test result yet.';
+  sessionsAll.filter((s) => s.kind === 'test' && isDone(s.id) && state.log[s.id].time).sort((a, b) => (a.date < b.date ? -1 : 1)).forEach((s) => {
+    const t = toSec(state.log[s.id].time), d = testMi(s);
+    if (t && d) { sec = t * Math.pow(HALF / d, 1.06); from = 'From your ' + s.title.toLowerCase() + ' of ' + state.log[s.id].time + '.'; }
+  });
+  const since = new Date(today.getTime() - 42 * DAY_MS);
+  const recent = sessionsAll.filter((s) => !isOpt(s) && s.kind !== 'race' && pd(s.date) < today && pd(s.date) >= since);
+  const missed = recent.filter((s) => !isDone(s.id)).length;
+  const pen = Math.min(180, missed * 15);
+  return { sec: sec + pen, from, missed, recent: recent.length, pen };
+}
+function cue(id, done) {
+  state.flash = id; setTimeout(() => { state.flash = null; }, 900);
+  const s = byId[id]; if (!s) return;
+  if (!done) { toast('Removed from your log.'); return; }
+  const sc = score(), w = PLAN.weeks[wkNum(s) - 1];
+  const full = w.sessions.filter((x) => !isOpt(x)).every((x) => isDone(x.id));
+  toast('Logged. +' + pts(s) + ' points.' + (full ? ' Week complete, +50.' : '') + (sc.hi ? ' ' + (sc.hi - sc.total) + ' to Level ' + (sc.lvl + 1) + '.' : ''));
+}
+function setTime(id, val) {
+  const r = state.log[id]; if (!r) return;
+  r.time = String(val || '').trim() || null; r.at = Date.now();
+  state.flash = id; setTimeout(() => { state.flash = null; }, 900);
+  toast(toSec(r.time) ? 'Time saved. The dial has moved.' : 'Enter the time as minutes and seconds, like 22:45.');
+  persist(id); render(false);
+}
+function hero() {
+  const days = Math.max(0, Math.round((raceD - today) / DAY_MS));
+  const e = estimate(), sc = score(), t = totals();
+  const cur = weekOfDate(today), wk = PLAN.weeks[cur - 1];
+  const lo = 111 * 60, hi = 99 * 60;
+  const f = Math.max(0, Math.min(1, (lo - e.sec) / (lo - hi)));
+  const pt = (fr, r) => { const a = Math.PI - fr * Math.PI; return [(170 + r * Math.cos(a)).toFixed(1), (176 - r * Math.sin(a)).toFixed(1)]; };
+  let ticks = '';
+  for (let i = 0; i <= 40; i++) {
+    const major = i % 5 === 0, a = pt(i / 40, major ? 144 : 148), b = pt(i / 40, 153);
+    ticks += `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${i / 40 <= f ? '#f5c21b' : '#3a4a6e'}" stroke-width="${major ? 2 : 1}" stroke-linecap="round"/>`;
+  }
+  const k = pt(f, 130), g = pt((lo - GOAL) / (lo - hi), 130);
+  const gap = e.sec - GOAL;
+  const gapB = gap > 30 ? mmss(gap) : gap < -30 ? mmss(-gap) : '0:00';
+  const gapL = gap > 30 ? 'to find by race day' : gap < -30 ? 'inside your goal' : 'on goal pace';
+  const filled = sc.hi ? Math.floor((sc.total - sc.lo) / (sc.hi - sc.lo) * 10) : 10;
+  let segs = '';
+  for (let i = 0; i < 10; i++) segs += `<i class="${i < filled ? 'on' : ''}"></i>`;
+  const why = e.from + (e.missed ? ' ' + e.missed + ' of ' + e.recent + ' key sessions in the last six weeks not ticked, which adds ' + mmss(e.pen) + '.' : '');
+  return `<div class="hb ${state.flash ? 'flash' : ''}">
+    <div class="hb-top"><span><b style="color:#f5c21b;letter-spacing:.14em">Onpace</b> · Leeds Half · ${days} ${days === 1 ? 'day' : 'days'} to go</span>
+      <span class="unit"><button data-a="unit" data-u="mi" aria-pressed="${state.unit === 'mi'}">mi</button><button data-a="unit" data-u="km" aria-pressed="${state.unit === 'km'}">km</button></span></div>
+    <div class="dial">
+      <svg viewBox="0 0 340 196" role="img" aria-label="On track for ${hmm(e.sec)} against a goal of 1:42">${ticks}
+        <path d="M40 176 A130 130 0 0 1 300 176" fill="none" stroke="#1c2947" stroke-width="10" stroke-linecap="round"/>
+        <path d="M40 176 A130 130 0 0 1 ${k[0]} ${k[1]}" fill="none" stroke="#f5c21b" stroke-width="10" stroke-linecap="round"/>
+        <circle cx="${g[0]}" cy="${g[1]}" r="7" fill="#0a1428" stroke="#e8edf8" stroke-width="2.5"/>
+        <circle cx="${k[0]}" cy="${k[1]}" r="9" fill="#f5c21b" stroke="#0a1428" stroke-width="4"/>
+      </svg>
+      <div class="dial-c"><span>On track for</span><b>${hmm(e.sec)}</b></div>
+      <span class="dl l">1:51</span><span class="dl r">1:39</span><span class="dl g">goal 1:42</span>
+    </div>
+    <p class="hb-why">${esc(why)}</p>
+    <div class="hb-stats">
+      <div><b>${gapB}</b><span>${gapL}</span></div>
+      <div><b>${t.doneReq} / ${t.req}</b><span>key sessions</span></div>
+      <div><b class="y">${sc.total.toLocaleString('en-GB')}</b><span>points</span></div>
+    </div>
+  </div>
+  <div class="lvl">
+    <div class="lvl-h"><b>Level ${sc.lvl}</b><span class="mono">${sc.hi ? (sc.hi - sc.total) + ' points to Level ' + (sc.lvl + 1) : 'Top level'} · week ${cur} of ${PLAN.weeks.length} · ${esc(wk.phase)}</span></div>
+    <div class="segs" aria-hidden="true">${segs}</div>
+  </div>`;
+}
+
+/* ---------- rendering ---------- */
+const paceWrap = (t) => esc(t).replace(/(\d+:\d\d–\d+:\d\d\/(?:mi|km))/g, '<span class="pace">$1</span>');
+const isDone = (id) => !!(state.log[id] && state.log[id].done);
+
+function sessionCard(s) {
+  const d = pd(s.date), done = isDone(s.id), rec = state.log[s.id];
+  const isToday = s.date === todayISO;
+  return `<article class="card ${done ? 'done' : ''} ${state.flash === s.id ? 'flash' : ''}" id="s-${s.id}">
+    <div class="head">
+      <div class="when"><span>${dlong(d)}</span>${s.day === 'Tue' ? '<span>or Mon / Wed</span>' : ''}<span class="pill k-${s.kind}">${KIND[s.kind]}</span>${isOpt(s) ? '<span>Optional</span>' : ''}${isToday ? '<span class="today">Today</span>' : ''}</div>
+      <div class="miles">${dist(s.miles)}<small>${U()}</small><span class="pts ${done ? 'got' : ''}">${done ? '+' : ''}${pts(s)} pts</span></div>
+    </div>
+    <h3>${esc(s.title)}</h3>
+    <ul class="steps">${s.steps.map((x) => `<li>${paceWrap(conv(x))}</li>`).join('')}</ul>
+    ${s.note ? `<p class="note">${esc(s.note)}</p>` : ''}
+    <div class="actions">
+      <button class="btn ${done ? 'on' : 'primary'}" data-a="toggle" data-id="${s.id}" aria-pressed="${done}">${done ? 'Logged · undo' : 'Log this run'}</button>
+      ${done ? `<label class="milesin">Actual <input type="number" inputmode="decimal" step="0.1" min="0" id="m-${s.id}" data-a="miles" data-id="${s.id}" value="${rec && rec.miles != null ? (state.unit === 'km' ? (rec.miles * KM).toFixed(1) : rec.miles) : ''}" placeholder="${dist(s.miles)}"> ${U()}</label>${s.kind === 'test' || s.kind === 'race' ? `<label class="milesin">Time <input type="text" inputmode="numeric" data-a="time" data-id="${s.id}" value="${rec && rec.time ? esc(rec.time) : ''}" placeholder="mm:ss"></label>` : ''}` : ''}
+      <button class="btn" data-a="dl" data-id="${s.id}" ${state.dl ? '' : 'hidden'}>Garmin file</button>
+    </div>
+  </article>`;
+}
+
+function weekView() {
+  const wk = PLAN.weeks[state.week - 1];
+  const s0 = pd(wk.start), s1 = new Date(s0.getTime() + 6 * DAY_MS);
+  const cur = weekOfDate(today);
+  const range = s0.getMonth() === s1.getMonth() ? s0.getDate() + '–' + dm(s1) : dm(s0) + ' – ' + dm(s1);
+  const extra = wkTotal(wk) > wkCore(wk) ? ` core, up to ${dist(wkTotal(wk))} ${U()} with parkrun` : '';
+  return `<section class="sessions-wrap" style="display:grid;gap:14px">
+    <div class="weeknav">
+      <button class="iconbtn" data-a="prev" aria-label="Previous week" ${state.week <= 1 ? 'disabled' : ''}>&#8249;</button>
+      <div class="mid"><h2>Week ${wk.n}</h2><span class="sub">${range} · ${wk.phase}${wk.n === cur ? ' · this week' : ''}</span></div>
+      <button class="iconbtn" data-a="next" aria-label="Next week" ${state.week >= PLAN.weeks.length ? 'disabled' : ''}>&#8250;</button>
+    </div>
+    <div class="weekmeta">
+      <span class="mono sub">${dist(wkCore(wk))} ${U()}${extra}</span>
+      <span style="display:flex;gap:8px;flex-wrap:wrap">
+        ${state.week !== cur ? '<button class="btn" data-a="thisweek">Go to this week</button>' : ''}
+        <button class="btn" data-a="weekdl" ${state.dl ? '' : 'hidden'}>Save week for Garmin</button>
+      </span>
+    </div>
+    ${wk.note ? `<p class="weeknote">${esc(wk.note)}</p>` : ''}
+    <div class="sessions">${wk.sessions.map(sessionCard).join('')}</div>
+  </section>`;
+}
+
+function totals() {
+  const req = sessionsAll.filter((s) => !isOpt(s));
+  const doneReq = req.filter((s) => isDone(s.id)).length;
+  let miles = 0, doneAll = 0;
+  sessionsAll.forEach((s) => { if (isDone(s.id)) { doneAll++; const r = state.log[s.id]; miles += r.miles != null ? r.miles : s.miles; } });
+  return { req: req.length, doneReq, miles, doneAll };
+}
+
+function planView() {
+  const t = totals();
+  const cur = weekOfDate(today);
+  const maxM = 36;
+  const sel = PLAN.weeks[state.week - 1];
+  const cols = PLAN.weeks.map((w) => {
+    const cut = /cutback/i.test(w.note);
+    const core = Math.round(wkCore(w) / maxM * 100), opt = Math.round((wkTotal(w) - wkCore(w)) / maxM * 100);
+    return `<button class="col ${cut ? 'cut' : ''} ${w.n === cur ? 'cur' : ''} ${w.n === state.week ? 'sel' : ''}" data-a="goto" data-n="${w.n}" aria-label="Week ${w.n}, ${wkCore(w).toFixed(0)} miles">
+      ${opt > 0 ? `<span class="opt" style="height:${opt}%"></span>` : ''}<span class="core" style="height:${core}%"></span></button>`;
+  }).join('');
+  const marks = sessionsAll.filter((s) => s.kind === 'test' || s.kind === 'race');
+  return `<section style="display:grid;gap:14px">
+    <div class="panel">
+      <div><h2>Weekly miles</h2><p class="sub">Tap a bar to see that week below. Weeks 1 to 19, 28 Dec to 9 May.</p></div>
+      <div class="chart" role="group" aria-label="Weekly mileage">${cols}</div>
+      <div class="phases"><span style="--s:6">Base</span><span style="--s:6">Build</span><span style="--s:5">Specific</span><span style="--s:2">Taper</span></div>
+      <div class="legend"><span><i style="background:var(--blue)"></i>Core runs</span><span><i style="background:var(--c-easy)"></i>Cutback</span><span><i style="background:var(--accent)"></i>This week</span><span><i style="background:var(--surface-2);border:1px solid var(--line)"></i>With optional parkruns</span></div>
+      <div class="wkpeek" style="display:grid;gap:8px;border-top:1px solid var(--line);padding-top:12px">
+        <div class="lvl-h"><b>Week ${sel.n}</b><span class="mono">from ${dm(pd(sel.start))} · ${esc(sel.phase)} · ${dist(wkCore(sel))} ${U()} key</span></div>
+        <ul class="list">${sel.sessions.map((s) => `<li><span>${s.day} · ${esc(s.title)}${isOpt(s) ? ' (optional)' : ''}${isDone(s.id) ? ' · logged' : ''}</span><span class="mono">${dist(s.miles)} ${U()}</span></li>`).join('')}</ul>
+        <div class="actions"><button class="btn primary" data-a="openweek">Open week ${sel.n}</button></div>
+      </div>
+    </div>
+    <div class="panel">
+      <h2>Your set-up</h2>
+      <ul class="list">
+        <li><span>Race</span><span class="mono">Leeds Half · Sun 9 May 2027</span></li>
+        <li><span>Started from</span><span class="mono">1:48 on 29 Dec</span></li>
+        <li><span>Target</span><span class="mono">1:42 aim · 1:45 likely</span></li>
+        <li><span>Days</span><span class="mono">Tue · Thu · Sun, parkrun Sat</span></li>
+        <li><span>Units</span><span class="mono">${state.unit === 'km' ? 'Kilometres' : 'Miles'}</span></li>
+        <li><span>Watch</span><span class="mono">Garmin workout files</span></li>
+      </ul>
+      <h2 style="margin-top:8px">Runs a week</h2>
+      <div class="actions">${Object.keys(RUNS).map((k) => `<button class="btn ${state.runs === k ? 'primary' : ''}" data-a="runs" data-r="${k}" aria-pressed="${state.runs === k}">${RUNS[k]}</button>`).join('')}</div>
+      <p class="sub">${RUNS_HELP[state.runs]} The dial, points and key miles follow this choice.</p>
+    </div>
+    <div class="panel">
+      <h2>Progress</h2>
+      <div class="stats">
+        <div class="stat"><b>${t.doneReq}<span style="font-size:16px;font-weight:600"> / ${t.req}</span></b><span>Key sessions done</span></div>
+        <div class="stat"><b>${Math.round(t.miles)}</b><span>Miles logged</span></div>
+        <div class="stat"><b>${PLAN.weeks.reduce((a, w) => a + wkCore(w), 0).toFixed(0)}</b><span>Key miles planned</span></div>
+      </div>
+    </div>
+    <div class="panel">
+      <h2>Checkpoints</h2>
+      <ul class="list">${marks.map((s) => `<li><span>${esc(s.title)}</span><span class="mono">${dlong(pd(s.date))} · wk ${s.id.slice(1, 3) * 1}</span></li>`).join('')}</ul>
+      <p class="sub">After each test, send the result to Claude and the paces get recalibrated.</p>
+    </div>
+    <div class="panel">
+      <h2>Starting point</h2>
+      <ul class="list">
+        <li><span>Runs since 12 Oct</span><span class="mono">14 runs, about 6 mi a week</span></li>
+        <li><span>Longest recent run</span><span class="mono">6.3 mi (22 Dec)</span></li>
+        <li><span>Usual pace on 4 to 6 mi</span><span class="mono">7:30–8:10</span></li>
+        <li><span>Starting estimate</span><span class="mono">1:48</span></li>
+        <li><span>Leeds Half 2025</span><span class="mono">1:41</span></li>
+        <li><span>Leeds Marathon 2024</span><span class="mono">3:30</span></li>
+      </ul>
+    </div>
+    <div class="panel">
+      <h2>Garmin</h2>
+      <p class="sub">Each workout is a structured .fit file with pace targets. Saves come as a zip.</p>
+      <div class="actions"><button class="btn accent" data-a="alldl" ${state.dl ? '' : 'hidden'}>Save all 19 weeks (zip)</button></div>
+      <details><summary>How to load them onto the watch</summary>
+        <ol>
+          <li>Unzip the download on a computer.</li>
+          <li>In Garmin Connect on the web, open Training, then Workouts, then Import, and choose the .fit files.</li>
+          <li>Send the workouts to your watch, or let them sync. Or copy the files into the watch's Garmin/Workouts folder over USB.</li>
+          <li>Start a workout from the Run app under Workouts. Pace alerts beep when you drift out of the range.</li>
+        </ol>
+      </details>
+    </div>
+  </section>`;
+}
+
+function pacesView() {
+  const rows = [
+    ['Easy', '8:30–9:15', '8:30–9:15', 'Most of your miles. Slower is fine.'],
+    ['Steady', '8:05–8:20', '8:05–8:20', 'Last miles of some long runs.'],
+    ['10k effort', '7:15–7:25', '7:15–7:25', 'Fartlek reps in base.'],
+    ['Threshold', '7:30–7:40', '7:20–7:30', 'Comfortably hard. Short sentences only.'],
+    ['5k intervals', '7:00–7:10', '6:55–7:05', '800 m and 1 km reps.'],
+    ['Half pace', '7:44–7:52', '7:44–7:52', 'Long-run finishes and race miles 4 to 10.'],
+    ['Strides', '6:45–7:10', '6:45–7:10', '20 seconds, relaxed and tall.'],
+  ];
+  return `<section style="display:grid;gap:14px">
+    <div class="panel">
+      <h2>Pace ranges</h2>
+      <p class="sub">Minutes per mile. Base and Build are weeks 1 to 12, Specific is weeks 13 to 19. The watch alerts use these ranges.</p>
+      <div class="tablewrap"><table>
+        <thead><tr><th>Effort</th><th>To week 12</th><th>From week 13</th></tr></thead>
+        <tbody>${rows.map((r) => `<tr><td><b>${r[0]}</b><div class="sub">${r[3]}</div></td><td class="mono">${r[1]}</td><td class="mono">${r[2]}</td></tr>`).join('')}</tbody>
+      </table></div>
+    </div>
+    <div class="panel">
+      <h2>Goals</h2>
+      <ul class="list">
+        <li><span><b>A</b> · Run 1:42</span><span class="mono">7:47 / mi</span></li>
+        <li><span><b>B</b> · Run 1:45</span><span class="mono">8:01 / mi</span></li>
+        <li><span><b>C</b> · Under 1:48</span><span class="mono">8:14 / mi</span></li>
+        <li><span>Later: 1:36, then 1:30</span><span class="mono">7:19, 6:52 / mi</span></li>
+      </ul>
+      <p class="sub">Reset on 29 Dec from about six miles a week. 1:45 is the realistic centre and 1:42 is the aim. The tests on 23 Jan, 27 Feb and 4 Apr move the dial.</p>
+    </div>
+    <div class="panel">
+      <h2>Race plan</h2>
+      <ul class="list">
+        <li><span>Miles 1–3</span><span class="mono">7:50–8:00</span></li>
+        <li><span>Miles 4–10</span><span class="mono">7:44–7:52</span></li>
+        <li><span>Miles 11–13.1</span><span class="mono">Whatever is left</span></li>
+      </ul>
+      <p class="sub">Great North Run 2026 went through 4 miles at about 7:55 and then faded. The fix is fuelling and long runs, not harder early miles.</p>
+    </div>
+    <div class="panel">
+      <h2>Form and cadence</h2>
+      <ul class="steps">
+        <li>Strides after easy runs are in the plan. They are the main cadence work.</li>
+        <li>Your cadence rises with pace, so do not chase a number on easy days.</li>
+        <li>Stand and walk for two minutes every 45 to 60 minutes at the desk. Hip flexors and upper back first.</li>
+      </ul>
+    </div>
+  </section>`;
+}
+
+function updateHeader() { $('#top').innerHTML = hero(); }
+function updateHeaderOld() {
+  const days = Math.round((raceD - today) / DAY_MS);
+  $('#days').textContent = days >= 0 ? days : 0;
+  document.querySelector('.count .u').textContent = days === 1 ? 'day to go' : days < 0 ? 'race done' : 'days to go';
+  const t = totals(), cur = weekOfDate(today), wk = PLAN.weeks[cur - 1];
+  const before = today < startD;
+  $('#progL').textContent = before ? 'Starts Mon ' + dm(startD) : 'Week ' + cur + ' of 30 · ' + wk.phase;
+  $('#progR').textContent = t.doneReq + ' of ' + t.req + ' key sessions done';
+  $('#progBar').style.width = Math.round(t.doneReq / t.req * 100) + '%';
+}
+
+function render(scrollTop) {
+  $('#main').innerHTML = state.tab === 'week' ? weekView() : state.tab === 'plan' ? planView() : pacesView();
+  document.querySelectorAll('.tabs button').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === state.tab)));
+  updateHeader();
+  if (scrollTop) window.scrollTo(0, 0);
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click', (e) => {
+  const tab = e.target.closest('[data-tab]');
+  if (tab) { state.tab = tab.dataset.tab; render(true); return; }
+  const el = e.target.closest('[data-a]');
+  if (!el) return;
+  const a = el.dataset.a, id = el.dataset.id;
+  if (a === 'runs') { state.runs = RUNS[el.dataset.r] ? el.dataset.r : 'three'; try { localStorage.setItem('lhp-runs', state.runs); } catch (err) { /* storage blocked */ } render(false); return; }
+  if (a === 'unit') { state.unit = el.dataset.u === 'km' ? 'km' : 'mi'; try { localStorage.setItem('lhp-unit', state.unit); } catch (err) { /* storage blocked */ } render(false); return; }
+  if (a === 'toggle') setDone(id, !isDone(id));
+  else if (a === 'prev') { state.week = Math.max(1, state.week - 1); render(true); }
+  else if (a === 'next') { state.week = Math.min(PLAN.weeks.length, state.week + 1); render(true); }
+  else if (a === 'thisweek') { state.week = weekOfDate(today); render(true); }
+  else if (a === 'goto') { state.week = +el.dataset.n; render(false); }
+  else if (a === 'openweek') { state.tab = 'week'; render(true); }
+  else if (a === 'dl') { const s = byId[id]; saveZip(s.file.replace(/\.fit$/, '.zip'), [s]); }
+  else if (a === 'weekdl') { const wk = PLAN.weeks[state.week - 1]; saveZip('leeds-half-reset-week-' + String(wk.n).padStart(2, '0') + '.zip', wk.sessions); }
+  else if (a === 'alldl') saveZip('leeds-half-reset-all-workouts.zip', sessionsAll);
+});
+document.addEventListener('change', (e) => {
+  const el = e.target.closest('[data-a="miles"]');
+  if (el) setMiles(el.dataset.id, el.value);
+  const tm = e.target.closest('[data-a="time"]');
+  if (tm) setTime(tm.dataset.id, tm.value);
+});
+
+render(false);
+initCaps();
+/* standalone: save files with a plain download, and keep the app working offline */
+if (!(window.claude && window.claude.use)) {
+  state.dl = { save: async ({ filename, data }) => { const u = URL.createObjectURL(data); const l = document.createElement('a'); l.href = u; l.download = filename; document.body.appendChild(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); } };
+  render(false);
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+</script>
+
+</body></html>
