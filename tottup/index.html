@@ -247,6 +247,8 @@ label.f input,label.f select{height:44px;border:1px solid var(--edge);border-rad
 .night .tint,.night .inhelp,.night .card[style*="#e0f2ef"]{background:#17464a!important}.night .inhelp .card{background:none}.night .caution{background:#3a2c17;border-color:#8a6a2f}.night .pill{background:#4a3a16!important;color:#ffdf9c!important}.night .qf input[readonly],.night .line input[readonly]{background:#10292c}
 .night .pt.warm,.night .pt.blue,.night .pt.green,.night .pt.lilac{background:#143437}.night .pt .ps{color:var(--mute)}.night .pnt b,.night .pnt .ic,.night #app h3 .ic{color:#ecd09a}#app .night h3{color:inherit}.night .tabs.t3 button.on .ic{color:#ff9d80}.night .tabs{border-top-color:#2b4c4f}.night .toast{background:#e8f4f2;color:#0c3b3f}.night .toast button{color:#0b6b66}.night .tier.pd{border-color:#7a6330}.night .pow b{color:var(--ink)}
 .night .sr::-webkit-slider-thumb{border-color:#7ad3c5}
+.rl label{font-weight:600}.gset.rk2{gap:12px;padding:8px 0}.gset.rk2>span{flex:1;min-width:0;font-weight:600}.gset.rk2 i{display:block;height:8px;border-radius:4px;background:#37a08f;margin-top:6px}.gset.rk2 i.on{background:#ff7f5c}
+.pshort{padding:16px;gap:8px}.pshort h2{font-size:23px}.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px 10px}.pi{display:flex;gap:10px;align-items:flex-start;min-width:0;border-radius:12px}.pi>span{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;flex:none;background:#e0f2ef;color:#0b6b66}.pi .ic{width:22px;height:22px}.pi.c>span{background:#fde3d3;color:#9a3412}.pi.a>span{background:#fdf0d2;color:#7a4f00}.pi.v>span{background:#ede9fe;color:#5b21b6}.pi>div{min-width:0}.pi strong{display:block;font-size:14px;line-height:1.25}.pi small{display:block;font-size:12.500px;color:var(--mute);line-height:1.3}.pi.at{outline:3px solid #ff7f5c;outline-offset:5px}.askl{display:flex;align-items:center;gap:8px;font-weight:600}.askl .ic{width:20px;height:20px}@media (max-width:340px){.pi>span{width:30px;height:30px}.pi{gap:7px}}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0c3b3f">
@@ -265,7 +267,7 @@ label.f input,label.f select{height:44px;border:1px solid var(--edge);border-rad
 
 <script id="engine">
 var PL = (function () {
-  var VERSION = '0.22.0';
+  var VERSION = '0.23.0';
   var MAX_LINES = 10, MAX_SCEN = 3, MAX_COSTS = 12;
   var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
@@ -372,7 +374,7 @@ var PL = (function () {
       out.scenarios.push({ name: String(sc.name || 'Scenario ' + (i + 1)).slice(0, 30), lv: cleanLv(lv, false), over: o, off: off });
     });
     out.sel = Math.round(num(raw.sel, -1, out.scenarios.length - 1, out.scenarios.length ? 0 : -1));
-    out.focus = FOCUS[raw.focus] ? raw.focus : 'both'; out.help = cleanHelp(raw.help); out.horizon = cleanHorizon(raw.horizon); if (raw.buy) out.buy = cleanBuy(raw.buy); if (raw.goal) out.goal = cleanGoal(raw.goal); if (raw.bank) out.bank = cleanBank(raw.bank); if (/^(target|buy|cash|see)$/.test(raw.aim)) out.aim = raw.aim;
+    out.focus = FOCUS[raw.focus] ? raw.focus : 'both'; out.help = cleanHelp(raw.help); out.horizon = cleanHorizon(raw.horizon); if (raw.buy) out.buy = cleanBuy(raw.buy); if (raw.goal) out.goal = cleanGoal(raw.goal); if (raw.bank) out.bank = cleanBank(raw.bank); if (raw.reach) out.reach = cleanReach(raw.reach); if (raw.hours) out.hours = cleanHours(raw.hours); if (/^(target|buy|cash|see)$/.test(raw.aim)) out.aim = raw.aim;
     return out;
   }
   function cleanLv(lv, lineOnly) {
@@ -654,6 +656,16 @@ var PL = (function () {
     return { want: want, gap: gap, now: t.profit, price: of(t.sales * (1 - t.rate)), volume: of(t.left), goods: of(t.goods), bills: of(t.bills) };
   }
   // Money in the bank over 12 months, every month a normal one. Equipment already bought is spread in the bills but costs no cash now, so it is added back.
+  // How far each change could really go, as the owner sees it. Blank is not said yet. Nil is said, and means it cannot move.
+  function cleanReach(r) { r = r || {}; var o = {}; ['price', 'volume', 'goods', 'bills'].forEach(function (k) { if (typeof r[k] === 'number' && isFinite(r[k])) o[k] = Math.min(100, Math.max(0, Math.round(r[k] * 10) / 10)); }); return o; }
+  function reach(shop, raw) {   // each change at its own limit, best first. Two answers are needed before there is anything to compare.
+    var r = cleanReach(raw), ks = Object.keys(r), list = ks.map(function (k, i) { var m = {}; m[k] = r[k]; var x = mix(shop, m, -1); return { key: k, pct: r[k], worth: r[k] > 0 ? x.change : 0, canLose: x.canLose, order: i }; });
+    list.sort(function (a, b) { return b.worth - a.worth || a.order - b.order; });
+    return { list: list, said: ks.length, ready: ks.length > 1 && list[0].worth > 0.5 };
+  }
+  // What the owner makes for each hour worked: what is left plus any pay already taken in the bills, over 52 weeks.
+  function cleanHours(h) { return num(h, 0, 168, 0); }
+  function hourly(left, pay, week) { var h = cleanHours(week) * 52 / 12; return h > 0 ? { hours: h, rate: (left + pay) / h } : null; }
   function cleanBank(b) { b = b || {}; return { open: num(b.open, -1e9, 1e9, 0), set: b.set === true, buy: b.buy === true }; }
   function bank(shop, list, rawBank, rawBuy) {
     var k = cleanBank(rawBank), t = totals(shop), z = horizon(shop, list), eq = 0, bal = k.open, out = [], low = { m: 0, bal: bal }, dry = 0;
@@ -802,7 +814,7 @@ var PL = (function () {
     return out;
   }
 
-  return { VERSION: VERSION, mix: mix, after: after, cleanBuy: cleanBuy, buy: buy, cleanGoal: cleanGoal, goal: goal, cleanBank: cleanBank, bank: bank, spread: spread, REST: REST, plain: plain, split: split, takeRest: takeRest, MAX_LINES: MAX_LINES, MAX_SCEN: MAX_SCEN, MAX_COSTS: MAX_COSTS, TYPES: TYPES, costOf: costOf, template: template, build: build, preset: preset, defaultPicks: defaultPicks, MONTHS: MONTHS, monthName: monthName, lineLevers: lineLevers, dropLine: dropLine, sampleState: sampleState, blankLevers: blankLevers, clean: clean, month: month, year: year, breakeven: breakeven, discountThatPays: discountThatPays, MAX_HZ: MAX_HZ, cleanHorizon: cleanHorizon, horizon: horizon, showTenth: showTenth, scaleShop: scaleShop, discountNeed: discountNeed, UPLIFT: UPLIFT, billsHelp: billsHelp, salesHelp: salesHelp, goodsHelp: goodsHelp, cleanHelp: cleanHelp, focusList: focusList, planSteps: planSteps, totals: totals, levers: levers, testLever: testLever, picture: picture, quickShop: quickShop, priceRise: priceRise, priceToCover: priceToCover, earns: earns, showNeed: showNeed, showLose: showLose, walk: walk, cash: cash, range: range, checks: checks, monthsOn: monthsOn };
+  return { VERSION: VERSION, mix: mix, after: after, cleanBuy: cleanBuy, buy: buy, cleanGoal: cleanGoal, goal: goal, cleanBank: cleanBank, bank: bank, cleanReach: cleanReach, reach: reach, cleanHours: cleanHours, hourly: hourly, spread: spread, REST: REST, plain: plain, split: split, takeRest: takeRest, MAX_LINES: MAX_LINES, MAX_SCEN: MAX_SCEN, MAX_COSTS: MAX_COSTS, TYPES: TYPES, costOf: costOf, template: template, build: build, preset: preset, defaultPicks: defaultPicks, MONTHS: MONTHS, monthName: monthName, lineLevers: lineLevers, dropLine: dropLine, sampleState: sampleState, blankLevers: blankLevers, clean: clean, month: month, year: year, breakeven: breakeven, discountThatPays: discountThatPays, MAX_HZ: MAX_HZ, cleanHorizon: cleanHorizon, horizon: horizon, showTenth: showTenth, scaleShop: scaleShop, discountNeed: discountNeed, UPLIFT: UPLIFT, billsHelp: billsHelp, salesHelp: salesHelp, goodsHelp: goodsHelp, cleanHelp: cleanHelp, focusList: focusList, planSteps: planSteps, totals: totals, levers: levers, testLever: testLever, picture: picture, quickShop: quickShop, priceRise: priceRise, priceToCover: priceToCover, earns: earns, showNeed: showNeed, showLose: showLose, walk: walk, cash: cash, range: range, checks: checks, monthsOn: monthsOn };
 })();
 if (typeof module !== 'undefined') module.exports = PL;
 </script>
@@ -1317,7 +1329,7 @@ if (typeof module !== 'undefined') module.exports = PL;
   function quick(q, keepPlan) {
     var sh = PL.quickShop(q[0], q[1], q[2]); sh.type = S.shop.type;
     if (!S.shop.sample && S.shop.name) sh.name = S.shop.name; else if (pendName) sh.name = pendName;
-    return { app: 'Profit Levers', schema: 1, shop: sh, scenarios: keepPlan ? S.scenarios : [], sel: keepPlan ? S.sel : -1, focus: focus(), help: hp(), horizon: S.horizon || [], buy: S.buy, goal: S.goal, bank: S.bank, aim: S.aim };
+    return { app: 'Profit Levers', schema: 1, shop: sh, scenarios: keepPlan ? S.scenarios : [], sel: keepPlan ? S.sel : -1, focus: focus(), help: hp(), horizon: S.horizon || [], buy: S.buy, goal: S.goal, bank: S.bank, aim: S.aim, reach: S.reach, hours: S.hours };
   }
   function hp() { if (!S.help || !S.help.bills) S.help = PL.cleanHelp(S.help); return S.help; }
   function focus() { return S.focus === 'sales' || S.focus === 'costs' ? S.focus : 'both'; }
@@ -1612,6 +1624,13 @@ if (typeof module !== 'undefined') module.exports = PL;
     return '<div class="card tint" id="' + id + '">' + wrow('<strong>' + (id === 'today' ? 'You make' : 'What is left') + (pay ? ', after your own pay' : '') + '</strong>', '<span id="' + id + 'v" class="' + (blank0 ? '' : cls(t.profit)) + '">' + (blank0 ? '\u2013' : money(t.profit) + (id === 'today' ? ' a month' : '')) + '</span>') +
       '<span class="small" id="' + id + 'w">' + (blank0 ? 'What comes in, less what it costs, less your bills.' : money(t.sales) + ' less ' + money(t.goods + t.sell) + ' less ' + money(t.bills) + '. Before tax' + (pay ? '.' : ', and before your own pay if it is not in your bills.')) + '</span></div>';
   }
+  function perHour(x) { return (x < 0 ? '\u2212' : '') + '\u00a3' + Math.abs(x).toFixed(2); }
+  function hourLine(left, pay) { var H = PL.hourly(left, pay, S.hours); return H ? '<strong>' + perHour(H.rate) + ' an hour</strong>, before tax.' + (pay ? ' Your own pay is counted.' : '') : HNONE; }
+  var HNONE = 'See what you make for each hour. Optional.';
+  function hourCard() {
+    var none = blank || !(PL.totals(S.shop).sales > 0);
+    return '<div class="card" id="hourcard"><div class="row"><label for="hrs"><strong>Hours you work a week</strong></label><span class="pb"><input id="hrs" data-hours="1" type="number" inputmode="decimal" enterkeyhint="done" autocomplete="off" min="0" max="168" step="0.5" value="' + (S.hours > 0 ? S.hours : '') + '"><i>h</i></span></div><span class="small" id="hourline">' + (none ? HNONE : hourLine(PL.totals(S.shop).profit, ownPay())) + '</span></div>';
+  }
   function welcomeView() {
     return '<div class="wel">' + mark() + '<h2 class="hero1" style="margin:0">See which change would grow your profit most</h2><div class="ticks" id="explain">' +
       ['Put in a normal month.', 'See what each change is worth.', 'Slide to test it before you do it.'].map(function (x) { return '<div>' + ico('tick') + '<span>' + x + '</span></div>'; }).join('') + '</div>' +
@@ -1709,6 +1728,22 @@ if (typeof module !== 'undefined') module.exports = PL;
     return '<div class="card" id="goal"><strong>Profit you want to make</strong>' + (open ? '<div class="g2" style="align-items:stretch">' + '<label class="f">Your target' + nin('data-goal="amt"', g.amt, '\u00a3') + '</label><div class="seg" style="align-self:end" role="group" aria-label="Target by"><button data-per="month"' + (g.per === 'month' ? ' class="on"' : '') + ' aria-pressed="' + (g.per === 'month') + '">A month</button><button data-per="year"' + (g.per === 'year' ? ' class="on"' : '') + ' aria-pressed="' + (g.per === 'year') + '">A year</button></div></div>' + (g.amt > 0 ? '<span class="small" id="goalalt">That is ' + (g.per === 'year' ? money(g.amt / 12) + ' a month.' : money(g.amt * 12) + ' a year.') + ' Before tax.</span>' : '<span class="small">Before tax. If your own pay is not in your bills, include it here.</span>')
       : '<span class="small">Optional.</span><button class="lnk noprint" data-act="opengoal">' + ico('plus') + 'Set a target</button>') + '</div>';
   }
+  var reachOpen = false;
+  function reachSay(k, p) { return { price: 'Raise prices ', volume: 'Sell ', goods: 'Pay ', bills: 'Cut your bills ' }[k] + p1(p) + { price: '', volume: ' more', goods: ' less for ' + stock(), bills: '' }[k]; }
+  function reachCard() {
+    var r = PL.cleanReach(S.reach), Q = PL.reach(eff(), r), h;
+    if (!reachOpen && !Q.said) return '<div class="card grp"><button class="acc noprint" data-act="openreach" aria-expanded="false">' + ico('steps') + '<span><strong>How far could each one go?</strong><span class="small">5% on prices may be easy. 5% off rent may not. Find your best move.</span></span>' + ico('plus') + '</button></div>';
+    h = '<div class="card" id="reach"><div class="row"><strong style="font-size:16px">' + (reachOpen ? 'How far could each one go?' : 'Your best moves') + '</strong>' + ib('data-act="' + (reachOpen ? 'shutreach' : 'openreach') + '"', reachOpen ? 'x' : 'pen', reachOpen ? 'Close' : 'Change how far each could go') + '</div>';
+    if (reachOpen) h += '<span class="small">The most you could really do this year. Put 0 if it cannot move.</span>' + ['price', 'volume', 'goods', 'bills'].map(function (k) {
+      return '<div class="row rl"><label for="r-' + k + '">' + mt(k) + '</label><span class="pb"><input type="number" inputmode="decimal" enterkeyhint="done" autocomplete="off" id="r-' + k + '" data-reach="' + k + '" min="0" max="100" step="0.1" value="' + (r[k] === undefined ? '' : r[k]) + '"><i>%</i></span></div>'; }).join('');
+    if (Q.ready) {
+      var mx = Q.list[0].worth;
+      h += (reachOpen ? '<hr class="cut">' : '') + Q.list.map(function (x, i) {
+        return x.worth > 0.5 ? '<button class="gset rk2" data-goalset="' + x.key + '" data-v="' + x.pct + '"><span>' + reachSay(x.key, x.pct) + (i === 0 ? ' <span class="tagc">Best for you</span>' : '') + '<i style="width:' + Math.max(2, x.worth / mx * 100) + '%"' + (i === 0 ? ' class="on"' : '') + '></i></span><strong data-reachworth="' + x.key + '">' + money(x.worth) + '</strong></button>'
+          : wrow(mt(x.key), x.pct > 0 ? 'Would not help' : 'Cannot move'); }).join('') + '<span class="small">A month, each on its own. Before any sales you lose or what new ones cost to win. Tap one to try it.</span>';
+    } else h += '<span class="small" id="reachwait">' + (Q.said > 1 ? 'None of these adds anything yet.' : 'Fill in at least two to compare them.') + '</span>';
+    return h + (reachOpen ? '<button class="btn pri full" data-act="shutreach">Done</button>' : '') + '</div>';
+  }
   function goalRead() {
     var g = PL.cleanGoal(S.goal); if (!(g.amt > 0)) return '';
     var r = PL.goal(eff(), g), late = incl() ? ', with the costs that are coming' : '', per = g.per === 'year' ? ' a year' : ' a month', x = g.per === 'year' ? 12 : 1, gap = Math.round(r.gap * x), h = '<div class="card" id="goalread"><div class="row"><strong style="font-size:16px">Your target</strong><strong style="white-space:nowrap">' + money(g.amt) + per + '</strong></div><div class="trk"><i style="width:' + Math.max(0, Math.min(100, r.now / r.want * 100)) + '%"></i></div>';
@@ -1730,29 +1765,13 @@ if (typeof module !== 'undefined') module.exports = PL;
     } else h += '<span class="small">Put in what is in the bank to see the 12 months.</span>';
     return h + '</div>';
   }
-  /* Each thing Premium would do gets its own small picture. The pictures are drawn to show the idea and hold no figures. */
+  /* Premium on one short screen: what stays free, what would be paid, and where to ask. */
+  var PREM = [['nest', 'nest', 'Your nest', 'Save each plan', 'g'], ['eye', 'eye', 'Bird\u2019s eye view', 'Compare them side by side', 'c'], ['season', 'line', 'Busy and quiet months', 'Not just a normal one', 'c'], ['targets', 'target', 'Targets', 'By month and product', 'g'], ['cash', 'cash', 'Full cash flow', 'Late payers, VAT dates', 'g'], ['ways', 'key', 'Loan or lease', 'Or pay in full', 'a'], ['vat', 'shield', 'VAT and tax', 'What you keep after both', 'a'], ['pack', 'bank', 'A pack for your bank', 'Plan and workings', 'v']], premAt = '';
+  IC.nest = '<path d="M3 12c1 5 4.500 7.500 9 7.500s8-2.500 9-7.500zM6 15.500h12"/><path d="M7 9.500a2 2.600 0 014 0M13 9.500a2 2.600 0 014 0"/>'; IC.eye = '<path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z"/><circle cx="12" cy="12" r="3"/>'; IC.target = '<circle cx="12" cy="12" r="8.500"/><circle cx="12" cy="12" r="4.500"/><circle cx="12" cy="12" r="1"/>';
   function premView() {
-    var B = '#7ad3c5', O = '#ff7f5c', bars = [30, 34, 26, 18, 10, -12, -20, -6, 14, 24, 38, 58];
-    var cash = '<svg viewBox="0 0 320 120" class="pv" aria-hidden="true"><path d="M0 80H320" stroke="#3f7f80" stroke-width="1.5" stroke-dasharray="3 5"/>' + bars.map(function (v, k) { return '<rect x="' + (4 + k * 26.5) + '" y="' + (v > 0 ? 80 - v : 80) + '" width="18" height="' + Math.abs(v) + '" rx="4" fill="' + (v > 0 ? B : O) + '"/>'; }).join('') + '</svg>';
-    var wave = '<svg viewBox="0 0 140 70" class="pv" aria-hidden="true"><path d="M0 46C18 46 22 58 38 58S58 30 76 30 92 48 104 44 124 8 140 6V70H0z" fill="#fde3d3"/><path d="M0 46C18 46 22 58 38 58S58 30 76 30 92 48 104 44 124 8 140 6" fill="none" stroke="' + O + '" stroke-width="3" stroke-linecap="round"/></svg>';
-    var ring = '<svg viewBox="0 0 80 80" class="pv ring" aria-hidden="true"><circle cx="40" cy="40" r="30" fill="none" stroke="#c3e4de" stroke-width="9"/><circle cx="40" cy="40" r="30" fill="none" stroke="#0b6b66" stroke-width="9" stroke-linecap="round" pathLength="100" stroke-dasharray="68 100" transform="rotate(-90 40 40)"/><circle cx="40" cy="40" r="14" fill="none" stroke="#0b6b66" stroke-width="3"/><circle cx="40" cy="40" r="4" fill="' + O + '"/></svg>';
-    var split = '<svg viewBox="0 0 140 56" class="pv" aria-hidden="true"><rect x="0" y="14" width="74" height="28" rx="6" fill="#8a5a00"/><rect x="78" y="14" width="34" height="28" rx="6" fill="#ecd09a"/><rect x="116" y="14" width="24" height="28" rx="6" fill="' + O + '"/></svg>';
-    var pack = '<svg viewBox="0 0 120 84" class="pv ring" aria-hidden="true"><rect x="40" y="6" width="54" height="70" rx="5" fill="#ddd6fe" transform="rotate(9 67 41)"/><rect x="26" y="8" width="54" height="70" rx="5" fill="#fff" stroke="#6d28d9" stroke-width="2.5"/><path d="M35 22h26M35 31h36" stroke="#6d28d9" stroke-width="3" stroke-linecap="round"/><rect x="36" y="54" width="7" height="14" fill="#6d28d9"/><rect x="47" y="46" width="7" height="22" fill="#6d28d9"/><rect x="58" y="40" width="7" height="28" fill="' + O + '"/></svg>';
-    var nest = '<svg viewBox="0 0 320 110" class="pv" aria-hidden="true"><path d="M50 70c10 38 210 38 220 0" fill="#c98f4e"/><path d="M44 68c30 12 202 12 232 0M58 84c40 12 164 12 204 0M76 98c40 8 128 8 168 0" stroke="#8a5a00" stroke-width="4" fill="none" stroke-linecap="round"/>' + [['#0b6b66', 92, -9], ['#37a08f', 136, 0], [O, 180, 9]].map(function (q) { return '<g transform="rotate(' + q[2] + ' ' + (q[1] + 24) + ' 50)"><rect x="' + q[1] + '" y="10" width="48" height="62" rx="6" fill="#fff" stroke="' + q[0] + '" stroke-width="3"/><path d="M' + (q[1] + 10) + ' 24h28M' + (q[1] + 10) + ' 34h18" stroke="' + q[0] + '" stroke-width="4" stroke-linecap="round"/></g>'; }).join('') + '<path d="M50 70c40 14 180 14 220 0l-4 12c-40 10-172 10-212 0z" fill="#a8702f"/></svg>';
-    var eye = '<svg viewBox="0 0 320 96" class="pv" aria-hidden="true">' + [[44, 30, 18], [66, 44, 26], [54, 24, 40]].map(function (q, k) { var x0 = 16 + k * 104; return q.map(function (v, n) { return '<rect x="' + (x0 + n * 26) + '" y="' + (84 - v) + '" width="20" height="' + v + '" rx="4" fill="' + [k === 1 ? O : '#0b6b66', '#37a08f', '#a9d8cf'][n] + '"/>'; }).join(''); }).join('') + '<path d="M8 85H312" stroke="#8fb3ae" stroke-width="2"/></svg>';
-    var tick = function (x) { return '<li>' + ico('tick') + '<span>' + x + '</span></li>'; };
-    var tiers = [['Free', 'What you have now', 'free', ['Your month, and what is left', 'Four sliders, moved together', 'Targets, discounts, buying and a simple cash check', 'Share a picture']], ['Premium', 'Paid', 'paid', ['Everything in Free', 'Save plans and compare them side by side', 'Busy and quiet months', 'Targets by month and product', 'Full cash flow', 'Loan, lease or pay in full', 'VAT and tax', 'A pack for your bank']], ['Premium+', 'Paid', 'paid', ['Everything in Premium', 'Time with a person, on your numbers and your plan'], 'Premium, with one to one help']];
-    return '<div class="card dark phero" id="prem"><span class="pill">' + ico('lock') + 'Paid, not open yet</span><h2>Premium will be a paid upgrade</h2><p>What you use now stays free. Anything with a padlock will be behind a paywall. Prices are not set.</p>' + (CONTACT ? '<button class="btn pri full" data-act="asktop">' + ico('mail') + 'Ask about Premium</button>' : '') + '</div>' +
-      '<div class="tiers" id="tiers">' + tiers.map(function (x) { return '<div class="card tier ' + (x[2] === 'paid' ? 'pd' : '') + '"><div class="row"><h3>' + x[0] + '</h3><span class="pill">' + (x[2] === 'paid' ? ico('lock') : '') + x[1] + '</span></div>' + (x[4] ? '<p class="ps">' + x[4] + '</p>' : '') + '<ul>' + x[3].map(tick).join('') + '</ul></div>'; }).join('') + '</div>' +
-      '<div class="card" id="premnest">' + nest + '<h3>' + ico('lock') + 'Your nest</h3><p class="ps">Save each plan and come back to it. A price rise, a new machine, a rent rise.</p></div>' +
-      '<div class="card" id="premeye">' + eye + '<h3>' + ico('lock') + 'Bird\u2019s eye view</h3><p class="ps">Your plans side by side, so the best one stands out.</p></div>' +
-      '<div class="ptwo"><div class="pt warm" id="premseason">' + wave + '<h3>' + ico('lock') + 'Busy and quiet months</h3><p class="ps">A normal month hides December and August.</p></div>' +
-      '<div class="pt blue" id="premtargets">' + ring + '<h3>' + ico('lock') + 'Targets by month</h3><p class="ps">And by product, with what is behind a miss.</p></div></div>' +
-      '<div class="card dark phero" id="premcash">' + cash + '<h3>' + ico('lock') + 'Full cash flow</h3><p class="ps">Late payers, VAT dates and one-off costs. Orange is where it runs short.</p></div>' +
-      '<div class="card" id="premways"><h3>' + ico('lock') + 'Loan, lease or pay in full</h3><p class="ps">The sums side by side, with deposits.</p><div class="ways">' + [['bank', 'Loan', [9, 9, 9, 9, 9, 9]], ['key', 'Lease', [6, 6, 6, 6, 6, 6]], ['cash', 'In full', [36, 0, 0, 0, 0, 0]]].map(function (w) { return '<div>' + ico(w[0]) + '<strong>' + w[1] + '</strong><span class="pays">' + w[2].map(function (x) { return '<i style="height:' + Math.max(2, x) + 'px"></i>'; }).join('') + '</span></div>'; }).join('') + '</div></div>' +
-      '<div class="ptwo"><div class="pt green">' + split + '<h3>' + ico('lock') + 'VAT and tax</h3><p class="ps">What you keep after both.</p></div>' +
-      '<div class="pt lilac">' + pack + '<h3>' + ico('lock') + 'A pack for your bank</h3><p class="ps">Your plan and workings, ready to send.</p></div></div>' + askCard() +
-      '<p class="foot">Pictures show the idea, not your figures.</p>';
+    return '<div class="card dark phero pshort" id="prem"><span class="pill">' + ico('lock') + 'Paid, not open yet</span><h2>Premium will be a paid upgrade</h2><p>What you use now stays free. These will be behind a paywall. Prices are not set.</p></div>' +
+      '<div class="card" id="premlist"><h3>Premium</h3><div class="pgrid">' + PREM.map(function (x) { return '<div class="pi ' + x[4] + (premAt === x[0] ? ' at' : '') + '" id="prem' + x[0] + '"><span>' + ico(x[1]) + '</span><div><strong>' + x[2] + '</strong><small>' + x[3] + '</small></div></div>'; }).join('') + '</div></div>' +
+      '<div class="card" id="premplus"><h3>Premium+</h3><p class="ps">Everything in Premium, with one to one help on your numbers and your plan.</p>' + (CONTACT ? '' : '<p class="ps askl" id="ask">' + ico('mail') + 'Enquiries open soon.</p>') + '</div>' + (CONTACT ? askCard() : '');
   }
   // One quiet line that points at the paid part. It shows only once the free part has been used.
   function prem(to, text) { return '<button class="pnt noprint" data-prem="' + to + '">' + ico('lock') + '<span><b>Premium, paid</b> ' + text + '</span></button>'; }
@@ -1764,7 +1783,6 @@ if (typeof module !== 'undefined') module.exports = PL;
     return 'mailto:' + CONTACT + '?subject=' + encodeURIComponent('PlanOwl: ' + ask.about) + '&body=' + encodeURIComponent(L.join('\r\n'));
   }
   function askCard() {
-    if (!CONTACT) return '<div class="card" id="ask"><h3>' + ico('mail') + 'Enquiries open soon</h3><p class="ps">You will be able to ask about Premium and Premium+ from here.</p></div>';
     return '<div class="card" id="ask"><h3>' + ico('mail') + 'Ask about Premium</h3><label class="f">What about<select data-ask="about">' + ASKS.map(function (x) { return '<option value="' + x[0] + '"' + (x[0] === ask.about ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('') + '</select></label>' +
       (ask.about === 'Premium+' ? '<span class="small" id="asknote">Help with your numbers and your plan, for a fee. Not tax, lending or investment advice.</span>' : '') +
       '<label class="f">What would you use it for?<input data-ask="use" maxlength="200" autocomplete="off" enterkeyhint="done" placeholder="Optional" value="' + esc(ask.use) + '"></label>' + (ask.about !== 'Something else' ? '<label class="f">What would you expect to pay a month?<input data-ask="pay" maxlength="40" autocomplete="off" enterkeyhint="done" placeholder="Optional" value="' + esc(ask.pay) + '"></label>' : '') +
@@ -1814,7 +1832,7 @@ if (typeof module !== 'undefined') module.exports = PL;
       (S.shop.sample && !blank ? '<span class="pill">Sample. Type over it.</span>' : '') +
       numBox('q-sales', 'sales', 'What comes in', Q.sales, Math.round(t.sales), 'next') + numBox('q-goods', 'goods', Q.goodsLabel, Q.goods, Math.round(t.goods + t.sell), 'next') + groupsCard() + '<hr class="cut">' + numBox('q-bills', 'bills', 'Your monthly bills', Q.bills, Math.round(t.bills), 'go') + billsCard() +
       (pay ? '<span class="small" id="payline">Your own pay, ' + money(pay) + ' a month, is in these bills.</span>' : '') + '</div>';
-    h += leftCard('left') + goalCard();
+    h += leftCard('left') + hourCard() + goalCard();
     h += '<div class="card" id="coming"><div class="row"><strong>Costs you know are coming</strong>' + (view === 'horizon' ? '' : ib('data-act="horizon"', list.length ? 'pen' : 'plus', list.length ? 'Change the costs that are coming' : 'Add a cost that is coming')) + '</div>';
     if (view === 'horizon') {
       list.forEach(function (c, i) {
@@ -1873,16 +1891,17 @@ if (typeof module !== 'undefined') module.exports = PL;
   }
   function mixRead() {   // the figures on the page for where the sliders are now
     var m = PL.mix(S.shop, mixv, mixAt(), incl()), on = mixOn() || !!incl(), ch = Math.round(m.change), g = PL.cleanGoal(S.goal), o = { m: m, on: on, ch: ch };
-    var best = PL.levers(eff(), 5).list[0].key;
-    o.diff = !on ? { price: 'Prices are', volume: 'Selling more is', goods: 'What you pay for ' + stock() + ' is', bills: 'Your bills are' }[best] + ' worth most. Start there.' : (ch > 0 ? money(m.change) + ' more a month' + iff() : (ch < 0 ? money(-m.change) + ' less a month' : 'No change'));
-    o.year = on ? 'From ' + money(m.now) + '. ' + money(Math.abs(m.change) * 12) + ' ' + (ch < 0 ? 'less' : 'more') + ' a year.' : 'Slide to test a change.';
+    var best = PL.levers(eff(), 5).list[0].key, RQ = PL.reach(eff(), S.reach), rb = RQ.ready ? RQ.list[0] : null;
+    o.diff = !on ? (rb ? 'Best for you: ' + reachSay(rb.key, rb.pct).replace(/^./, function (c) { return c.toLowerCase(); }) + ', worth ' + money(rb.worth) + '.' : { price: 'Prices are', volume: 'Selling more is', goods: 'What you pay for ' + stock() + ' is', bills: 'Your bills are' }[best] + ' worth most, 1% for 1%.') : (ch > 0 ? money(m.change) + ' more a month' + iff() : (ch < 0 ? money(-m.change) + ' less a month' : 'No change'));
+    o.year = on ? 'From ' + money(m.now) + '. ' + money(Math.abs(m.change) * 12) + ' ' + (ch < 0 ? 'less' : 'more') + ' a year.' : (rb ? 'A month, on how far you said each could go.' : 'Slide to test a change.');
+    var HB = PL.hourly(m.now, ownPay(), S.hours), HA = PL.hourly(m.after, ownPay() * (1 - mixv.bills / 100), S.hours); o.hour = HA ? perHour(HA.rate) + ' an hour' + (on && Math.abs(HA.rate - HB.rate) >= 0.005 ? ', from ' + perHour(HB.rate) + '.' : '.') : '';
     if (g.amt > 0) { var gap = Math.round((g.per === 'year' ? g.amt / 12 : g.amt) - m.after); o.goal = gap > 0 ? money(gap) + ' a month short of your target.' : 'Target reached.'; } else o.goal = '';
     return o;
   }
   function mixLive() {   // while a slider moves, only the words and numbers change, so the finger keeps hold of it
     var o = mixRead(), put = function (id, t) { var e = document.getElementById(id); if (e) { e.textContent = t; e.hidden = !t; } };
     var v = document.getElementById('todayv'); if (!v) return; v.textContent = money(o.m.after); v.className = 'huge ' + cls(o.m.after);
-    put('mixdiff', o.diff); put('mixyear', o.year); put('mixgoal', o.goal);
+    put('mixdiff', o.diff); put('mixyear', o.year); put('mixgoal', o.goal); put('mixhour', o.hour);
     document.getElementById('mixdiff').className = 'mdiff' + (o.on ? (o.ch < 0 ? ' down' : ' up') : '');
     var rs = app.querySelector('[data-act=mixreset]'); if (rs) rs.style.visibility = mixOn() ? 'visible' : 'hidden';
     app.querySelectorAll('[data-mix]').forEach(function (e) { var k = e.dataset.mix, mx = parseFloat(e.max); if (document.activeElement !== e) e.value = Math.min(mixv[k], mx); e.style.setProperty('--p', Math.min(100, mixv[k] / mx * 100) + '%'); e.setAttribute('aria-valuetext', pn(mixv[k])); });
@@ -1901,10 +1920,10 @@ if (typeof module !== 'undefined') module.exports = PL;
   function sayMix(k) { var v = pn(mixv[k]); return { price: 'Prices up ' + v, volume: 'Selling ' + v + ' more', goods: 'Paying ' + v + ' less for ' + stock(), bills: 'Bills cut by ' + v, lost: v + ' of sales lost', spend: 'Cost to win those sales', coming: 'Costs that are coming' }[k]; }
   function changesView() {
     if (blank || !(PL.totals(S.shop).sales > 0)) return '<div class="card" id="nonums"><strong>Your numbers come first</strong><p>Put in a normal month, then try changes here.</p><button class="btn pri full" data-act="start">Put my numbers in</button></div>';
-    var L = PL.levers(eff(), 5), t = PL.totals(S.shop), top = L.list[0], pay = ownPay(), o = mixRead(), W = {}, h;
+    var L = PL.levers(eff(), 5), t = PL.totals(S.shop), top = L.list[0], pay = ownPay(), o = mixRead(), W = {}, h, RR = PL.reach(eff(), S.reach);
     L.list.forEach(function (l) { W[l.key] = l; });
     h = '<div class="card dark panel" id="today"><div class="row"><div style="min-width:0"><span class="small">You make' + (pay ? ', after your own pay' : '') + ', a month</span><div id="todayv" class="huge ' + cls(o.m.after) + '">' + money(o.m.after) + '</div></div><div class="pbtn">' + ib('data-act="mixreset"' + (mixOn() ? '' : ' style="visibility:hidden"'), 'reset', 'Put every slider back') + ib('data-act="shareopen" id="shareopen"', 'share', 'Share as a picture') + '</div></div>' +
-      '<strong id="mixdiff" class="mdiff' + (o.on ? (o.ch < 0 ? ' down' : ' up') : '') + '" role="status">' + o.diff + '</strong><span id="mixyear" class="small"' + (o.year ? '' : ' hidden') + '>' + o.year + '</span><span id="mixgoal" class="small"' + (o.goal ? '' : ' hidden') + '>' + o.goal + '</span></div>';
+      '<strong id="mixdiff" class="mdiff' + (o.on ? (o.ch < 0 ? ' down' : ' up') : '') + '" role="status">' + o.diff + '</strong><span id="mixyear" class="small"' + (o.year ? '' : ' hidden') + '>' + o.year + '</span><span id="mixgoal" class="small"' + (o.goal ? '' : ' hidden') + '>' + o.goal + '</span><span id="mixhour" class="small"' + (o.hour ? '' : ' hidden') + '>' + o.hour + '</span></div>';
     if (note && !note.undo) h += '<div class="card caution noprint" role="status"><div class="row"><span>' + esc(note.text) + '</span>' + ib('data-act="note"', 'x', 'Close') + '</div></div>';
     h += shareBox();
     if (comes()) { var R = PL.horizon(S.shop, S.horizon); h += '<button class="card sw noprint" data-act="withcosts" role="switch" aria-checked="' + withCosts + '"><span><strong>Include costs that are coming</strong><span class="small">' + money(Math.abs(R.hit)) + (R.hit > 0 ? ' more' : ' less') + ' a month by ' + PL.monthName(S.shop, 12) + ', which leaves you <b id="lvhz">' + money(R.profit) + '</b>.</span></span><i></i></button>'; }
@@ -1916,16 +1935,21 @@ if (typeof module !== 'undefined') module.exports = PL;
       : top.key === 'goods' ? '<strong>' + money(top.worth) + ' a month</strong>, if what you sell stays as good.' : '<strong>' + money(top.worth) + ' a month</strong>.';
     var N = notes(o);
     var one = function (k) {
-      return '<div class="sl" data-lever="' + k + '"><div class="row"><div class="slh"><label for="s-' + k + '">' + mt(k) + '</label>' + (k === top.key ? '<span class="tagc">Worth most</span>' : '') + '</div>' + pbox(k, 'n-' + k, mt(k) + ', per cent', mixv[k]) + '</div>' +
+      return '<div class="sl" data-lever="' + k + '"><div class="row"><div class="slh"><label for="s-' + k + '">' + mt(k) + '</label>' + (RR.ready ? (k === RR.list[0].key ? '<span class="tagc">Best for you</span>' : '') : k === top.key ? '<span class="tagc">Most per 1%</span>' : '') + '</div>' + pbox(k, 'n-' + k, mt(k) + ', per cent', mixv[k]) + '</div>' +
         slide(k, 's-' + k, mt(k), mixv[k], SMAX[k]) + '<span class="small nt" data-note="' + k + '">' + N[k] + '</span>' +
         (k === 'price' || k === 'goods' ? lostRow(k) : '') + (k === 'volume' ? '<div class="sub" id="spendrow"' + (mixv.volume > 0 ? '' : ' hidden') + '><div class="row"><label for="n-spend">Cost to win them, a month</label>' + nin('id="n-spend" data-mixn="spend"', mixv.spend, '\u00a3') + '</div></div>' : '') + '</div>';
     };
+    h += reachCard();
     if (PL.split(S.shop, 'lines')) h += '<label class="on"><span>Test on</span><select data-teston="1"><option value="-1">Everything you sell</option>' + S.shop.lines.map(function (x, k) { return '<option value="' + k + '"' + (k === mixAt() ? ' selected' : '') + '>' + esc(x.name === PL.REST.lines ? 'Not listed yet' : x.name) + '</option>'; }).join('') + '</select></label>';
     h += '<div class="card"><h2>Bring in more</h2>' + one('price') + one('volume') + '</div><div class="card"><h2>Spend less</h2>' + one('goods') + one('bills') + '</div>';
     h += '<div id="addsbox"' + (o.on ? '' : ' hidden') + '>' + (!o.on ? '' : '<div class="card" id="adds"><div class="row"><strong>How it adds up</strong>' + ib('data-act="adds" aria-expanded="' + addsOpen + '"', addsOpen ? 'x' : 'plus', addsOpen ? 'Close' : 'Show how it adds up') + '</div>' + (addsOpen ? wrow('You make now', money(o.m.now)) + o.m.steps.map(function (x) { return wrow(sayMix(x.key), '<span data-step="' + x.key + '" class="' + cls(x.worth) + '">' + money(x.worth, true) + '</span>'); }).join('') + '<hr class="cut">' + wrow('<strong>You would make</strong>', money(o.m.after)) + '<span class="small">In this order. Before tax. Rounded to the pound.</span>' : '') + prem('nest', 'Save this and compare plans') + '</div>') + '</div>';
     // what the picture shows
     var bare = function (z) { return z.replace(/<[^>]*>/g, ''); }, TT = { price: 'Raise prices by 5%', volume: 'Sell 5% more', bills: 'Cut your bills by 5%', goods: 'Pay 5% less for what you sell' };
     shot = { name: S.shop.name.replace(/ \(sample[^)]*\)/i, '') || 'My business', sample: !!S.shop.sample, key: top.key, top: 'Worth most to us', head: LV[top.key].move(5), line: bare(heroLine).replace('You can lose', 'We can lose'), plain: top.key === 'price' && lose ? 'We can lose ' + lose + ' of sales before it stops paying.' : 'The biggest of the four, if nothing else changes.', barHead: 'Four changes, each of 5%', bars: L.list.map(function (l) { return { k: l.key, t: TT[l.key], v: l.worth }; }) };
+    if (RR.ready) {
+      var B1 = RR.list[0], bl = B1.canLose !== null ? pn(PL.showLose(B1.canLose)) : null, lim = { price: 'if no customer leaves.' + (bl ? ' We can lose ' + bl + ' of sales before it stops paying.' : ''), volume: 'before what it costs to win those sales.', goods: 'if what we sell stays as good.', bills: 'if nothing else changes.' }[B1.key];
+      Object.assign(shot, { key: B1.key, top: 'Our best move', head: LV[B1.key].move(B1.pct), line: money(B1.worth) + ' a month, ' + lim, plain: 'The best of what we could really do.', barHead: 'As far as each could really go', bars: RR.list.filter(function (x) { return x.worth > 0.5; }).map(function (x) { return { k: x.key, t: reachSay(x.key, x.pct), v: x.worth }; }) });
+    }
     if (o.on) {
       var ks = ['price', 'volume', 'goods', 'bills'].filter(function (k) { return mixv[k] > 0; }), gi = mixAt();
       shot.key = ''; shot.top = 'What we are testing' + (gi >= 0 ? ', on ' + (S.shop.lines[gi].name === PL.REST.lines ? 'products not listed yet' : S.shop.lines[gi].name) : ''); shot.head = !ks.length ? sayMix('coming') : ks.length === 1 ? sayMix(ks[0]) : ['', '', 'Two', 'Three', 'Four'][ks.length] + ' changes together';
@@ -1975,7 +1999,7 @@ if (typeof module !== 'undefined') module.exports = PL;
   function liveLeft() {   // what is left, as the three boxes are typed
     var q = ['q-sales', 'q-goods', 'q-bills'].map(function (id) { var el = document.getElementById(id); return el ? rd(el.value) : NaN; }), v = document.getElementById('leftv'), w = document.getElementById('leftw');
     if (!v || !(q[0] > 0)) return; var g = q[1] >= 0 ? q[1] : 0, bl = q[2] >= 0 ? q[2] : 0, pr = q[0] - g - bl;
-    v.textContent = money(pr); v.className = cls(pr); w.textContent = money(q[0]) + ' less ' + money(g) + ' less ' + money(bl) + '. Before tax.';
+    v.textContent = money(pr); v.className = cls(pr); var hl = document.getElementById('hourline'); if (hl) hl.innerHTML = hourLine(pr, ownPay()); w.textContent = money(q[0]) + ' less ' + money(g) + ' less ' + money(bl) + '. Before tax.';
   }
   function commitNums() {   // the three boxes become the business, as soon as what comes in is a number above nil
     var q = ['q-sales', 'q-goods', 'q-bills'].map(function (id) { var el = document.getElementById(id); return el ? rd(el.value) : NaN; });
@@ -2067,7 +2091,7 @@ if (typeof module !== 'undefined') module.exports = PL;
     if (d.goal) return '[data-goal]'; if (d.per) return '[data-per="' + d.per + '"]'; if (d.bank) return '[data-bank="' + d.bank + '"]'; if (d.aim) return '#aim';
     if (d.buy) return '[data-buy="' + d.buy + '"]';
     if (d.look) return '[data-look="' + d.look + '"]'; if (d.size) return '[data-size="' + d.size + '"]';
-    if (d.teston) return '[data-teston]'; if (d.mix) return '#' + el.id; if (d.mixn) return '#' + el.id; if (d.mhelp) return '[data-mhelp="' + d.mhelp + '"]'; if (d.goalset) return '[data-goalset="' + d.goalset + '"]'; if (d.ask) return '[data-ask="' + d.ask + '"]';
+    if (d.hours) return '[data-hours]'; if (d.reach) return '[data-reach="' + d.reach + '"]'; if (d.teston) return '[data-teston]'; if (d.mix) return '#' + el.id; if (d.mixn) return '#' + el.id; if (d.mhelp) return '[data-mhelp="' + d.mhelp + '"]'; if (d.goalset) return '[data-goalset="' + d.goalset + '"]'; if (d.ask) return '[data-ask="' + d.ask + '"]';
     if (d.hz !== undefined) return '[data-hz="' + d.hz + '"][data-k="' + d.k + '"]';
     if (d.hzadd) return '[data-hzadd="' + d.hzadd + '"]';
     if (d.btype) return '[data-btype="' + d.btype + '"]';
@@ -2174,6 +2198,8 @@ if (typeof module !== 'undefined') module.exports = PL;
     else if (b.dataset.grm !== undefined) { keep('Removed.'); own(); S.shop.lines.splice(parseInt(b.dataset.grm, 10), 1); if (!S.shop.lines.length) S.shop.lines = [{ name: PL.REST.lines, price: 0, cost: 0, units: 1 }]; testOn = -1; }
     else if (b.dataset.badd) { own(); var bc = { name: b.dataset.badd, kind: 'fixed', amount: 0 }, bl = S.shop.costs; if (bc.name === 'Equipment') bc.eq = { price: 0, years: 4 }; var br = bl.length && bl[bl.length - 1].name === PL.REST.costs ? bl.length - 1 : bl.length; bl.splice(br, 0, bc); }
     else if (b.dataset.brm !== undefined) { keep('Removed.'); own(); S.shop.costs.splice(parseInt(b.dataset.brm, 10), 1); }
+    else if (a === 'openreach') reachOpen = true;
+    else if (a === 'shutreach') reachOpen = false;
     else if (a === 'opengoal') goalOpen = true;
     else if (b.dataset.per) { S.goal = PL.cleanGoal(S.goal); S.goal.per = b.dataset.per; }
     else if (a === 'opencash') cashOpen = true;
@@ -2196,8 +2222,7 @@ if (typeof module !== 'undefined') module.exports = PL;
     else if (a === 'shutdisc') discOpen = false;
     else if (a === 'adds') addsOpen = !addsOpen;
     else if (b.dataset.goalset) { mixReset(); testOn = -1; setMix(b.dataset.goalset, parseFloat(b.dataset.v)); }
-    else if (b.dataset.prem) { view = 'prem'; draw(); var pz = document.getElementById('prem' + b.dataset.prem); if (pz) window.scrollTo(0, pz.getBoundingClientRect().top + window.scrollY - 80); return; }
-    else if (a === 'asktop') { var az = document.getElementById('ask'); window.scrollTo(0, az.getBoundingClientRect().top + window.scrollY - 80); return; }
+    else if (b.dataset.prem) { view = 'prem'; premAt = b.dataset.prem; draw(); premAt = ''; var pz = document.getElementById('prem' + b.dataset.prem); if (pz) window.scrollTo(0, pz.getBoundingClientRect().top + window.scrollY - 80); return; }
     else if (a === 'shareshut') shareOn = false;
     else if (b.dataset.sharefig) sharePounds = b.dataset.sharefig === '1';
     else if (a === 'sharego') { shareGo(); return; }
@@ -2287,6 +2312,8 @@ if (typeof module !== 'undefined') module.exports = PL;
     if (d.teston) { testOn = parseInt(t.value, 10); draw(); return; }
     if (d.aim) { S.aim = t.value; if (S.aim === 'buy') buyOpen = true; if (S.aim === 'cash') cashOpen = true; draw(); return; }
     if (d.goal) { S.goal = PL.cleanGoal(S.goal); S.goal.amt = Math.max(0, rd(t.value) || 0); setTimeout(draw, 0); return; }
+    if (d.hours) { S.hours = PL.cleanHours(rd(t.value)); setTimeout(draw, 0); return; }
+    if (d.reach) { S.reach = PL.cleanReach(S.reach); var rv = rd(t.value); if (isFinite(rv)) S.reach[d.reach] = rv; else delete S.reach[d.reach]; S.reach = PL.cleanReach(S.reach); setTimeout(draw, 0); return; }
     if (d.bank) { var kb = S.bank = PL.cleanBank(S.bank); if (d.bank === 'buy') kb.buy = t.checked; else if (d.bank === 'over') { kb.open = t.checked ? -Math.abs(kb.open) : Math.abs(kb.open); } else { var ov = app.querySelector('[data-bank=over]'), bv = rd(t.value); kb.set = isFinite(bv); kb.open = isFinite(bv) ? (ov && ov.checked ? -Math.abs(bv) : bv) : 0; } S.bank = PL.cleanBank(kb); setTimeout(draw, 0); return; }
     if (d.buy) { S.buy = PL.cleanBuy(S.buy); S.buy[d.buy] = d.buy === 'name' ? t.value.trim() : rd(t.value) || 0; if ((d.buy === 'years' || d.buy === 'term') && !(S.buy[d.buy] > 0)) S.buy[d.buy] = 1; S.buy = PL.cleanBuy(S.buy); setTimeout(draw, 0); return; }
     if (d.g !== undefined || d.b !== undefined) {
@@ -2296,7 +2323,7 @@ if (typeof module !== 'undefined') module.exports = PL;
       else { var up = nv - row[d.k]; row[d.k] = nv; PL.takeRest(S.shop, d.g !== undefined ? 'lines' : 'costs', d.k, up); }
       setTimeout(draw, 0); return;
     }
-    if (d.kindsel) { var bk = t.value; if (S.shop.sample) { var kS = { h: S.help, z: S.horizon }, kX = { buy: S.buy, goal: S.goal, bank: S.bank, aim: S.aim }; S = Object.assign(PL.template(bk), kX); if (pendName) S.shop.name = pendName; if (kS.h) S.help = kS.h; S.horizon = kS.z || []; } else if (PL.TYPES[bk]) S.shop.type = bk; draw(); return; }
+    if (d.kindsel) { var bk = t.value; if (S.shop.sample) { var kS = { h: S.help, z: S.horizon }, kX = { buy: S.buy, goal: S.goal, bank: S.bank, aim: S.aim, reach: S.reach, hours: S.hours }; S = Object.assign(PL.template(bk), kX); if (pendName) S.shop.name = pendName; if (kS.h) S.help = kS.h; S.horizon = kS.z || []; } else if (PL.TYPES[bk]) S.shop.type = bk; draw(); return; }
     if (d.about) { var nm = t.value.trim().slice(0, 60); if (S.shop.sample) { pendName = nm; S.shop.name = nm || PL.template(S.shop.type).shop.name; } else if (nm) S.shop.name = nm; }
     else if (d.hz !== undefined) {
       var hc = S.horizon[parseInt(d.hz, 10)];
