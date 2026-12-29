@@ -264,7 +264,7 @@ label.f input,label.f select{height:44px;border:1px solid var(--edge);border-rad
 
 <script id="engine">
 var PL = (function () {
-  var VERSION = '0.21.0';
+  var VERSION = '0.21.1';
   var MAX_LINES = 10, MAX_SCEN = 3, MAX_COSTS = 12;
   var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
@@ -2357,6 +2357,15 @@ if (typeof module !== 'undefined') module.exports = PL;
   if (hot && hot.ready) hot.ready(boot); else boot(null);
 })();
 </script>
-<script>if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js');</script>
+<script>if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) (function () {
+  var had = !!navigator.serviceWorker.controller, due = false, reg = null;
+  function typing() { var a = document.activeElement; return !!a && /^(INPUT|SELECT)$/.test(a.tagName); }
+  function fresh() { if (due && !typing()) { due = false; location.reload(); } }
+  // A newer version loads itself, but never while something is being typed.
+  navigator.serviceWorker.addEventListener('controllerchange', function () { if (had) { due = true; fresh(); } had = true; });
+  document.addEventListener('focusout', function () { setTimeout(fresh, 400); });
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible' && reg) reg.update().catch(function () {}); });
+  navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(function (r) { reg = r; r.update().catch(function () {}); }).catch(function () {});
+})();</script>
 </body>
 </html>
