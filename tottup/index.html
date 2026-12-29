@@ -237,11 +237,12 @@ label.f input,label.f select{height:44px;border:1px solid var(--edge);border-rad
 #buy .row>strong,#cashlite .row>strong,.panel .row>*{white-space:normal;flex-shrink:1}.panel .pbtn{flex-shrink:0}#addsbox:not([hidden]){display:block}
 .acc{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;border:0;border-top:1px solid var(--line);background:none;text-align:left;cursor:pointer;padding:8px 0}.acc>span{flex:1;min-width:0}.acc strong{display:block;font-size:16px}.acc .ic{width:24px;height:24px;color:var(--blue)}.acc .ic:last-child{width:20px;height:20px;margin-right:12px}.grp{gap:0}.grp>h2{margin-bottom:10px}.grp>.card{border-top:1px solid var(--line);border-radius:0;padding:10px 0 14px;background:none}.grp>:first-child.acc{border-top:0}
 .sw{flex-direction:row;align-items:center;border:0;width:100%;text-align:left;cursor:pointer;padding:12px 16px}.sw>span{flex:1}.sw strong{display:block}.sw i{flex:none;width:52px;height:30px;border-radius:15px;background:#8ba5a2;position:relative}.sw i:after{content:'';position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .15s}.sw[aria-checked=true] i{background:#ff7f5c}.sw[aria-checked=true] i:after{left:25px}
+.kept{display:flex;align-items:center;justify-content:center;gap:6px;font-size:13px;color:var(--mute)}.kept .ic{width:18px;height:18px;color:var(--blue)}a.acc{color:inherit;text-decoration:none}.how{margin:0 0 10px;padding-left:22px;font-size:14px;display:grid;gap:6px}.sure{border-top:1px solid var(--line);padding:12px 0;display:grid;gap:8px}.btn.danger{background:#b3261e;border-color:#b3261e;color:#fff}#app .grp h3{margin:0}.bigger #app{zoom:1.14}.who>*,.g2>*,.seg{min-width:0}.who{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}.g2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}#goal .seg button{padding:0 2px}#coming .row>strong{white-space:normal;flex-shrink:1}
 /* Night owl */
 .night{color-scheme:dark;--ink:#e8f4f2;--mute:#a9c3c0;--line:#2b4c4f;--edge:#4a6d6f;--blue:#7ad3c5;--warn:#ffb57a;--bg:#0b2326;--card:#143437;--rail:#3a5a5d}
 .night .sbar,.night .panel{background:#0c3b3f!important;color:#fff}.night .dark,.night .res,.night .work,.night .rk{background:#071a1c;color:#fff}.night .phero{background:linear-gradient(170deg,#071a1c 40%,#0f3a3d)}.night .wel>.mark{box-shadow:none}
 .night .btn,.night .btn.line,.night .seg button,.night .who select,.night .who input,.night select,.night input:not(.sr),.night .step button,.night .pc,.night .pb,.night .sub .wide-in,.night .inhelp .line,.night .inhelp .chips .btn,.night .tabs,.night .trk{background:#1b4145;color:var(--ink)}.night .pb input:not(.sr){background:none}
-.night .btn.pri,.night .pc.on{background:#7ad3c5;border-color:#7ad3c5;color:#0c3b3f}.night .seg button.on{background:#0f5a57;color:#fff}
+.night .btn.danger{background:#b3261e;border-color:#b3261e;color:#fff}.night .btn.pri,.night .pc.on{background:#7ad3c5;border-color:#7ad3c5;color:#0c3b3f}.night .seg button.on{background:#0f5a57;color:#fff}
 .night .tint,.night .inhelp,.night .card[style*="#e0f2ef"]{background:#17464a!important}.night .inhelp .card{background:none}.night .caution{background:#3a2c17;border-color:#8a6a2f}.night .pill{background:#4a3a16!important;color:#ffdf9c!important}.night .qf input[readonly],.night .line input[readonly]{background:#10292c}
 .night .pt.warm,.night .pt.blue,.night .pt.green,.night .pt.lilac{background:#143437}.night .pt .ps{color:var(--mute)}.night .pnt b,.night .pnt .ic,.night #app h3 .ic{color:#ecd09a}#app .night h3{color:inherit}.night .tabs.t3 button.on .ic{color:#ff9d80}.night .tabs{border-top-color:#2b4c4f}.night .toast{background:#e8f4f2;color:#0c3b3f}.night .toast button{color:#0b6b66}.night .tier.pd{border-color:#7a6330}.night .pow b{color:var(--ink)}
 .night .sr::-webkit-slider-thumb{border-color:#7ad3c5}
@@ -263,7 +264,7 @@ label.f input,label.f select{height:44px;border:1px solid var(--edge);border-rad
 
 <script id="engine">
 var PL = (function () {
-  var VERSION = '0.20.0';
+  var VERSION = '0.21.0';
   var MAX_LINES = 10, MAX_SCEN = 3, MAX_COSTS = 12;
   var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
@@ -1306,7 +1307,7 @@ if (typeof module !== 'undefined') module.exports = PL;
   }
 
   IC.tprem = '<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/>'; IC.tplan = '<path d="M4 19h16M7 16V9M12 16V5M17 16v-4"/>'; IC.tbiz = '<path d="M4 10l8-6 8 6v10H4z"/><path d="M10 20v-6h4v6"/>'; IC.tmore = '<circle cx="6" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="18" cy="12" r="1.4"/>';
-  IC.bin = '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/>'; IC.x = '<path d="M6 6l12 12M18 6L6 18"/>'; IC.plus = '<path d="M12 5v14M5 12h14"/>'; IC.pen = '<path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"/>'; IC.reset = '<path d="M5 5v5h5M5.6 10A7.5 7.5 0 1112 19.5"/>'; IC.q = '<path d="M9 9a3 3 0 115 2.3c-1.2.9-2 1.5-2 3M12 18v.3"/>'; IC.moon = '<path d="M20 14.5A8.5 8.5 0 119.5 4a7 7 0 0010.500 10.500z"/>'; IC.lock = '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/>'; IC.calc = '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8.500 7.500h7M9 12v.1M12 12v.1M15 12v.1M9 16v.1M12 16v.1M15 16v.1"/>'; IC.mail = '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M4 7l8 6 8-6"/>'; IC.tnow = IC.tbiz; IC.tnext = '<path d="M3 8h9M18 8h3M3 16h3M12 16h9"/><circle cx="15" cy="8" r="2.600"/><circle cx="9" cy="16" r="2.600"/>';
+  IC.bin = '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/>'; IC.x = '<path d="M6 6l12 12M18 6L6 18"/>'; IC.plus = '<path d="M12 5v14M5 12h14"/>'; IC.pen = '<path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"/>'; IC.reset = '<path d="M5 5v5h5M5.6 10A7.5 7.5 0 1112 19.5"/>'; IC.q = '<path d="M9 9a3 3 0 115 2.3c-1.2.9-2 1.5-2 3M12 18v.3"/>'; IC.moon = '<path d="M20 14.5A8.5 8.5 0 119.5 4a7 7 0 0010.500 10.500z"/>'; IC.lock = '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/>'; IC.calc = '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8.500 7.500h7M9 12v.1M12 12v.1M15 12v.1M9 16v.1M12 16v.1M15 16v.1"/>'; IC.mail = '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M4 7l8 6 8-6"/>'; IC.tnow = IC.tbiz; IC.gear = '<circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.700 1.700 0 00.34 1.870l.060.060a2 2 0 11-2.830 2.830l-.060-.060a1.700 1.700 0 00-2.900 1.200V21a2 2 0 11-4 0v-.090a1.700 1.700 0 00-2.900-1.200l-.060.060a2 2 0 11-2.830-2.830l.060-.060a1.700 1.700 0 00-1.200-2.900H3a2 2 0 110-4h.090a1.700 1.700 0 001.200-2.900l-.060-.060a2 2 0 112.830-2.830l.060.060a1.700 1.700 0 002.900-1.200V3a2 2 0 114 0v.090a1.700 1.700 0 002.900 1.200l.060-.060a2 2 0 112.830 2.830l-.060.060a1.700 1.700 0 001.200 2.900H21a2 2 0 110 4h-.090a1.700 1.700 0 00-1.510 1z"/>'; IC.file = '<path d="M12 3v11M8 10.500l4 4 4-4M4 17v3h16v-3"/>'; IC.open = '<path d="M3 19V6h6l2 2h8v3M3 19l3-8h16l-3 8z"/>'; IC.tnext = '<path d="M3 8h9M18 8h3M3 16h3M12 16h9"/><circle cx="15" cy="8" r="2.600"/><circle cx="9" cy="16" r="2.600"/>';
   function ib(attrs, icon, label, extra) { return '<button class="ib noprint' + (extra ? ' ' + extra : '') + '" ' + attrs + ' aria-label="' + esc(label) + '" title="' + esc(label) + '">' + ico(icon) + '</button>'; }
   IC.maker = '<path d="M14 4l6 6-3 3-6-6zM12.5 8.5L4 17v3h3l8.5-8.5"/>';
   var helpKind = 'bills', pendName = '', staffOpen = false;
@@ -1586,17 +1587,18 @@ if (typeof module !== 'undefined') module.exports = PL;
   function sbar() {
     var own = !S.shop.sample || pendName;
     var nm = own ? S.shop.name : (blank ? 'Your business' : S.shop.name.replace(/ \(sample .*\)$/, ''));
-    return '<div class="sbar">' + mark() + '<div><b id="sbname">' + esc(nm) + '</b>' + (!own && !blank ? '<span>Sample figures</span>' : '') + '</div>' + ib('data-act="night" aria-pressed="' + night + '"', night ? 'sun' : 'moon', night ? 'Night owl is on. Tap for light mode' : 'Night owl, dark mode') + '</div>';
+    return '<div class="sbar">' + mark() + '<div><b id="sbname">' + esc(nm) + '</b>' + (!own && !blank ? '<span>Sample figures</span>' : '') + '</div>' + (view === 'settings' ? ib('data-act="shutset"', 'x', 'Close settings') : ib('data-act="settings"', 'gear', 'Settings')) + '</div>';
   }
   function tabs3() {
-    var on = view === 'levers' || view === 'test' ? 'levers' : (view === 'prem' ? 'prem' : 'shop');
+    var on = view === 'levers' || view === 'test' ? 'levers' : (view === 'prem' || view === 'settings' ? view : 'shop');
     return '<nav class="tabs t3 noprint" aria-label="Sections">' + [['shop', 'Now', 'tnow', 'start'], ['levers', 'Next', 'tnext', 'home'], ['prem', 'Premium', 'lock', 'tabprem']].map(function (t) {
       return '<button data-act="' + t[3] + '" data-tab="' + t[0] + '"' + (t[0] === on ? ' class="on" aria-current="page"' : '') + '>' + ico(t[2]) + '<span>' + t[1] + '</span></button>'; }).join('') + '</nav>';
   }
-  // Night owl is the dark look. It stays off until it is tapped, and the choice is kept on the device.
-  var night = false, NIGHT = 'profit-levers-night-1';
-  try { night = localStorage.getItem(NIGHT) === '1'; } catch (err) { /* light it is */ }
-  function setNight() { document.documentElement.classList.toggle('night', night); }
+  // Night owl is the dark look. Light until it is chosen, or it can follow the phone. Both choices are kept on the device.
+  var look = 'light', big = false, NIGHT = 'profit-levers-night-1', BIG = 'profit-levers-big-1', phoneDark = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : { matches: false };
+  try { look = { 1: 'night', auto: 'auto' }[localStorage.getItem(NIGHT)] || 'light'; big = localStorage.getItem(BIG) === '1'; } catch (err) { /* light, normal size */ }
+  function setNight() { var c = document.documentElement.classList; c.toggle('night', look === 'night' || (look === 'auto' && phoneDark.matches)); c.toggle('bigger', big); }
+  if (phoneDark.addEventListener) phoneDark.addEventListener('change', setNight);
   setNight();
   function ownPay() {   // the owner's own pay, where the bills helper holds it and still adds up to the bills
     var H = S.help && S.help.bills; if (blank) return 0;
@@ -1929,16 +1931,32 @@ if (typeof module !== 'undefined') module.exports = PL;
     h += '<div class="card grp" id="other"><h2>Other decisions</h2>' + (aim() === 'buy' ? '' : buyCard()) + (aim() === 'cash' ? '' : cashCardLite()) + disc + '</div>';
     return h + '<p class="foot">What each change is worth. Not advice on what to do.</p>';
   }
-  function keepCard() {   // saving sits at the foot of Now
-    return '<div class="card noprint' + (!storeOK && !S.shop.sample ? ' caution' : '') + '" id="savecard"><p>' + (S.shop.sample ? 'Your figures save on this device as you type.' : (!storeOK ? '<strong>This browser cannot save on this device.</strong> Save a file before you close, or your figures will be lost.' : '<strong>Saved on this device</strong>' + (keptAt ? ', ' + when(keptAt) : '') + '.')) + '</p>' +
-      '<div class="chips"><button class="btn" data-act="save" title="Take your figures to another device">Save a file</button><button class="btn" data-act="load">Open a file</button>' + (S.shop.sample ? '' : '<button class="btn clr2" data-act="clear">' + ico('bin') + 'Clear all</button>') + '</div>' +
-      (CONTACT ? '<a class="lnk" id="hoot" href="mailto:' + esc(CONTACT) + '?subject=' + encodeURIComponent('PlanOwl: feedback') + '">' + ico('mail') + 'Give us a hoot</a>' : '') + '</div>';
+  function keepCard() {   // one line on Now. The buttons for files are in Settings, unless this browser cannot save.
+    return '<div class="' + (!storeOK && !S.shop.sample ? 'card caution' : 'kept') + ' noprint" id="savecard">' + (S.shop.sample ? 'Your figures save on this device as you type.' : (!storeOK ? '<p><strong>This browser cannot save on this device.</strong> Save a file before you close, or your figures will be lost.</p><button class="btn full" data-act="save">' + ico('file') + 'Save a file</button>' : ico('tick') + 'Saved on this device' + (keptAt ? ', ' + when(keptAt) : ''))) + '</div>';
+  }
+  // ---- Settings ----
+  var setFrom = 'start', setY = 0, clearAsk = false, howOn = false;
+  function tell() {
+    var u = 'https://' + HOME + '/', done = function (t) { note = { text: t }; draw(); };
+    if (navigator.share) { navigator.share({ title: 'PlanOwl', text: 'See which change would grow your profit most.', url: u }).catch(function (e) { if (e && e.name !== 'AbortError') done('The link is ' + HOME); }); return; }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(u).then(function () { done('Link copied.'); }, function () { done('The link is ' + HOME); }); else done('The link is ' + HOME);
+  }
+  function srow(act, icon, title, line, extra) { return '<button class="acc" data-act="' + act + '"' + (extra || '') + '>' + ico(icon) + '<span><strong>' + title + '</strong>' + (line ? '<span class="small">' + line + '</span>' : '') + '</span></button>'; }
+  function settingsView() {
+    var h = '<h2 style="font-size:24px;font-weight:800">Settings</h2>' + (note ? '<div class="card tint" role="status" id="setnote"><div class="row"><span>' + esc(note.text) + '</span>' + ib('data-act="note"', 'x', 'Close') + '</div></div>' : '');
+    h += '<div class="card"><h3>Look</h3>' + seg('look', [['light', 'Light'], ['night', 'Night owl'], ['auto', 'Match phone']], look) + '<span class="small">Night owl is dark mode.</span><h3>Text size</h3>' + seg('size', [['normal', 'Normal'], ['big', 'Larger']], big ? 'big' : 'normal') + '</div>';
+    h += '<div class="card grp" id="setdata"><h3>Your figures</h3><span class="small" style="padding:4px 0 10px">' + (S.shop.sample ? 'You are looking at sample figures.' : (storeOK ? 'Saved on this device' + (keptAt ? ', ' + when(keptAt) : '') + '. Nowhere else.' : 'This browser cannot save. Use a file.')) + '</span>' +
+      srow('save', 'file', 'Save a file', 'To keep a copy or move to another device') + srow('load', 'open', 'Open a file', 'Replaces what is here now') +
+      (S.shop.sample ? '' : (clearAsk ? '<div class="sure" id="sure"><strong>Clear all your figures?</strong><span class="small">This cannot be undone. Save a file first if you may want them back.</span><div class="g2"><button class="btn" data-act="clearno">Keep them</button><button class="btn danger" data-act="clear">Clear all</button></div></div>' : srow('clearask', 'bin', 'Clear all figures', 'Start again from nothing', ' id="clearrow"'))) + '</div>';
+    h += '<div class="card grp"><h3 style="margin-bottom:8px">Help and sharing</h3>' + srow('howto', 'idea', 'How it works', '', ' aria-expanded="' + howOn + '"') + (howOn ? '<ol class="how" id="how"><li><b>Now.</b> Put in a normal month: what comes in, what it costs you and your bills.</li><li><b>Next.</b> Move the sliders and watch what you make change.</li><li><b>Check the catch.</b> Put in the sales you could lose, or what new sales cost to win.</li></ol>' : '') +
+      srow('tell', 'share', 'Tell someone about PlanOwl', 'Sends the link, not your figures') + (CONTACT ? '<a class="acc" id="hoot" href="mailto:' + esc(CONTACT) + '?subject=' + encodeURIComponent('PlanOwl: feedback') + '">' + ico('mail') + '<span><strong>Give us a hoot</strong><span class="small">Feedback, or something not working</span></span></a>' : '') + '</div>';
+    return h + '<div class="card" id="setabout"><h3>About</h3><span class="small">No sign-up. Your figures stay on this device and are not sent to anyone. A planning aid, not advice. No VAT or tax in the sums.</span>' + wrow('Version', PL.VERSION) + '</div>';
   }
   function simple() {
     if (S.focus !== 'both') S.focus = 'both';
     if (view === 'about') return welcomeView() ;
-    var body = view === 'levers' || view === 'test' ? changesView() : (view === 'prem' ? premView() : numbersView()), now = view !== 'levers' && view !== 'test' && view !== 'prem';
-    return sbar() + body + powered() + tabs3() + (note && note.undo && note.text === 'Removed.' ? '<div class="toast noprint" role="status"><span>Removed.</span><button data-act="undo">Undo</button>' + ib('data-act="note"', 'x', 'Close') + '</div>' : '') + (now ? '<p class="foot wide">A planning aid, not advice. No VAT or tax in the sums. Version ' + PL.VERSION + '.</p>' : '');
+    var body = view === 'levers' || view === 'test' ? changesView() : (view === 'prem' ? premView() : (view === 'settings' ? settingsView() : numbersView())), now = view !== 'levers' && view !== 'test' && view !== 'prem' && view !== 'settings';
+    return sbar() + body + powered() + tabs3() + (note && note.undo && note.text === 'Removed.' ? '<div class="toast noprint" role="status"><span>Removed.</span><button data-act="undo">Undo</button>' + ib('data-act="note"', 'x', 'Close') + '</div>' : '') + (now ? '<p class="foot wide">A planning aid, not advice. No VAT or tax in the sums.</p>' : '');
   }
   function liveLeft() {   // what is left, as the three boxes are typed
     var q = ['q-sales', 'q-goods', 'q-bills'].map(function (id) { var el = document.getElementById(id); return el ? rd(el.value) : NaN; }), v = document.getElementById('leftv'), w = document.getElementById('leftw');
@@ -2034,6 +2052,7 @@ if (typeof module !== 'undefined') module.exports = PL;
     if (d.b !== undefined) return '[data-b="' + d.b + '"][data-k="' + d.k + '"]';
     if (d.goal) return '[data-goal]'; if (d.per) return '[data-per="' + d.per + '"]'; if (d.bank) return '[data-bank="' + d.bank + '"]'; if (d.aim) return '#aim';
     if (d.buy) return '[data-buy="' + d.buy + '"]';
+    if (d.look) return '[data-look="' + d.look + '"]'; if (d.size) return '[data-size="' + d.size + '"]';
     if (d.teston) return '[data-teston]'; if (d.mix) return '#' + el.id; if (d.mixn) return '#' + el.id; if (d.mhelp) return '[data-mhelp="' + d.mhelp + '"]'; if (d.goalset) return '[data-goalset="' + d.goalset + '"]'; if (d.ask) return '[data-ask="' + d.ask + '"]';
     if (d.hz !== undefined) return '[data-hz="' + d.hz + '"][data-k="' + d.k + '"]';
     if (d.hzadd) return '[data-hzadd="' + d.hzadd + '"]';
@@ -2149,7 +2168,14 @@ if (typeof module !== 'undefined') module.exports = PL;
     else if (a === 'shutbuy') buyOpen = false;
     else if (b.dataset.buyloan) { S.buy = PL.cleanBuy(S.buy); S.buy.loan = b.dataset.buyloan === '1'; }
     else if (a === 'shareopen') { shareOn = true; toShare = true; }
-    else if (a === 'night') { night = !night; try { localStorage.setItem(NIGHT, night ? '1' : '0'); } catch (err) { /* it lasts until the page is closed */ } setNight(); if (view === 'start' || view === 'help' || view === 'horizon') commitNums(); }
+    else if (b.dataset.look) { look = b.dataset.look; try { localStorage.setItem(NIGHT, { light: '0', night: '1', auto: 'auto' }[look]); } catch (err) { /* it lasts until the page is closed */ } setNight(); }
+    else if (b.dataset.size) { big = b.dataset.size === 'big'; try { localStorage.setItem(BIG, big ? '1' : '0'); } catch (err) { /* it lasts until the page is closed */ } setNight(); }
+    else if (a === 'settings') { if (view === 'start' || view === 'help' || view === 'horizon') { commitNums(); view = 'start'; } setFrom = view; setY = window.scrollY; view = 'settings'; clearAsk = false; note = null; draw(); window.scrollTo(0, 0); return; }
+    else if (a === 'shutset') { view = setFrom; note = null; draw(); window.scrollTo(0, setY); return; }
+    else if (a === 'clearask') clearAsk = true;
+    else if (a === 'clearno') clearAsk = false;
+    else if (a === 'howto') howOn = !howOn;
+    else if (a === 'tell') { tell(); return; }
     else if (a === 'mixreset') mixReset();
     else if (a === 'withcosts') withCosts = !withCosts;
     else if (a === 'opendisc') discOpen = true;
@@ -2205,7 +2231,7 @@ if (typeof module !== 'undefined') module.exports = PL;
     else if (a === 'try') setLever('disc', parseFloat(b.dataset.val));
     else if (a === 'addline') { S.shop.lines.push({ name: 'New ' + words().item, price: 10, cost: 5, units: 100 }); S.shop.sample = false; S.shop.example = false; }
     else if (a === 'sample') { keep('Reset to the sample ' + PL.TYPES[S.shop.type].label.toLowerCase() + '.'); S = PL.template(S.shop.type); more = {}; view = 'main'; window.scrollTo(0, 0); }
-    else if (a === 'clear') { keep('Your figures are cleared from this device.'); pendName = ''; S = PL.sampleState(); more = {}; back = false; detOpen = { lines: false, costs: false }; buyOpen = goalOpen = cashOpen = shareOn = false; mixReset(); testOn = -1; withCosts = false; discOpen = false; view = 'start'; if (!FULL) { blank = true; part = {}; note = null; undoState = null; } window.scrollTo(0, 0); }
+    else if (a === 'clear') { keep('Your figures are cleared from this device.'); pendName = ''; S = PL.sampleState(); more = {}; back = false; detOpen = { lines: false, costs: false }; buyOpen = goalOpen = cashOpen = shareOn = false; mixReset(); testOn = -1; withCosts = false; discOpen = clearAsk = false; view = 'start'; if (!FULL) { blank = true; part = {}; note = null; undoState = null; } window.scrollTo(0, 0); }
     else if (a === 'save') return save();
     else if (a === 'load') return file.click();
     else if (a === 'print') { if (inClaude) { note = { text: 'Printing is not available here.' }; draw(); return; } if (!FULL) { view = 'levers'; draw(); } try { window.print(); } catch (err) { note = { text: 'Printing is not available here.' }; } if (!FULL) { view = 'more'; } draw(); return; }
