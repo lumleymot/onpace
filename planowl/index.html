@@ -271,7 +271,7 @@ label.f input,label.f select{height:44px;border:1px solid var(--edge);border-rad
 
 <script id="engine">
 var PL = (function () {
-  var VERSION = '0.28.0';
+  var VERSION = '0.28.1';
   var MAX_LINES = 10, MAX_SCEN = 3, MAX_COSTS = 12;
   var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
@@ -2019,7 +2019,7 @@ if (typeof module !== 'undefined') module.exports = PL;
     if (note && !note.undo) h += '<div class="card caution noprint" role="status"><div class="row"><span>' + esc(note.text) + '</span>' + ib('data-act="note"', 'x', 'Close') + '</div></div>';
     h += '<div class="card who"><label class="f" style="grid-column:1/-1;flex:1 0 100%">Business name<input id="a-name" data-about="name" autocomplete="off" enterkeyhint="done" maxlength="60" placeholder="Optional" value="' + esc(S.shop.sample ? pendName : S.shop.name) + '"></label>' +
       '<label class="f">What you do<select id="kind" data-kindsel="1">' + Object.keys(T).map(function (k) { return '<option value="' + k + '"' + (k === S.shop.type ? ' selected' : '') + '>' + T[k].label + '</option>'; }).join('') + '</select></label>' + '<label class="f">More exactly<select id="subkind" data-subsel="1"><option value="">Any</option>' + (SUBS[S.shop.type] || []).map(function (x) { return '<option value="' + x[0] + '"' + (x[0] === S.shop.sub ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('') + '</select></label><label class="f" style="grid-column:1/-1;flex:1 0 100%">Start with<select id="aim" data-aim="1">' + AIMS.map(function (x) { return '<option value="' + x[0] + '"' + (x[0] === aim() ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('') + '</select></label></div>';
-    h += '<div class="card"><h2 style="font-size:17px">A normal month</h2><span class="small">Round figures. Leave VAT out.</span>' +
+    h += '<div class="card" id="month"><h2 style="font-size:17px">A normal month</h2><span class="small">Round figures. Leave VAT out.</span>' +
       (S.shop.sample && !blank ? '<span class="pill">Sample. Type over it.</span>' : '') +
       numBox('q-sales', 'sales', 'What comes in', Q.sales, Math.round(t.sales), 'next') + '<span class="small" id="salesline">' + salesLine(t.sales) + '</span>' + numBox('q-goods', 'goods', Q.goodsLabel, Q.goods, Math.round(t.goods + t.sell), 'next') + partsCard() + groupsCard() + '<hr class="cut">' + numBox('q-bills', 'bills', 'Your monthly bills', Q.bills, Math.round(t.bills), 'go') + billsCard() +
       (pay ? '<span class="small" id="payline">Your own pay, ' + money(pay) + ' a month, is in these bills.</span>' : '') + '</div>';
@@ -2299,10 +2299,17 @@ if (typeof module !== 'undefined') module.exports = PL;
     if (d.act) return '[data-act="' + d.act + '"]';
     return null;
   }
+  // What was tapped, or typed in, stays where it is on the screen when the page is drawn again.
+  var held = null, drawn = '', pageOf = function (v) { return { horizon: 'start', help: 'start', test: 'levers' }[v] || v; };
+  function pinOf(el) { var c = el && el.closest && app.contains(el) && el !== app ? el.closest('[id]') : null; return c && c !== app && c.id ? { id: c.id, y: c.getBoundingClientRect().top, at: window.scrollY, view: pageOf(view) } : null; }
   function draw() {
-    var k = keyOf(document.activeElement);
-    render();
+    var k = keyOf(document.activeElement), pin = held || pinOf(document.activeElement), same = pin && pin.view === pageOf(view) && drawn === pin.view && Math.abs(pin.at - window.scrollY) < 2;
+    render(); drawn = pageOf(view);
     if (k) { var e = app.querySelector(k); if (e) e.focus({ preventScroll: true }); }
+    if (same) {
+      var c = document.getElementById(pin.id) || (pin.shut && document.getElementById('month')); if (!c) return;
+      var y = c.getBoundingClientRect().top, to = pin.shut && pin.y < 84 ? 84 : pin.y; if (Math.abs(y - to) > 1) window.scrollBy(0, y - to);
+    }
   }
   function keep(text) { undoState = JSON.stringify(S); note = { text: text, undo: true }; }
 
@@ -2331,7 +2338,10 @@ if (typeof module !== 'undefined') module.exports = PL;
 
   app.addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b) return;
-    var a = b.dataset.act;
+    var a = b.dataset.act, was = document.activeElement;
+    held = pinOf(b); if (held && /^shut/.test(a || '')) held.shut = true; setTimeout(function () { held = null; }, 60);
+    // An iPhone leaves the cursor in the last box when a button is tapped, then scrolls back to it. So the box is let go first.
+    if (was && was !== b && /^(INPUT|SELECT)$/.test(was.tagName) && app.contains(was)) was.blur();
     if (b.dataset.go) { var n = parseInt(b.dataset.go, 10); if (view !== 'main' || (n === 4 && !detailOpen)) { view = 'main'; if (n === 4) detailOpen = true; draw(); } goTo(n); return; }
     if (b.dataset.lp) lp = parseInt(b.dataset.lp, 10);
     else if (b.dataset.focus) S.focus = b.dataset.focus;
@@ -2616,6 +2626,7 @@ if (typeof module !== 'undefined') module.exports = PL;
   }
   if (hot && hot.snapshot) { try { hot.snapshot(function () { return { S: S, view: view }; }); } catch (err) { /* nothing to hand across */ } }
   if (hot && hot.ready) hot.ready(boot); else boot(null);
+  drawn = pageOf(view);
 })();
 </script>
 <script>if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) (function () {
