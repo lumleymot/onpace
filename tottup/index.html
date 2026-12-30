@@ -199,7 +199,7 @@ label.f input,label.f select{height:44px;border:1px solid var(--edge);border-rad
 #disc .row{flex-wrap:wrap;gap:8px 12px}#disc .row strong{flex:1 0 auto!important}.card>.pill{align-self:flex-start}.btn.full{display:flex;align-items:center;justify-content:center}#coming .row{margin-bottom:-8px}
 .sbar{position:sticky;top:0;z-index:7}.sbar .mark{flex:none;width:48px;height:48px;margin:-4px 0 -4px -6px}.pow .mark{width:24px;height:24px}.sbar>div{min-width:0}.sbar #sbname{display:block;color:#fff;font-size:20px;font-weight:800;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pow{display:flex;align-items:center;justify-content:center;gap:6px;font-size:13px;color:var(--mute);padding:6px 0 2px}.pow .ic{width:22px;height:22px}.pow b{color:var(--ink)}
-.br{display:flex;flex-direction:column;gap:3px}.bar{height:5px;border-radius:3px;background:rgba(37,125,224,.14)}.bar i{display:block;height:5px;border-radius:3px;background:var(--blue)}.g2:has(>.ka:last-child){grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)}label.ka select{font-weight:400;padding:0 2px 0 8px}.who select{font-weight:400;padding:0 2px 0 8px}.who{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.bigger .who{grid-template-columns:minmax(0,1fr)}@media(max-width:374px){.who{grid-template-columns:minmax(0,1fr)}}#salesline:empty{display:none}.line input::placeholder{color:#6c7781;opacity:1;font-style:italic}.night .line input::placeholder{color:#9db8b9}.cut{border:0;border-top:1px solid var(--line);width:100%;margin:4px 0}.det{display:flex;flex-direction:column;gap:6px;border-left:3px solid var(--line);padding-left:12px}.det .lnk{min-height:36px}.qf input[readonly],.line input[readonly]{background:#f3f4f6;border-color:var(--line)}
+.br{display:flex;flex-direction:column;gap:3px}.bar{height:5px;border-radius:3px;background:rgba(37,125,224,.14)}.bar i{display:block;height:5px;border-radius:3px;background:var(--blue)}.g2:has(>.ka:last-child){grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)}label.ka select{font-weight:400;padding:0 2px 0 8px}.who select{font-weight:400;padding:0 2px 0 8px}.who{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.bigger .who{grid-template-columns:minmax(0,1fr)}@media(max-width:374px){.who{grid-template-columns:minmax(0,1fr)}}.hrate{font-size:36px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}.hrate small{font-size:16px;font-weight:600}.hrate.neg{color:var(--warn)}#hoot .g2{align-items:end}#hoot input::placeholder{color:#6c7781;opacity:1;font-style:italic}.night #hoot input::placeholder{color:#9db8b9}#hootneed{margin:4px 0 0}#hootrank[hidden]{display:none}#salesline:empty{display:none}.line input::placeholder{color:#6c7781;opacity:1;font-style:italic}.night .line input::placeholder{color:#9db8b9}.cut{border:0;border-top:1px solid var(--line);width:100%;margin:4px 0}.det{display:flex;flex-direction:column;gap:6px;border-left:3px solid var(--line);padding-left:12px}.det .lnk{min-height:36px}.qf input[readonly],.line input[readonly]{background:#f3f4f6;border-color:var(--line)}
 .inhelp .line{background:#fff}.inhelp .chips .btn{background:#fff}.gl.neg{color:var(--warn)}.tabs.t3 button{font-size:12px;padding:0 2px}
 .who{flex-wrap:wrap}.cbar{display:flex;align-items:flex-end;gap:4px;height:74px}.cbar i{flex:1;background:var(--blue);border-radius:3px 3px 0 0;display:block}.cbar i.neg{background:var(--warn);border-radius:0 0 3px 3px}
 .btn .ic{width:20px;height:20px;margin-right:8px;flex:none}#sharepic{width:100%;border-radius:12px;display:block;aspect-ratio:4/5;background:#0c3b3f}
@@ -270,7 +270,7 @@ label.f input,label.f select{height:44px;border:1px solid var(--edge);border-rad
 
 <script id="engine">
 var PL = (function () {
-  var VERSION = '0.26.0';
+  var VERSION = '0.27.0';
   var MAX_LINES = 10, MAX_SCEN = 3, MAX_COSTS = 12;
   var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
@@ -404,7 +404,7 @@ var PL = (function () {
       out.scenarios.push({ name: String(sc.name || 'Scenario ' + (i + 1)).slice(0, 30), lv: cleanLv(lv, false), over: o, off: off });
     });
     out.sel = Math.round(num(raw.sel, -1, out.scenarios.length - 1, out.scenarios.length ? 0 : -1));
-    out.focus = FOCUS[raw.focus] ? raw.focus : 'both'; out.help = cleanHelp(raw.help); out.horizon = cleanHorizon(raw.horizon); if (raw.buy) out.buy = cleanBuy(raw.buy); if (raw.goal) out.goal = cleanGoal(raw.goal); if (raw.bank) out.bank = cleanBank(raw.bank); if (raw.reach) out.reach = cleanReach(raw.reach); if (raw.hours) out.hours = cleanHours(raw.hours); if (/^(target|buy|cash|see)$/.test(raw.aim)) out.aim = raw.aim;
+    out.focus = FOCUS[raw.focus] ? raw.focus : 'both'; out.help = cleanHelp(raw.help); out.horizon = cleanHorizon(raw.horizon); if (raw.buy) out.buy = cleanBuy(raw.buy); if (raw.goal) out.goal = cleanGoal(raw.goal); if (raw.bank) out.bank = cleanBank(raw.bank); if (raw.reach) out.reach = cleanReach(raw.reach); if (raw.hours) out.hours = cleanHours(raw.hours); if (raw.hoot) out.hoot = cleanHoot(raw.hoot); if (/^(target|buy|cash|see)$/.test(raw.aim)) out.aim = raw.aim;
     return out;
   }
   function cleanLv(lv, lineOnly) {
@@ -653,6 +653,15 @@ var PL = (function () {
 
   // Helpers that work out one of the three start numbers. Staff pay carries an added cost of employing them. The owner's own pay does not.
   var UPLIFT = 20;
+  // One thing sold: what is left for the time in it, and the price that would pay a chosen rate. mins is all the time it takes.
+  function hoot(it, want) {
+    var p = hv(it.price), k = 1 - num(it.fee, 0, 99, 0) / 100, out = hv(it.mat) + hv(it.post), h = hv(it.mins) / 60, left = p * k - out;
+    return { ok: p > 0 && h > 0, price: p, fee: p * (1 - k), left: left, hours: h, rate: h > 0 ? left / h : 0, need: want > 0 && h > 0 ? (out + want * h) / k : 0, k: k };
+  }
+  function cleanHoot(o) {
+    o = o || {}; var a = (Array.isArray(o.items) ? o.items : []).slice(0, 4).map(function (x) { x = x || {}; return { name: String(x.name || '').slice(0, 40), price: hv(x.price), mat: hv(x.mat), mins: hv(x.mins), post: hv(x.post), fee: num(x.fee, 0, 99, 0) }; });
+    if (!a.length) a = [cleanHoot({ items: [{}] }).items[0]]; return { at: Math.min(a.length - 1, Math.round(num(o.at, 0, 3, 0))), want: hv(o.want), items: a };
+  }
   function hv(v) { return num(v, 0, 1e9, 0); }
   function billsHelp(h) {
     h = h || {};
@@ -844,7 +853,7 @@ var PL = (function () {
     return out;
   }
 
-  return { VERSION: VERSION, parts: parts, partVal: partVal, setParts: setParts, partsSales: partsSales, salesOf: salesOf, mix: mix, after: after, cleanBuy: cleanBuy, buy: buy, cleanGoal: cleanGoal, goal: goal, cleanBank: cleanBank, bank: bank, cleanReach: cleanReach, reach: reach, cleanHours: cleanHours, hourly: hourly, spread: spread, REST: REST, plain: plain, split: split, takeRest: takeRest, MAX_LINES: MAX_LINES, MAX_SCEN: MAX_SCEN, MAX_COSTS: MAX_COSTS, TYPES: TYPES, costOf: costOf, template: template, build: build, preset: preset, defaultPicks: defaultPicks, MONTHS: MONTHS, monthName: monthName, lineLevers: lineLevers, dropLine: dropLine, sampleState: sampleState, blankLevers: blankLevers, clean: clean, month: month, year: year, breakeven: breakeven, discountThatPays: discountThatPays, MAX_HZ: MAX_HZ, cleanHorizon: cleanHorizon, horizon: horizon, showTenth: showTenth, scaleShop: scaleShop, discountNeed: discountNeed, UPLIFT: UPLIFT, billsHelp: billsHelp, salesHelp: salesHelp, goodsHelp: goodsHelp, cleanHelp: cleanHelp, focusList: focusList, planSteps: planSteps, totals: totals, levers: levers, testLever: testLever, picture: picture, quickShop: quickShop, priceRise: priceRise, priceToCover: priceToCover, earns: earns, showNeed: showNeed, showLose: showLose, walk: walk, cash: cash, range: range, checks: checks, monthsOn: monthsOn };
+  return { VERSION: VERSION, hoot: hoot, cleanHoot: cleanHoot, parts: parts, partVal: partVal, setParts: setParts, partsSales: partsSales, salesOf: salesOf, mix: mix, after: after, cleanBuy: cleanBuy, buy: buy, cleanGoal: cleanGoal, goal: goal, cleanBank: cleanBank, bank: bank, cleanReach: cleanReach, reach: reach, cleanHours: cleanHours, hourly: hourly, spread: spread, REST: REST, plain: plain, split: split, takeRest: takeRest, MAX_LINES: MAX_LINES, MAX_SCEN: MAX_SCEN, MAX_COSTS: MAX_COSTS, TYPES: TYPES, costOf: costOf, template: template, build: build, preset: preset, defaultPicks: defaultPicks, MONTHS: MONTHS, monthName: monthName, lineLevers: lineLevers, dropLine: dropLine, sampleState: sampleState, blankLevers: blankLevers, clean: clean, month: month, year: year, breakeven: breakeven, discountThatPays: discountThatPays, MAX_HZ: MAX_HZ, cleanHorizon: cleanHorizon, horizon: horizon, showTenth: showTenth, scaleShop: scaleShop, discountNeed: discountNeed, UPLIFT: UPLIFT, billsHelp: billsHelp, salesHelp: salesHelp, goodsHelp: goodsHelp, cleanHelp: cleanHelp, focusList: focusList, planSteps: planSteps, totals: totals, levers: levers, testLever: testLever, picture: picture, quickShop: quickShop, priceRise: priceRise, priceToCover: priceToCover, earns: earns, showNeed: showNeed, showLose: showLose, walk: walk, cash: cash, range: range, checks: checks, monthsOn: monthsOn };
 })();
 if (typeof module !== 'undefined') module.exports = PL;
 </script>
@@ -1352,6 +1361,7 @@ if (typeof module !== 'undefined') module.exports = PL;
   IC.tprem = '<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/>'; IC.tplan = '<path d="M4 19h16M7 16V9M12 16V5M17 16v-4"/>'; IC.tbiz = '<path d="M4 10l8-6 8 6v10H4z"/><path d="M10 20v-6h4v6"/>'; IC.tmore = '<circle cx="6" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="18" cy="12" r="1.4"/>';
   IC.bin = '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/>'; IC.x = '<path d="M6 6l12 12M18 6L6 18"/>'; IC.plus = '<path d="M12 5v14M5 12h14"/>'; IC.pen = '<path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"/>'; IC.reset = '<path d="M5 5v5h5M5.6 10A7.5 7.5 0 1112 19.5"/>'; IC.q = '<path d="M9 9a3 3 0 115 2.3c-1.2.9-2 1.5-2 3M12 18v.3"/>'; IC.moon = '<path d="M20 14.5A8.5 8.5 0 119.5 4a7 7 0 0010.500 10.500z"/>'; IC.lock = '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/>'; IC.calc = '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8.500 7.500h7M9 12v.1M12 12v.1M15 12v.1M9 16v.1M12 16v.1M15 16v.1"/>'; IC.mail = '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M4 7l8 6 8-6"/>'; IC.tnow = IC.tbiz; IC.gear = '<circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.700 1.700 0 00.34 1.870l.060.060a2 2 0 11-2.830 2.830l-.060-.060a1.700 1.700 0 00-2.900 1.200V21a2 2 0 11-4 0v-.090a1.700 1.700 0 00-2.900-1.200l-.060.060a2 2 0 11-2.830-2.830l.060-.060a1.700 1.700 0 00-1.200-2.900H3a2 2 0 110-4h.090a1.700 1.700 0 001.200-2.900l-.060-.060a2 2 0 112.830-2.830l.060.060a1.700 1.700 0 002.900-1.200V3a2 2 0 114 0v.090a1.700 1.700 0 002.900 1.200l.060-.060a2 2 0 112.830 2.830l-.060.060a1.700 1.700 0 001.200 2.900H21a2 2 0 110 4h-.090a1.700 1.700 0 00-1.510 1z"/>'; IC.file = '<path d="M12 3v11M8 10.500l4 4 4-4M4 17v3h16v-3"/>'; IC.open = '<path d="M3 19V6h6l2 2h8v3M3 19l3-8h16l-3 8z"/>'; IC.tnext = '<path d="M3 8h9M18 8h3M3 16h3M12 16h9"/><circle cx="15" cy="8" r="2.600"/><circle cx="9" cy="16" r="2.600"/>';
   function ib(attrs, icon, label, extra) { return '<button class="ib noprint' + (extra ? ' ' + extra : '') + '" ' + attrs + ' aria-label="' + esc(label) + '" title="' + esc(label) + '">' + ico(icon) + '</button>'; }
+  IC.owl = '<path d="M5 4c1.500 1.500 3 2 4 2h6c1 0 2.500-.500 4-2v9a7 7 0 01-14 0z"/><circle cx="9.300" cy="11" r="1.900"/><circle cx="14.700" cy="11" r="1.900"/><path d="M11 14.500l1 1.300 1-1.300"/>';
   IC.maker = '<path d="M14 4l6 6-3 3-6-6zM12.5 8.5L4 17v3h3l8.5-8.5"/>';
   var helpKind = 'bills', pendName = '', staffOpen = false;
   function qw() { var q = (PL.TYPES[S.shop.type] || PL.TYPES.shop).q, u = sub(); return u && u.w ? Object.assign({}, q, u.w) : q; }
@@ -1359,7 +1369,7 @@ if (typeof module !== 'undefined') module.exports = PL;
   function quick(q, keepPlan) {
     var sh = PL.quickShop(q[0], q[1], q[2]); sh.type = S.shop.type; if (S.shop.sub) sh.sub = S.shop.sub;
     if (!S.shop.sample && S.shop.name) sh.name = S.shop.name; else if (pendName) sh.name = pendName;
-    return { app: 'Profit Levers', schema: 1, shop: sh, scenarios: keepPlan ? S.scenarios : [], sel: keepPlan ? S.sel : -1, focus: focus(), help: hp(), horizon: S.horizon || [], buy: S.buy, goal: S.goal, bank: S.bank, aim: S.aim, reach: S.reach, hours: S.hours };
+    return { app: 'Profit Levers', schema: 1, shop: sh, scenarios: keepPlan ? S.scenarios : [], sel: keepPlan ? S.sel : -1, focus: focus(), help: hp(), horizon: S.horizon || [], buy: S.buy, goal: S.goal, bank: S.bank, aim: S.aim, reach: S.reach, hours: S.hours, hoot: S.hoot };
   }
   function hp() { if (!S.help || !S.help.bills) S.help = PL.cleanHelp(S.help); return S.help; }
   function focus() { return S.focus === 'sales' || S.focus === 'costs' ? S.focus : 'both'; }
@@ -1628,12 +1638,13 @@ if (typeof module !== 'undefined') module.exports = PL;
   var OWL = [["M14 77h68a3 3 0 0 1 3 3v0a3 3 0 0 1 -3 3h-68a3 3 0 0 1 -3 -3v0a3 3 0 0 1 3 -3Z", "#2f6f71", 0], ["M14 77h54a3 3 0 0 1 3 3v0a3 3 0 0 1 -3 3h-54a3 3 0 0 1 -3 -3v0a3 3 0 0 1 3 -3Z", "#ff7f5c", 0], ["M22 9C26 15 32 18 38 18H58C64 18 70 15 74 9C76 18 76 26 76 36C78 60 66 76 48 76S18 60 20 36C20 26 20 18 22 9Z", "#7ad3c5", 1], ["M20 36C17 54 20 68 33 74C27 62 27 48 30 38Z", "#37a08f", 1], ["M76 36C79 54 76 68 63 74C69 62 69 48 66 38Z", "#37a08f", 1], ["M48 47C60 47 66 53 65 61C64 70 57 76 48 76S32 70 31 61C30 53 36 47 48 47Z", "#f2fbf9", 1], ["M24.5 34a12.5 12.5 0 1 0 25.0 0a12.5 12.5 0 1 0 -25.0 0Z", "#f2fbf9", 1], ["M46.5 34a12.5 12.5 0 1 0 25.0 0a12.5 12.5 0 1 0 -25.0 0Z", "#f2fbf9", 1], ["M31.4 34a5.6 5.6 0 1 0 11.2 0a5.6 5.6 0 1 0 -11.2 0Z", "#0c3b3f", 1], ["M53.4 34a5.6 5.6 0 1 0 11.2 0a5.6 5.6 0 1 0 -11.2 0Z", "#0c3b3f", 1], ["M43 40.4Q43 40 43.6 40H52.4Q53 40 53 40.4Q53 41 52.6 41.6L48.8 48.4Q48 49.4 47.2 48.4L43.4 41.6Q43 41 43 40.4Z", "#37a08f", 1], ["M38.8 64h2.4a1.8 1.8 0 0 1 1.8 1.8v3.4a1.8 1.8 0 0 1 -1.8 1.8h-2.4a1.8 1.8 0 0 1 -1.8 -1.8v-3.4a1.8 1.8 0 0 1 1.8 -1.8Z", "#37a08f", 1], ["M46.8 60h2.4a1.8 1.8 0 0 1 1.8 1.8v7.4a1.8 1.8 0 0 1 -1.8 1.8h-2.4a1.8 1.8 0 0 1 -1.8 -1.8v-7.4a1.8 1.8 0 0 1 1.8 -1.8Z", "#37a08f", 1], ["M54.8 55h2.4a1.8 1.8 0 0 1 1.8 1.8v12.4a1.8 1.8 0 0 1 -1.8 1.8h-2.4a1.8 1.8 0 0 1 -1.8 -1.8v-12.4a1.8 1.8 0 0 1 1.8 -1.8Z", "#ff7f5c", 1], ["M59.5 80a8.5 8.5 0 1 0 17.0 0a8.5 8.5 0 1 0 -17.0 0Z", "#f2fbf9", 0], ["M64.4 80a3.6 3.6 0 1 0 7.2 0a3.6 3.6 0 1 0 -7.2 0Z", "#ff7f5c", 0]];
   function mark() { return '<svg class="mark" viewBox="0 0 96 96" aria-hidden="true"><rect width="96" height="96" rx="22" fill="#0c3b3f"/>' + OWL.map(function (p) { return '<path d="' + p[0] + '" fill="' + p[1] + '"' + (p[2] ? ' transform="translate(5.8 2) scale(.88)"' : '') + '/>'; }).join('') + '</svg>'; }
   function sbar() {
+    if (view === 'hoot' && hootBack === 'about') return '<div class="sbar">' + mark() + '<div><b id="sbname">PlanOwl</b></div></div>';
     var own = !S.shop.sample || pendName;
     var nm = own ? S.shop.name : (blank ? 'Your business' : S.shop.name.replace(/ \(sample .*\)$/, ''));
     return '<div class="sbar">' + mark() + '<div><b id="sbname">' + esc(nm) + '</b>' + (!own && !blank ? '<span>Sample figures</span>' : '') + '</div>' + (view === 'settings' ? ib('data-act="shutset"', 'x', 'Close settings') : ib('data-act="settings"', 'gear', 'Settings')) + '</div>';
   }
   function tabs3() {
-    var on = view === 'levers' || view === 'test' ? 'levers' : (view === 'prem' || view === 'settings' ? view : 'shop');
+    var on = view === 'levers' || view === 'test' || view === 'hoot' ? 'levers' : (view === 'prem' || view === 'settings' ? view : 'shop');
     return '<nav class="tabs t3 noprint" aria-label="Sections">' + [['shop', 'Now', 'tnow', 'start'], ['levers', 'Next', 'tnext', 'home'], ['prem', 'Premium', 'lock', 'tabprem']].map(function (t) {
       return '<button data-act="' + t[3] + '" data-tab="' + t[0] + '"' + (t[0] === on ? ' class="on" aria-current="page"' : '') + '>' + ico(t[2]) + '<span>' + t[1] + '</span></button>'; }).join('') + '</nav>';
   }
@@ -1664,7 +1675,7 @@ if (typeof module !== 'undefined') module.exports = PL;
   function welcomeView() {
     return '<div class="wel">' + mark() + '<h2 class="hero1" style="margin:0">See which change would grow your profit most</h2><div class="ticks" id="explain">' +
       ['Put in a normal month.', 'See what each change is worth.', 'Slide to test it before you do it.'].map(function (x) { return '<div>' + ico('tick') + '<span>' + x + '</span></div>'; }).join('') + '</div>' +
-      '<button class="btn pri full" data-act="wown" style="min-height:52px;font-size:16px">Start with my numbers</button><button class="btn line full" data-act="wsample">Look at a sample first</button>' +
+      '<button class="btn pri full" data-act="wown" style="min-height:52px;font-size:16px">Start with my numbers</button><button class="btn line full" data-act="wsample">Look at a sample first</button><button class="lnk" data-act="openhoot" style="align-self:center">Worth a hoot? Check one price</button>' +
       '<span class="small">No sign-up. Your figures stay on this device. A planning aid, not advice.</span>' + powered() + '</div>';
   }
   function numBox(id, kind, label, hint, v, next) {
@@ -1835,6 +1846,37 @@ if (typeof module !== 'undefined') module.exports = PL;
     return h + '<button class="btn pri full" data-act="shutbills">Done</button></div>';
   }
   var discOpen = false;
+  // Worth a hoot? One price checked by itself. It needs none of the business figures, so it also opens from the first screen.
+  var HKEY = 'profit-levers-hoot-1', H0 = null, hootBack = 'levers';
+  function hootS() { if (S.hoot && S.hoot !== H0) H0 = S.hoot = PL.cleanHoot(S.hoot); if (!H0) { try { H0 = PL.cleanHoot(JSON.parse(localStorage.getItem(HKEY))); } catch (err) { H0 = PL.cleanHoot(null); } } return H0; }
+  function keepHoot() { try { if (H0.items.some(function (x) { return x.price || x.mat || x.mins || x.name; })) { localStorage.setItem(HKEY, JSON.stringify(H0)); S.hoot = H0; } else { localStorage.removeItem(HKEY); delete S.hoot; } } catch (err) { /* it lasts until the page is closed */ } }
+  function hname(x, i) { return x.name || 'Piece ' + (i + 1); }
+  function p2(x) { return pf(r2(x), '\u00a3').replace('-', '\u2212'); }
+  var HEG = { shop: ['Scented candle', 'What it costs you to buy'], online: ['Gift set', 'Stock and packaging'], cafe: ['Carrot cake', 'Ingredients and box'], service: ['Boiler service', 'Materials and fuel'], maker: ['Oak serving board', 'Wood, oil, box'] };
+  function hootAns() {
+    var q = hootS(), it = q.items[q.at], o = PL.hoot(it, q.want), h;
+    if (!o.ok) return '<strong>What you make an hour</strong><span class="small">Shows once there is a price and a time.</span>';
+    h = wrow('Sells for', p2(o.price)) + (it.mat ? wrow('What goes into it', p2(-it.mat)) : '') + (it.post ? wrow('Postage', p2(-it.post)) : '') + (it.fee ? wrow('Selling fees', p2(-o.fee)) : '') + wrow('<strong>Left for your time</strong>', p2(o.left));
+    var up = o.need - o.price;
+    return '<span>You make</span><div id="hootrate" class="hrate ' + (o.left < 0 ? 'neg' : '') + '">' + p2(o.rate) + ' <small>an hour</small></div>' + h + '<p id="hootneed">' + (!(q.want > 0) ? 'Put in what you would like an hour to pay, and it works out the price.' : up > 0.005 ? 'To make ' + p2(q.want) + ' an hour, charge about <strong>' + p2(Math.ceil(o.need * 2 - 1e-9) / 2) + '</strong>, or spend ' + p2(up * o.k) + ' less on it.' : 'It is worth it. <strong>' + p2(o.need) + '</strong> would be enough.') + '</p>';
+  }
+  function hootRank() {
+    var a = hootS().items.map(function (x, i) { return { n: hname(x, i), o: PL.hoot(x) }; }).filter(function (x) { return x.o.ok; }).sort(function (x, y) { return y.o.rate - x.o.rate; }), top = Math.max.apply(null, a.map(function (x) { return x.o.rate; }).concat([0.01]));
+    return a.length < 2 ? '' : '<strong>Best for your time</strong>' + a.map(function (x) { return '<div class="br"><div class="row"><span>' + esc(x.n) + '</span>' + bs(p2(x.o.rate) + ' an hour') + '</div><div class="bar"><i style="width:' + Math.max(0, x.o.rate / top * 100) + '%"></i></div></div>'; }).join('');
+  }
+  function hootView() {
+    var q = hootS(), it = q.items[q.at], eg = HEG[S.shop.type] || HEG.shop, last = q.items[q.items.length - 1], f = function (k, label, hint, kind) { return '<label class="f">' + label + '<span class="small">' + hint + '</span>' + nin('data-hoot="' + k + '"' + (k === 'fee' ? ' min="0" max="99" step="0.1"' : ''), it[k] || '', kind, 'next') + '</label>'; };
+    if (S.shop.sample) eg = blank || !seen() ? HEG.maker : eg;
+    return '<div class="card" id="hoot"><div class="row"><h2 style="margin:0">Worth a hoot?</h2>' + ib('data-act="shuthoot"', 'x', 'Close') + '</div><span class="small">Check one price. Pick one thing you sell. A rough guess is fine.</span>' +
+      (q.items.length > 1 || PL.hoot(last).ok ? '<div class="chips">' + (q.items.length > 1 ? q.items.map(function (x, i) { return '<button class="pc' + (i === q.at ? ' on' : '') + '" data-hootat="' + i + '" aria-pressed="' + (i === q.at) + '">' + esc(hname(x, i)) + '</button>'; }).join('') : '') + (q.items.length < 4 && PL.hoot(last).ok ? '<button class="btn" data-act="addhoot" style="display:inline-flex;align-items:center;gap:6px">' + ico('plus') + 'Compare another</button>' : '') + '</div>' : '') +
+      '<label class="f">What is it?<input data-hoot="name" maxlength="40" autocomplete="off" enterkeyhint="next" placeholder="' + (q.at ? 'Something else you sell' : eg[0]) + '" value="' + esc(it.name) + '"></label><div class="g2">' + f('price', 'What you charge', 'For one', '\u00a3') + f('mat', 'What goes into it', eg[1], '\u00a3') + f('mins', 'Minutes it takes', 'All of it', '#') + f('post', 'Postage you pay', 'If any', '\u00a3') + f('fee', 'Selling fees, %', 'Card, app or stall', '%') + '<label class="f">I want an hour to pay<span class="small">Before tax</span>' + nin('data-hoot="want"', q.want || '', '\u00a3') + '</label></div></div>' +
+      '<div class="card tint" id="hootans" aria-live="polite">' + hootAns() + '</div><div class="card" id="hootrank"' + (hootRank() ? '' : ' hidden') + '>' + hootRank() + '</div>' +
+      '<p class="small" style="margin:0 4px">Before tax, and before rent, tools and other bills.</p>' + (hootBack === 'about' ? '<button class="btn pri full" data-act="wown">Now look at the whole business</button>' : '') + (hootBack === 'about' ? '<button class="btn line full" data-act="shuthoot">Back</button>' : '');
+  }
+  function hootEdit(t) {
+    var q = hootS(), k = t.dataset.hoot, v = k === 'name' ? t.value.trim() : Math.max(0, rd(t.value) || 0); if (k === 'want') q.want = v; else q.items[q.at][k] = k === 'fee' ? Math.min(99, v) : v;
+    var a = document.getElementById('hootans'), b = document.getElementById('hootrank'), rk = hootRank(); if (a) a.innerHTML = hootAns(); if (b) { b.innerHTML = rk; b.hidden = !rk; }
+  }
   function acc(act, icon, title, line) { return '<button class="acc noprint" data-act="' + act + '" aria-expanded="false">' + ico(icon) + '<span><strong>' + title + '</strong><span class="small">' + line + '</span></span>' + ico('plus') + '</button>'; }
   function buyCard() {
     var b = PL.cleanBuy(S.buy), h = '<div class="card" id="buy"><div class="row"><strong style="font-size:16px">Buying something</strong>' + (buyOpen ? ib('data-act="shutbuy"', 'x', 'Close') : '') + '</div>';
@@ -2099,7 +2141,7 @@ if (typeof module !== 'undefined') module.exports = PL;
     disc = !discOpen ? acc('opendisc', 'tag', 'A discount', 'How much more you would need to sell') : '<div class="card" id="disc"><div class="row"><strong>A discount</strong>' + ib('data-act="shutdisc"', 'x', 'Close') + '</div><div class="row"><span style="display:flex;gap:6px;flex-shrink:0">' + [10, 20, 30].map(function (p) { return '<button class="pc' + (p === dp ? ' on' : '') + '" data-dp="' + p + '" aria-pressed="' + (p === dp) + '">' + p + '%</button>'; }).join('') + '</span></div>' +
       '<p id="discneed">' + (!isFinite(dn) ? 'At ' + dp + '% off, no amount of extra sales makes what you make today.' : 'At ' + dp + '% off, you need to <strong>' + (Math.abs(dn - 1) < 0.005 ? 'sell twice as much' : (Math.abs(dn - 2) < 0.005 ? 'sell three times as much' : 'sell ' + dnp + '% more')) + '</strong> to make the same.') + '</p>' +
       (isFinite(dn) && Math.abs(exact - dnp) > 0.05 ? '<span class="small" id="discround">' + exact + '%, rounded up.</span>' : '') + '</div>';
-    h += '<div class="card grp" id="other"><h2>Other decisions</h2>' + (aim() === 'buy' ? '' : buyCard()) + (aim() === 'cash' ? '' : cashCardLite()) + disc + '</div>';
+    h += '<div class="card grp" id="other"><h2>Other decisions</h2>' + acc('openhoot', 'owl', 'Worth a hoot?', 'Check one price, and what it pays you an hour') + (aim() === 'buy' ? '' : buyCard()) + (aim() === 'cash' ? '' : cashCardLite()) + disc + '</div>';
     return h + '<p class="foot">What each change is worth. Not advice on what to do.</p>';
   }
   function keepCard() {   // one line on Now. The buttons for files are in Settings, unless this browser cannot save.
@@ -2126,8 +2168,8 @@ if (typeof module !== 'undefined') module.exports = PL;
   function simple() {
     if (S.focus !== 'both') S.focus = 'both';
     if (view === 'about') return welcomeView() ;
-    var body = view === 'levers' || view === 'test' ? changesView() : (view === 'prem' ? premView() : (view === 'settings' ? settingsView() : numbersView())), now = view !== 'levers' && view !== 'test' && view !== 'prem' && view !== 'settings';
-    return sbar() + body + powered() + tabs3() + (note && note.undo && note.text === 'Removed.' ? '<div class="toast noprint" role="status"><span>Removed.</span><button data-act="undo">Undo</button>' + ib('data-act="note"', 'x', 'Close') + '</div>' : '') + (now ? '<p class="foot wide">A planning aid, not advice. No VAT or tax in the sums.</p>' : '');
+    var body = view === 'levers' || view === 'test' ? changesView() : (view === 'prem' ? premView() : (view === 'settings' ? settingsView() : view === 'hoot' ? hootView() : numbersView())), now = view !== 'levers' && view !== 'test' && view !== 'prem' && view !== 'settings' && view !== 'hoot';
+    return sbar() + body + powered() + (view === 'hoot' && hootBack === 'about' ? '' : tabs3()) + (note && note.undo && note.text === 'Removed.' ? '<div class="toast noprint" role="status"><span>Removed.</span><button data-act="undo">Undo</button>' + ib('data-act="note"', 'x', 'Close') + '</div>' : '') + (now ? '<p class="foot wide">A planning aid, not advice. No VAT or tax in the sums.</p>' : '');
   }
   function liveLeft() {   // what is left, as the three boxes are typed
     var q = ['q-sales', 'q-goods', 'q-bills'].map(function (id) { var el = document.getElementById(id); return el ? rd(el.value) : NaN; }), v = document.getElementById('leftv'), w = document.getElementById('leftw');
@@ -2224,7 +2266,7 @@ if (typeof module !== 'undefined') module.exports = PL;
     if (d.g !== undefined) return '[data-g="' + d.g + '"][data-k="' + d.k + '"]';
     if (d.porders) return '[data-porders]'; if (d.p !== undefined) return '[data-p="' + d.p + '"][data-k="' + d.k + '"]';
     if (d.b !== undefined) return '[data-b="' + d.b + '"][data-k="' + d.k + '"]';
-    if (d.goal) return '[data-goal]'; if (d.per) return '[data-per="' + d.per + '"]'; if (d.bank) return '[data-bank="' + d.bank + '"]'; if (d.aim) return '#aim'; if (d.subsel) return '#subkind';
+    if (d.goal) return '[data-goal]'; if (d.per) return '[data-per="' + d.per + '"]'; if (d.bank) return '[data-bank="' + d.bank + '"]'; if (d.aim) return '#aim'; if (d.subsel) return '#subkind'; if (d.hoot) return '[data-hoot="' + d.hoot + '"]';
     if (d.buy) return '[data-buy="' + d.buy + '"]';
     if (d.look) return '[data-look="' + d.look + '"]'; if (d.size) return '[data-size="' + d.size + '"]';
     if (d.hours) return '[data-hours]'; if (d.reach) return '[data-reach="' + d.reach + '"]'; if (d.teston) return '[data-teston]'; if (d.mix) return '#' + el.id; if (d.mixn) return '#' + el.id; if (d.mhelp) return '[data-mhelp="' + d.mhelp + '"]'; if (d.goalset) return '[data-goalset="' + d.goalset + '"]'; if (d.ask) return '[data-ask="' + d.ask + '"]';
@@ -2359,6 +2401,10 @@ if (typeof module !== 'undefined') module.exports = PL;
     else if (a === 'tell') { tell(); return; }
     else if (a === 'mixreset') mixReset();
     else if (a === 'withcosts') withCosts = !withCosts;
+    else if (a === 'openhoot') { hootBack = view === 'about' ? 'about' : 'levers'; view = 'hoot'; window.scrollTo(0, 0); }
+    else if (a === 'shuthoot') { keepHoot(); view = hootBack; if (view === 'about') window.scrollTo(0, 0); else setTimeout(function () { var o = document.getElementById('other'); if (o) o.scrollIntoView({ block: 'center' }); }, 0); }
+    else if (a === 'addhoot') { var hq = hootS(); hq.items.push(PL.cleanHoot({ items: [{ fee: hq.items[hq.at].fee }] }).items[0]); hq.at = hq.items.length - 1; }
+    else if (b.dataset.hootat) hootS().at = parseInt(b.dataset.hootat, 10);
     else if (a === 'opendisc') discOpen = true;
     else if (a === 'shutdisc') discOpen = false;
     else if (a === 'adds') addsOpen = !addsOpen;
@@ -2444,7 +2490,7 @@ if (typeof module !== 'undefined') module.exports = PL;
     else if (d.mixn) { setMix(d.mixn, rd(e.target.value)); mixLive(); }
     else if (d.ask && d.ask !== 'about') { ask[d.ask] = e.target.value.trim(); var al = document.getElementById('asksend'); if (al) al.href = askLink(); }
   });
-  app.addEventListener('input', function (e) { if (!FULL && /^q-/.test(e.target.id || '')) liveLeft(); });
+  app.addEventListener('input', function (e) { if (e.target.dataset.hoot) hootEdit(e.target); if (!FULL && /^q-/.test(e.target.id || '')) liveLeft(); });
   app.addEventListener('change', function (e) {
     var t = e.target, d = t.dataset;
     if (!FULL && /^q-/.test(t.id || '')) { commitNums(); liveLeft(); persist(); if (S.shop.parts || PL.split(S.shop, 'costs')) setTimeout(draw, 0); return; }
@@ -2476,8 +2522,9 @@ if (typeof module !== 'undefined') module.exports = PL;
     }
     if (d.porders) { setOrders(Math.min(1e7, Math.max(0, rd(t.value) || 0))); setTimeout(draw, 0); return; }
     if (d.p !== undefined && S.shop.parts) { editPart(d, t); setTimeout(draw, 0); return; }
+    if (d.hoot) { hootEdit(t); keepHoot(); persist(); setTimeout(draw, 0); return; }
     if (d.subsel) { if (t.value) S.shop.sub = t.value; else delete S.shop.sub; freshIdeas(); draw(); return; }
-    if (d.kindsel) { var bk = t.value; if (S.shop.sample) { var kS = { h: S.help, z: S.horizon }, kX = { buy: S.buy, goal: S.goal, bank: S.bank, aim: S.aim, reach: S.reach, hours: S.hours }; S = Object.assign(PL.template(bk), kX); if (pendName) S.shop.name = pendName; if (kS.h) S.help = kS.h; S.horizon = kS.z || []; } else if (PL.TYPES[bk]) { S.shop.type = bk; delete S.shop.sub; freshIdeas(); } draw(); return; }
+    if (d.kindsel) { var bk = t.value; if (S.shop.sample) { var kS = { h: S.help, z: S.horizon }, kX = { buy: S.buy, goal: S.goal, bank: S.bank, aim: S.aim, reach: S.reach, hours: S.hours, hoot: S.hoot }; S = Object.assign(PL.template(bk), kX); if (pendName) S.shop.name = pendName; if (kS.h) S.help = kS.h; S.horizon = kS.z || []; } else if (PL.TYPES[bk]) { S.shop.type = bk; delete S.shop.sub; freshIdeas(); } draw(); return; }
     if (d.about) { var nm = t.value.trim().slice(0, 60); if (S.shop.sample) { pendName = nm; S.shop.name = nm || PL.template(S.shop.type).shop.name; } else if (nm) S.shop.name = nm; }
     else if (d.hz !== undefined) {
       var hc = S.horizon[parseInt(d.hz, 10)];
