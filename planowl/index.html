@@ -273,7 +273,7 @@ label.f input,label.f select{height:44px;border:1px solid var(--edge);border-rad
 
 <script id="engine">
 var PL = (function () {
-  var VERSION = '0.33.1';
+  var VERSION = '0.34.0';
   var MAX_LINES = 10, MAX_SCEN = 3, MAX_COSTS = 12;
   var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
@@ -1685,7 +1685,7 @@ if (typeof module !== 'undefined') module.exports = PL;
   function welcomeView() {
     return '<div class="wel">' + mark() + '<h2 class="hero1" style="margin:0">See which change would grow your profit most</h2><div class="ticks" id="explain">' +
       ['Put in a normal month.', 'See what each change is worth.', 'Slide to test it before you do it.'].map(function (x) { return '<div>' + ico('tick') + '<span>' + x + '</span></div>'; }).join('') + '</div>' +
-      '<button class="btn pri full" data-act="wown" style="min-height:52px;font-size:16px">Start with my numbers</button><button class="btn line full" data-act="wsample">Look at a sample first</button><button class="btn hootb full" data-act="openhoot">' + mark() + 'Worth a hoot? Check my prices</button>' +
+      '<button class="btn pri full" data-act="wown" style="min-height:52px;font-size:16px">Start with my numbers</button><button class="btn line full" data-act="wsample">Look at a sample first</button><button class="btn hootb full" data-act="openhoot">' + mark() + 'Worth a hoot? Check my prices</button><a class="lnk" id="seehow" style="align-self:center" href="https://' + PAGE + '/">See how it works</a>' +
       '<span class="small">For small businesses. No sign-up. Your figures stay on this device. A planning aid, not advice.</span>' + powered() + '</div>';
   }
   function numBox(id, kind, label, hint, v, next) {
@@ -1993,7 +1993,7 @@ if (typeof module !== 'undefined') module.exports = PL;
       '<a class="btn pri full" id="asksend" href="' + esc(askLink()) + '">' + ico('mail') + 'Write the email</a><span class="small">Opens your email app. You press send. Your figures are not included. Your address is used only to reply to you. No email app? Write to ' + esc(CONTACT) + '.</span></div>';
   }
   /* ---------- share a picture of the answer ---------- */
-  var HOME = 'lumleymot.github.io/onpace/planowl', shareOn = false, sharePounds = true, toShare = false, shot = null, shotURL = '';
+  var HOME = 'lumleymot.github.io/onpace/planowl', PAGE = 'lumleymot.github.io/onpace/owl', shareOn = false, sharePounds = true, toShare = false, shot = null, shotURL = '';
   function shareBox() {
     if (!shareOn) return '';
     var can = canShareFile();
@@ -2196,9 +2196,9 @@ if (typeof module !== 'undefined') module.exports = PL;
   // ---- Settings ----
   var setFrom = 'start', setY = 0, clearAsk = false, howOn = false;
   function tell() {
-    var u = 'https://' + HOME + '/', done = function (t) { note = { text: t }; draw(); };
-    if (navigator.share) { navigator.share({ title: 'PlanOwl', text: 'See which change would grow your profit most.', url: u }).catch(function (e) { if (e && e.name !== 'AbortError') done('The link is ' + HOME); }); return; }
-    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(u).then(function () { done('Link copied.'); }, function () { done('The link is ' + HOME); }); else done('The link is ' + HOME);
+    var u = 'https://' + PAGE + '/', done = function (t) { note = { text: t }; draw(); };
+    if (navigator.share) { navigator.share({ title: 'PlanOwl', text: 'Know what your business really makes.', url: u }).catch(function (e) { if (e && e.name !== 'AbortError') done('The link is ' + PAGE); }); return; }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(u).then(function () { done('Link copied.'); }, function () { done('The link is ' + PAGE); }); else done('The link is ' + PAGE);
   }
   function srow(act, icon, title, line, extra) { return '<button class="acc" data-act="' + act + '"' + (extra || '') + '>' + ico(icon) + '<span><strong>' + title + '</strong>' + (line ? '<span class="small">' + line + '</span>' : '') + '</span></button>'; }
   function settingsView() {
@@ -2207,7 +2207,7 @@ if (typeof module !== 'undefined') module.exports = PL;
     h += '<div class="card grp" id="setdata"><h3>Your figures</h3><span class="small" style="padding:4px 0 10px">' + (S.shop.sample ? 'You are looking at sample figures.' : (storeOK ? 'Saved on this device' + (keptAt ? ', ' + when(keptAt) : '') + '. Nowhere else.' : 'This browser cannot save. Use a file.')) + '</span>' +
       srow('save', 'file', 'Save a file', 'To keep a copy or move to another device') + srow('load', 'open', 'Open a file', 'Replaces what is here now') +
       (S.shop.sample ? '' : (clearAsk ? '<div class="sure" id="sure"><strong>Clear all your figures?</strong><span class="small">This cannot be undone. Save a file first if you may want them back.</span><div class="g2"><button class="btn" data-act="clearno">Keep them</button><button class="btn danger" data-act="clear">Clear all</button></div></div>' : srow('clearask', 'bin', 'Clear all figures', 'Start again from nothing', ' id="clearrow"'))) + '</div>';
-    h += '<div class="card grp"><h3 style="margin-bottom:8px">Help and sharing</h3>' + srow('howto', 'idea', 'How it works', '', ' aria-expanded="' + howOn + '"') + (howOn ? '<ol class="how" id="how"><li><b>Now.</b> Put in a normal month: what comes in, what it costs you and your bills.</li><li><b>Next.</b> Move the sliders and watch what you make change.</li><li><b>Check the catch.</b> Put in the sales you could lose, or what new sales cost to win.</li></ol>' : '') +
+    h += '<div class="card grp"><h3 style="margin-bottom:8px">Help and sharing</h3>' + srow('howto', 'idea', 'How it works', '', ' aria-expanded="' + howOn + '"') + (howOn ? '<ol class="how" id="how"><li><b>Now.</b> Put in a normal month: what comes in, what it costs you and your bills.</li><li><b>Next.</b> Move the sliders and watch what you make change.</li><li><b>Check the catch.</b> Put in the sales you could lose, or what new sales cost to win.</li></ol><a class="lnk" id="seepics" href="https://' + PAGE + '/">See it in pictures</a>' : '') +
       srow('tell', 'share', 'Tell someone about PlanOwl', 'Sends the link, not your figures') + (CONTACT ? '<a class="acc" id="hoot" href="mailto:' + esc(CONTACT) + '?subject=' + encodeURIComponent('PlanOwl: feedback') + '">' + ico('mail') + '<span><strong>Give us a hoot</strong><span class="small">Feedback, or something not working</span></span></a>' : '') + '</div>';
     return h + '<div class="card" id="setabout"><h3>About</h3><span class="small">No sign-up. Your figures stay on this device and are not sent to anyone. A planning aid, not advice. No VAT or tax in the sums.</span>' + wrow('Version', PL.VERSION) + '</div>';
   }
