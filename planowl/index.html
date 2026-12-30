@@ -270,7 +270,7 @@ label.f input,label.f select{height:44px;border:1px solid var(--edge);border-rad
 
 <script id="engine">
 var PL = (function () {
-  var VERSION = '0.27.4';
+  var VERSION = '0.27.5';
   var MAX_LINES = 10, MAX_SCEN = 3, MAX_COSTS = 12;
   var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
@@ -2011,11 +2011,11 @@ if (typeof module !== 'undefined') module.exports = PL;
     if (note && !note.undo) h += '<div class="card caution noprint" role="status"><div class="row"><span>' + esc(note.text) + '</span>' + ib('data-act="note"', 'x', 'Close') + '</div></div>';
     h += '<div class="card who"><label class="f" style="grid-column:1/-1;flex:1 0 100%">Business name<input id="a-name" data-about="name" autocomplete="off" enterkeyhint="done" maxlength="60" placeholder="Optional" value="' + esc(S.shop.sample ? pendName : S.shop.name) + '"></label>' +
       '<label class="f">What you do<select id="kind" data-kindsel="1">' + Object.keys(T).map(function (k) { return '<option value="' + k + '"' + (k === S.shop.type ? ' selected' : '') + '>' + T[k].label + '</option>'; }).join('') + '</select></label>' + '<label class="f">More exactly<select id="subkind" data-subsel="1"><option value="">Any</option>' + (SUBS[S.shop.type] || []).map(function (x) { return '<option value="' + x[0] + '"' + (x[0] === S.shop.sub ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('') + '</select></label><label class="f" style="grid-column:1/-1;flex:1 0 100%">Start with<select id="aim" data-aim="1">' + AIMS.map(function (x) { return '<option value="' + x[0] + '"' + (x[0] === aim() ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('') + '</select></label></div>';
-    h += '<div class="card"><h2 style="font-size:17px">A normal month</h2><span class="small">Round figures. Leave VAT out.</span><button class="btn hootb noprint" data-act="openhoot" style="align-self:flex-start">' + mark() + 'Worth a hoot? Check one price</button>' +
+    h += '<div class="card"><h2 style="font-size:17px">A normal month</h2><span class="small">Round figures. Leave VAT out.</span>' +
       (S.shop.sample && !blank ? '<span class="pill">Sample. Type over it.</span>' : '') +
       numBox('q-sales', 'sales', 'What comes in', Q.sales, Math.round(t.sales), 'next') + '<span class="small" id="salesline">' + salesLine(t.sales) + '</span>' + numBox('q-goods', 'goods', Q.goodsLabel, Q.goods, Math.round(t.goods + t.sell), 'next') + partsCard() + groupsCard() + '<hr class="cut">' + numBox('q-bills', 'bills', 'Your monthly bills', Q.bills, Math.round(t.bills), 'go') + billsCard() +
       (pay ? '<span class="small" id="payline">Your own pay, ' + money(pay) + ' a month, is in these bills.</span>' : '') + '</div>';
-    h += leftCard('left') + hourCard() + goalCard();
+    h += leftCard('left') + hourCard() + '<div class="card noprint" id="nowhoot"><strong>Worth a hoot?</strong><span class="small">See what one thing you sell pays you an hour.</span><button class="btn hootb full" data-act="openhoot">' + mark() + 'Check one price</button></div>' + goalCard();
     h += '<div class="card" id="coming"><div class="row"><strong>Costs you know are coming</strong>' + (view === 'horizon' ? '' : ib('data-act="horizon"', list.length ? 'pen' : 'plus', list.length ? 'Change the costs that are coming' : 'Add a cost that is coming')) + '</div>';
     if (view === 'horizon') {
       list.forEach(function (c, i) {
@@ -2411,7 +2411,7 @@ if (typeof module !== 'undefined') module.exports = PL;
     else if (a === 'mixreset') mixReset();
     else if (a === 'withcosts') withCosts = !withCosts;
     else if (a === 'openhoot') { hootBack = view === 'about' ? 'about' : view === 'levers' || view === 'test' ? 'levers' : 'start'; if (hootBack === 'start') commitNums(); view = 'hoot'; window.scrollTo(0, 0); }
-    else if (a === 'shuthoot') { keepHoot(); view = hootBack; if (view !== 'levers') window.scrollTo(0, 0); else setTimeout(function () { var o = document.getElementById('other') || document.getElementById('nohoot'); if (o) o.scrollIntoView({ block: 'center' }); }, 0); }
+    else if (a === 'shuthoot') { keepHoot(); view = hootBack; if (view === 'about') window.scrollTo(0, 0); else setTimeout(function () { var o = document.getElementById(view === 'start' ? 'nowhoot' : 'other') || document.getElementById('nohoot'); if (o) o.scrollIntoView({ block: 'center' }); }, 0); }
     else if (a === 'addhoot') { var hq = hootS(); hq.items.push(PL.cleanHoot({ items: [{ fee: hq.items[hq.at].fee }] }).items[0]); hq.at = hq.items.length - 1; }
     else if (b.dataset.hootat) hootS().at = parseInt(b.dataset.hootat, 10);
     else if (a === 'opendisc') discOpen = true;
